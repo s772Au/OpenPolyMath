@@ -1,0 +1,88 @@
+name: "[Prove-Sorry] Close a tracked sorry"
+description: "Claim and close a tracked sorry in an existing OpenPolymath theorem pair."
+title: "[Prove-Sorry] "
+labels:
+  - "task:prove-sorry"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read `docs/ROSETTALEAN-PROTOCOL.md` Sections 4, 5, 6 and 8 before opening this task.
+
+        A claim is required before work starts: comment `/claim` on this issue,
+        wait for the RosettaLean confirmation, and open the pull request within
+        the 2-hour claim TTL. The pull request must link this issue and must
+        remove the sorry without adding a new one elsewhere.
+
+        Every field below is required.
+  - type: input
+    id: lean_path
+    attributes:
+      label: "Lean file path"
+      description: "Repository-relative path of the Lean file that owns the tracked sorry."
+      placeholder: "theorems/seed_inequalities/cauchy_schwarz.lean"
+    validations:
+      required: true
+  - type: input
+    id: theorem_name
+    attributes:
+      label: "Target theorem name"
+      description: "Fully qualified Lean declaration that contains the sorry."
+      placeholder: "OpenPolymath.SeedInequalities.cauchy_schwarz_two"
+    validations:
+      required: true
+  - type: textarea
+    id: goal_state
+    attributes:
+      label: "Goal state"
+      description: "Exact Lean goal at the sorry site, including the local context."
+      placeholder: "a b c d : Real |- (a * c + b * d) ^ 2 <= (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)"
+    validations:
+      required: true
+  - type: textarea
+    id: context_slice
+    attributes:
+      label: "Context slice"
+      description: "Relevant hypotheses, helper lemmas and the planned closing tactic."
+      placeholder: "Hypotheses are unrestricted reals; the closed amgm_two lemma provides the completing-the-square pattern; the planned closing tactic is nlinarith with a squared-difference witness."
+    validations:
+      required: true
+  - type: input
+    id: anchor_issue
+    attributes:
+      label: "Human-anchor issue"
+      description: "Issue number that records the human source and the sorry decomposition."
+      placeholder: "#1"
+    validations:
+      required: true
+  - type: dropdown
+    id: expected_effort
+    attributes:
+      label: "Expected effort"
+      description: "Size estimate used for claim fairness and review planning."
+      options:
+        - "small"
+        - "medium"
+        - "large"
+    validations:
+      required: true
+  - type: checkboxes
+    id: claim_terms
+    attributes:
+      label: "Claim terms"
+      description: "All claim rules are mandatory acknowledgements."
+      options:
+        - label: "I will post /claim on this issue before starting work and wait for the RosettaLean claim confirmation."
+          required: true
+        - label: "I will open a pull request that links this issue within the 2-hour claim TTL."
+          required: true
+        - label: "I will not add binary artifacts, engine code or unrelated changes to this task."
+          required: true
+  - type: checkboxes
+    id: contributor_license_ack
+    attributes:
+      label: "Contributor license acknowledgement"
+      description: "License and attribution acceptance required for every proof contribution."
+      options:
+        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the collective-last attribution policy."
+          required: true

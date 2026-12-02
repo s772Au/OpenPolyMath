@@ -1,0 +1,114 @@
+name: "[Conjecture-RSI] Anti-mediocrity conjecture proposal"
+description: "Propose a recursive-self-improvement conjecture that passes all three anti-mediocrity gates."
+title: "[Conjecture-RSI] "
+labels:
+  - "task:conjecture-rsi"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read `docs/ROSETTALEAN-PROTOCOL.md` Section 5.5 before opening this task.
+
+        > **All three anti-mediocrity gates are mandatory.** A proposal that fails
+        > a single gate is rejected. Trivial identities and renaming wrappers are
+        > rejected automatically by `[rsi].trivial_identity_policy = "reject"`
+        > in `rosettalean.toml`.
+
+        The gates are: compression gain at or above 0.15 measured with
+        `proof_lines_and_whnf_steps`; a cross-branch bridge connecting
+        previously disconnected Proof DAG branches; and a position within
+        2 edges of a human-anchored sorry tree.
+
+        Every field below is required.
+  - type: textarea
+    id: statement
+    attributes:
+      label: "Proposed theorem statement"
+      description: "Complete Lean proposition of the proposed Proof DAG node."
+      placeholder: "theorem reciprocal_bridge (a b c : Real) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) : (a + b + c) * (1 / a + 1 / b + 1 / c) >= 9"
+    validations:
+      required: true
+  - type: input
+    id: compression_gain_estimate
+    attributes:
+      label: "Compression gain estimate"
+      description: "Decimal estimate from proof_lines_and_whnf_steps; the minimum accepted value is 0.15."
+      placeholder: "0.23"
+    validations:
+      required: true
+  - type: textarea
+    id: compression_evidence
+    attributes:
+      label: "Compression evidence"
+      description: "Before and after proof-line and whnf-step counts supporting the estimate."
+      placeholder: "Before: 34 proof lines and 210 whnf steps across the three seed proofs. After: 22 lines and 160 steps. Gain = 0.23 on the configured metric."
+    validations:
+      required: true
+  - type: input
+    id: bridge_from
+    attributes:
+      label: "Bridge source branch"
+      description: "Branch containing the node the bridge leaves."
+      placeholder: "seed_inequalities"
+    validations:
+      required: true
+  - type: input
+    id: bridge_to
+    attributes:
+      label: "Bridge target branch"
+      description: "Previously disconnected branch that the bridge reaches."
+      placeholder: "order"
+    validations:
+      required: true
+  - type: textarea
+    id: bridge_evidence
+    attributes:
+      label: "Bridge evidence"
+      description: "Node IDs and edge analysis proving the source and target branches were disconnected before this proposal."
+      placeholder: "node:bb504201ea31 is the seed_inequalities root and has no edge to any order branch node; the proposed node adds the first parent edge between the two components."
+    validations:
+      required: true
+  - type: input
+    id: anchor_issue
+    attributes:
+      label: "Anchor Issue"
+      description: "Issue number of the human-anchored sorry tree within 2 Proof DAG edges of the proposal."
+      placeholder: "#1"
+    validations:
+      required: true
+  - type: textarea
+    id: novelty_argument
+    attributes:
+      label: "Novelty argument"
+      description: "Why the proposal is not a trivial identity, a commutativity restatement or a renaming wrapper."
+      placeholder: "The result couples the reciprocal-sum inequality to ordered-field positivity laws and closes a sorry that has no existing Mathlib declaration under the searched names."
+    validations:
+      required: true
+  - type: textarea
+    id: proof_sketch
+    attributes:
+      label: "Proof sketch"
+      description: "Ordered proof strategy for the proposed node."
+      placeholder: "1. Apply AM-GM to each reciprocal pair. 2. Sum the three pairwise bounds. 3. Close with the order branch monotonicity lemma and nlinarith."
+    validations:
+      required: true
+  - type: checkboxes
+    id: anti_mediocrity_ack
+    attributes:
+      label: "Anti-mediocrity gates"
+      description: "All three gate statements are mandatory acknowledgements."
+      options:
+        - label: "Compression gate: the measured compression gain is at least [rsi].min_compression_gain (0.15) on proof_lines_and_whnf_steps, and the evidence above proves the counts."
+          required: true
+        - label: "Cross-branch bridge gate: this proposal connects previously disconnected Proof DAG branches and the bridge evidence names the node IDs and edges."
+          required: true
+        - label: "Human-anchor distance gate: this node is within [rsi].max_human_anchor_distance (2) Proof DAG edges of a human-anchored sorry tree named by the Anchor Issue."
+          required: true
+  - type: checkboxes
+    id: contributor_license_ack
+    attributes:
+      label: "Contributor license acknowledgement"
+      description: "License and attribution acceptance required for every conjecture proposal."
+      options:
+        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the collective-last attribution policy."
+          required: true

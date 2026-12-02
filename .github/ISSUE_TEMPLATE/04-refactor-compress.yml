@@ -1,0 +1,93 @@
+name: "[Refactor-Compress] Proof compression refactor"
+description: "Compress duplicated proof structure into a reusable abstraction and schedule the downstream Proof DAG recheck."
+title: "[Refactor-Compress] "
+labels:
+  - "task:refactor-compress"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read `docs/ROSETTALEAN-PROTOCOL.md` Section 5.5 before opening this task.
+
+        The compression gate applies: the measured gain must be at least
+        `[rsi].min_compression_gain = 0.15` on
+        `proof_lines_and_whnf_steps`, and every downstream node that gains an
+        edge must be rechecked through `mode: verify`. Trivial identities and
+        renaming wrappers are rejected automatically.
+
+        Every field below is required.
+  - type: textarea
+    id: target_paths
+    attributes:
+      label: "Target Lean files"
+      description: "Newline list of repository-relative Lean files to compress."
+      placeholder: "theorems/seed_inequalities/amgm_two.lean
+theorems/seed_inequalities/three_sq.lean"
+    validations:
+      required: true
+  - type: textarea
+    id: reused_pattern
+    attributes:
+      label: "Repeated proof pattern"
+      description: "The shared proof fragment that appears in each target file."
+      placeholder: "Both files repeat a completing-the-square witness followed by nlinarith over a squared-difference term."
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_abstraction
+    attributes:
+      label: "Proposed abstraction"
+      description: "New lemma or structure, its premises and the file where it lives."
+      placeholder: "Shared lemma OpenPolymath.SeedInequalities.sq_nonneg_witness in amgm_two.lean, stating 0 <= (x - y)^2 and used by both targets."
+    validations:
+      required: true
+  - type: input
+    id: expected_line_reduction
+    attributes:
+      label: "Expected line reduction"
+      description: "Non-negative integer of proof lines removed after the abstraction, excluding the new lemma itself."
+      placeholder: "12"
+    validations:
+      required: true
+  - type: input
+    id: compression_gain_estimate
+    attributes:
+      label: "Compression gain estimate"
+      description: "Decimal estimate from proof_lines_and_whnf_steps; the minimum accepted value is 0.15."
+      placeholder: "0.21"
+    validations:
+      required: true
+  - type: textarea
+    id: proof_dag_nodes
+    attributes:
+      label: "Proof DAG nodes touched"
+      description: "Node IDs that gain or lose a parent or child edge after the refactor."
+      placeholder: "node:bb504201ea31 gains no new parent; node:ab0b60eab175 and node:becc8b0d1301 are rechecked after the shared lemma lands."
+    validations:
+      required: true
+  - type: textarea
+    id: recheck_plan
+    attributes:
+      label: "Downstream recheck plan"
+      description: "Which nodes and branches are re-verified after the abstraction lands, and with which command."
+      placeholder: "Run a local verify over theorems/seed_inequalities after the abstraction; recheck node:ab0b60eab175 and node:becc8b0d1301 and confirm the sorry counts are unchanged."
+    validations:
+      required: true
+  - type: checkboxes
+    id: compression_ack
+    attributes:
+      label: "Compression gate"
+      description: "Both compression statements are mandatory acknowledgements."
+      options:
+        - label: "Compression threshold: the measured gain is at least [rsi].min_compression_gain (0.15) on proof_lines_and_whnf_steps, and the evidence above proves the counts."
+          required: true
+        - label: "Downstream recheck: every Proof DAG node that gains an edge from this refactor is listed in the recheck plan and will be re-verified after the abstraction lands."
+          required: true
+  - type: checkboxes
+    id: contributor_license_ack
+    attributes:
+      label: "Contributor license acknowledgement"
+      description: "License and attribution acceptance required for every refactor proposal."
+      options:
+        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the collective-last attribution policy."
+          required: true

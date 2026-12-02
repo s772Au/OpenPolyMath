@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "RosettaLean protocol repository"
+    url: "https://github.com/RosettaLean/RosettaLean"
+    about: "Normative upstream protocol, composite action and command line client. Read it before proposing a protocol change."
+  - name: "OpenPolymath security advisory"
+    url: "https://github.com/OpenPolymath/OpenPolymath/security/advisories/new"
+    about: "Report vulnerabilities privately to the maintainers. Do not open a public issue for a security report."

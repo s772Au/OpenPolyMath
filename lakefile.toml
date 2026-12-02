@@ -1,0 +1,33 @@
+# OpenPolymath - Lean 4 + Mathlib4 project configuration.
+#
+# RosettaLean v1 verifies this repository with the toolchain in lean-toolchain
+# and the exact Mathlib pin below. Keep lakefile.toml, lean-toolchain,
+# lake-manifest.json and rosettalean.toml's [lean] table in lockstep.
+# See docs/ROSETTALEAN-PROTOCOL.md section 3 and section 10.
+#
+# Layout:
+#   theorems.lean      -> library aggregator for the lowercase theorems/ tree
+#   theorems/...       -> paired .lean/.md knowledge modules
+#   OpenPolymath.lean  -> public library entry point
+# Pairing itself is enforced by RosettaLean (mode: pair-sync), not by Lake.
+
+name = "openpolymath"
+defaultTargets = ["theorems", "OpenPolymath"]
+
+# Mathlib4, pinned to the commit used by the RosettaLean v1 verification image.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# Lowercase module tree: every file under theorems/<branch>/<topic>.lean is a
+# member of this library. The aggregator theorems.lean imports the curated
+# public surface so lake build checks the whole branch tree.
+[[lean_lib]]
+name = "theorems"
+
+# Thin public entry point (imports the curated theorem modules and any future
+# top-level definitions). Kept separate so downstream users can depend on
+# OpenPolymath without importing the whole internal tree.
+[[lean_lib]]
+name = "OpenPolymath"

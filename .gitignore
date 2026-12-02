@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# OpenPolymath repository hygiene: Git stores text and metadata only.
+# Any compiled Lean artifact is a build product and must never be tracked.
+# ---------------------------------------------------------------------------
+
+# Lake build products and package checkouts
+.lake/
+.lake-packages/
+lake-packages/
+**/.lake/
+**/.lake-packages/
+**/lake-packages/
+
+# Lean/compiler build directories
+build/
+**/build/
+*.olean
+*.ilean
+*.olean.server
+*.ilean.server
+*.c
+*.h
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.trace
+*.hash
+*.lrat
+*.lratb
+*.proof
+
+# RosettaLean local reports and caches (CI uploads these as artifacts instead)
+.rosettalean/
+.rosettalean-reports/
+.rosettalecache/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+.vs/
+
+# Language tooling that must never become part of the knowledge repo
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+target/
+dist/
+
+# Local environment files
+.env
+.env.*
+!.env.example

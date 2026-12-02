@@ -1,0 +1,109 @@
+# =============================================================================
+# OpenPolymath — RosettaLean protocol configuration
+# =============================================================================
+# Source of truth for the repository's automated collaboration protocol.
+# Normative schema: docs/ROSETTALEAN-PROTOCOL.md §3 (schema rosettalean/v1).
+# Upstream project: https://github.com/RosettaLean/RosettaLean
+# Do not edit by hand unless the linked protocol document is updated in the
+# same pull request; RosettaLean (mode: static-precheck) rejects field drift.
+# =============================================================================
+
+schema_version = "1.0"
+collaboration_name = "The OpenPolymath Collaboration"
+
+[protocol]
+rosettalean_repository = "RosettaLean/RosettaLean"
+protocol_version = "v1"
+action = "RosettaLean/rosettalean-action@v1"
+cli = "rosettalean-cli"
+docs = "docs/ROSETTALEAN-PROTOCOL.md"
+frontmatter_schema = "openpolymath/v1"
+task_schema = "openpolymath-task/v1"
+report_dir = ".rosettalean/reports"
+
+[project]
+name = "OpenPolymath"
+repository = "OpenPolymath/OpenPolymath"
+default_branch = "main"
+license_code = "Apache-2.0"
+license_docs = "CC-BY-4.0"
+
+[paths]
+# Paired formalization directory: <branch>/<topic>.lean + <branch>/<topic>.md
+theorems = "theorems"
+papers = "papers"
+trajectories = "trajectories"
+authors = "AUTHORS.md"
+sbom = "papers/sbom"
+seed_issues = "docs/seed_issues"
+issue_templates = ".github/ISSUE_TEMPLATE"
+
+[claims]
+claim_command = "/claim"
+claim_label = "claimed"
+release_label = "claim-expired"
+claim_ttl_hours = 2
+sweep_interval_minutes = 30
+accepted_pr_grace_minutes = 120
+max_active_claims_per_user = 3
+claim_marker_prefix = "<!-- rosettalean:claim"
+
+[rsi]
+# Hard anti-mediocrity gates for [Conjecture-RSI] and [Refactor-Compress] tasks.
+# RosettaLean rejects any proposal that fails a single gate; see GOVERNANCE.md.
+min_compression_gain = 0.15
+require_cross_branch_bridge = true
+max_human_anchor_distance = 2
+compression_metric = "proof_lines_and_whnf_steps"
+trivial_identity_policy = "reject"
+conjecture_task_labels = ["task:conjecture-rsi", "task:refactor-compress"]
+
+[attribution]
+collective_name = "The OpenPolymath Collaboration"
+collective_github = "openpolymath"
+collective_position = "last"
+ordering = "proof_dag_weight_desc"
+min_weight_to_sign = 0.05
+sbom_citation_policy = "mathlib_in_sbom_only"
+
+[attribution.weights]
+proven_node = 1.0
+closed_sorry = 0.25
+compression_gain = 0.5
+cross_branch_bridge = 0.75
+independent_review = 0.25
+
+[frontmatter]
+schema = "openpolymath/v1"
+require_collective_author = true
+require_sorted_authors = true
+required = [
+  "schema",
+  "theorem_id",
+  "title",
+  "branch",
+  "lean_path",
+  "status",
+  "license",
+  "human_anchors",
+  "proof_dag",
+  "authors",
+  "rosettalean",
+]
+
+[lean]
+toolchain = "leanprover/lean4:v4.36.0"
+mathlib_rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+require_zero_sorry_when_closed = true
+allow_sorry_in_open_tasks = true
+
+[security]
+verification_network = "none"
+sandbox_network = true
+trusted_branch = "main"
+forbid_binary_artifacts = true
+
+[ci]
+default_runner = "ubuntu-latest"
+runner_variable = "ROSETTALEAN_RUNNER"
+timeout_minutes = 60

@@ -1,0 +1,64 @@
+# OpenPolymath zero-server claim lock.
+# The workflow passes only GitHub-issued identifiers to RosettaLean. All claim
+# validation, marker writing, label transitions and sweep policy live in the
+# action; this YAML contains no label logic.
+name: Claim Lock
+
+"on":
+  issue_comment:
+    types:
+      - created
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: "claim-lock-${{ (github.event_name == 'issue_comment' && format('issue-{0}', github.event.issue.number)) || 'sweep' }}"
+  cancel-in-progress: false
+
+jobs:
+  claim:
+    name: Process slash-claim comment
+    if: "${{ github.event_name == 'issue_comment' && !github.event.issue.pull_request && startsWith(github.event.comment.body, '/claim') }}"
+    runs-on: "${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}"
+    timeout-minutes: 60
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Acquire claim through RosettaLean
+        id: claim
+        uses: RosettaLean/rosettalean-action@v1
+        with:
+          mode: claim
+          config: rosettalean.toml
+          issue-number: "${{ github.event.issue.number }}"
+          comment-id: "${{ github.event.comment.id }}"
+          claimant: "${{ github.event.comment.user.login }}"
+
+  sweep:
+    name: Sweep expired claims
+    if: "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+    runs-on: "${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}"
+    timeout-minutes: 60
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Release expired claims through RosettaLean
+        id: claim_gc
+        uses: RosettaLean/rosettalean-action@v1
+        with:
+          mode: claim-gc
+          config: rosettalean.toml

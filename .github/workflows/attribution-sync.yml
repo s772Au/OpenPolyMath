@@ -1,0 +1,78 @@
+# OpenPolymath attribution synchronization.
+# Runs only on the trusted branch main. The job-scoped token is used only for
+# this workflow's single guarded commit and push; no secret reaches a pull
+# request job or fork.
+name: Attribution Sync
+
+"on":
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: attribution-sync-main
+  cancel-in-progress: false
+
+jobs:
+  attribution-sync:
+    name: Recompute Proof DAG attribution
+    if: "${{ !contains(github.event.head_commit.message || '', '[skip attribution]') }}"
+    runs-on: "${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}"
+    timeout-minutes: 60
+    steps:
+      - name: Check out trusted branch with push credentials
+        uses: actions/checkout@v4
+        with:
+          token: "${{ secrets.GITHUB_TOKEN }}"
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Recompute Proof DAG weights, authors and SBOM
+        id: attribution
+        uses: RosettaLean/rosettalean-action@v1
+        with:
+          mode: attribution-sync
+          config: rosettalean.toml
+          base-ref: "${{ format('{0}', (github.event.before || '')) }}"
+          head-ref: "${{ github.sha }}"
+
+      - name: Commit and push generated attribution artifacts
+        if: "${{ steps.attribution.outputs.changed-paths != '' }}"
+        env:
+          TARGET_BRANCH: "${{ github.event.repository.default_branch }}"
+        run: |
+          set -euo pipefail
+          git config user.name 'openpolymath-attribution-bot'
+          git config user.email 'bot@openpolymath.local'
+
+          staged_paths=0
+          if [ -f AUTHORS.md ]; then
+            git add -A -- AUTHORS.md
+            staged_paths=1
+          fi
+          if [ -d papers/sbom ]; then
+            git add -A -- papers/sbom
+            staged_paths=1
+          fi
+          if [ -d theorems ] && git ls-files --error-unmatch 'theorems/*/*.md' >/dev/null 2>&1; then
+            git add -A -- 'theorems/*/*.md'
+            staged_paths=1
+          fi
+
+          if [ "${staged_paths}" -eq 0 ]; then
+            echo "No attribution artifact paths present; nothing to commit."
+            exit 0
+          fi
+          if git diff --cached --quiet; then
+            echo "Attribution artifacts are already up to date; nothing to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(attribution): sync theorem authors, AUTHORS.md and SBOM [skip attribution]"
+          git push origin "HEAD:${TARGET_BRANCH}"

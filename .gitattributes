@@ -1,0 +1,19 @@
+# Normalize every text artifact to LF so Lean sources, TOML, YAML and prose
+# stay byte-stable across Windows, macOS and Linux contributors.
+* text=auto eol=lf
+*.lean text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+LICENSE-CODE text eol=lf
+LICENSE-DOCS text eol=lf
+
+# Never let Git treat generated Lean binaries as text.
+*.olean binary
+*.ilean binary
+*.olean.server binary
+*.ilean.server binary
+*.trace binary

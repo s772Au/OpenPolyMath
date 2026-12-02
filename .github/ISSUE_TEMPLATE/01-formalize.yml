@@ -1,0 +1,118 @@
+name: "[Formalize] Human literature vertical slice"
+description: "Add a new human-anchored theorem pair (Lean file plus paired Markdown) to the OpenPolymath knowledge repository."
+title: "[Formalize] "
+labels:
+  - "task:formalize"
+  - "status:open"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read `docs/ROSETTALEAN-PROTOCOL.md` Section 4 and Section 5 before opening this task.
+
+        A formalization task is accepted only when the human source is public,
+        the theorem is not already present in Mathlib, and the plan is text only.
+        RosettaLean verifies the pull request; this repository contains no
+        verification engine.
+
+        Every field below is required. The generated issue title keeps the
+        `[Formalize] ` prefix, which drives template routing and labels.
+  - type: input
+    id: source_id
+    attributes:
+      label: "Human source"
+      description: "Author, title, edition and locator of the public human mathematical source."
+      placeholder: "Hardy, Littlewood and Polya, Inequalities, 2nd edition, 1952, Chapter II, Section 2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: branch
+    attributes:
+      label: "Mathematical branch"
+      description: "Existing branch directory under theorems/ that will receive the pair."
+      options:
+        - "seed_inequalities"
+        - "analysis"
+        - "algebra"
+        - "order"
+        - "combinatorics"
+        - "number_theory"
+        - "logic"
+    validations:
+      required: true
+  - type: input
+    id: lean_path
+    attributes:
+      label: "Paired Lean path"
+      description: "Repository-relative path of the Lean file; the paired Markdown file must use the same stem."
+      placeholder: "theorems/seed_inequalities/example_topic.lean"
+    validations:
+      required: true
+  - type: input
+    id: theorem_name
+    attributes:
+      label: "Target theorem identifier"
+      description: "Fully qualified Lean declaration name, including namespace."
+      placeholder: "OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq"
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: "Target theorem statement"
+      description: "Complete Lean proposition with binders, hypotheses and conclusion."
+      placeholder: "theorem target (a b : Real) (ha : 0 < a) : a + b >= 2 * Real.sqrt (a * b) := by"
+    validations:
+      required: true
+  - type: textarea
+    id: mathlib_dependencies
+    attributes:
+      label: "Mathlib dependencies"
+      description: "Imports and Mathlib declarations the proof is expected to use."
+      placeholder: "import Mathlib; expected lemmas: sq_nonneg, nlinarith, Real.sq_sqrt"
+    validations:
+      required: true
+  - type: textarea
+    id: search_evidence
+    attributes:
+      label: "Existing-Mathlib search evidence"
+      description: "Concrete exact? or lemma search output showing the result is absent from Mathlib."
+      placeholder: "exact? two_mul_mul_le_sq_add_sq yields no existing declaration; exact? a + b >= 2 * Real.sqrt (a * b) returns only unrelated lemmas."
+    validations:
+      required: true
+  - type: textarea
+    id: sorry_decomposition
+    attributes:
+      label: "sorry decomposition plan"
+      description: "Ordered subgoals that will each be closed, with a short effort estimate per subgoal."
+      placeholder: "1. Square both sides and reduce to 0 <= (a - b)^2. 2. Close the reduced goal with nlinarith. 3. Remove the tracked sorry."
+    validations:
+      required: true
+  - type: textarea
+    id: novelty_rationale
+    attributes:
+      label: "Novelty rationale"
+      description: "Why this result is worth adding beyond existing Mathlib content."
+      placeholder: "The two-variable AM-GM seed is the human-anchored root of the seed_inequalities Proof DAG; a reusable lemma exposes the completing-the-square pattern for later open nodes."
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution_terms
+    attributes:
+      label: "Contribution terms"
+      description: "All terms are mandatory acknowledgements."
+      options:
+        - label: "I confirm this contribution is dual-licensed: source code under Apache-2.0 (LICENSE-CODE) and documentation under CC-BY-4.0 (LICENSE-DOCS)."
+          required: true
+        - label: "I confirm this contribution is text only: no engine code, no binary artifacts and no vendored protocol tools."
+          required: true
+        - label: "I confirm the human source is public, accurately cited and not copied from non-public material."
+          required: true
+  - type: checkboxes
+    id: automation_consent
+    attributes:
+      label: "Automation consent"
+      description: "Consent to RosettaLean processing of this task and its pull request."
+      options:
+        - label: "I consent to RosettaLean automated verification, pairing, Proof DAG computation and collective-last attribution for this task."
+          required: true
