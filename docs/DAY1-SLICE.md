@@ -4,101 +4,106 @@
 not a claim of new mathematics.
 
 The Day-1 vertical slice is the smallest complete run of the OpenPolymath protocol: four
-paired seed theorems, one closed and three deliberately open, a four-node Proof DAG, six seed
-task fixtures, and the generated accounting artifacts that make the state auditable. It exists
-to prove that the whole loop works end to end before the repository scales to larger branches.
+paired seed theorems, one verified and three deliberately open, a connected seed Proof DAG,
+six task fixtures, and the generated accounting artifacts that make the state auditable. It
+exists to prove that the whole loop works end to end before the repository scales to larger
+domains.
 
 > **What this is not.** The slice adds no new mathematical result. Every statement is a
 > well-known inequality, restated verbatim in the paired theorem files. The open nodes are
-> pending tasks, not results, and their `sorry` clauses are tracked debt, not claims. A report
-> may list them only as pending work.
+> pending tasks, not results, and their `sorry` clauses are tracked debt, not claims.
+> A report may list them only as pending work.
 
 ---
 
 ## 1. The four paired seed files
 
-Each theorem is a pair: a `.lean` source and a same-stem `.md` with `openpolymath/v1`
-frontmatter. The pair contract is normative in
-[`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md#4-paired-theorem-contract-frontmatter-and-sorry-policy).
+Each theorem is a pair: a `.lean` source and a same-stem `.md` with RosettaLean
+v1 frontmatter validated against `spec/schemas/frontmatter.schema.json`. The pair
+contract is normatively defined by `spec/paired-files.md`.
 
-| Pair | Lean declarations | Status | `sorry` | Proof DAG node | Report ID |
-| --- | --- | --- | ---: | --- | --- |
-| [`amgm_two.lean`](../theorems/seed_inequalities/amgm_two.lean) / [`.md`](../theorems/seed_inequalities/amgm_two.md) | `sq_add_sq_sub_two_mul` (lemma), `two_mul_mul_le_sq_add_sq` (theorem), `sq_add_sq_ge_two_mul_mul` (theorem) | **closed** | 0 | `node:bb504201ea31` | `local-verify-seed-amgm-two` |
-| [`cauchy_schwarz.lean`](../theorems/seed_inequalities/cauchy_schwarz.lean) / [`.md`](../theorems/seed_inequalities/cauchy_schwarz.md) | `cauchy_schwarz_two` (theorem, open target) | open | 1 | `node:26ec064b9a4e` | `local-verify-seed-cauchy-schwarz` |
-| [`three_sq.lean`](../theorems/seed_inequalities/three_sq.lean) / [`.md`](../theorems/seed_inequalities/three_sq.md) | `three_sq_inequality` (theorem, open target) | open | 1 | `node:ab0b60eab175` | `local-verify-seed-three-sq` |
-| [`reciprocal_sum.lean`](../theorems/seed_inequalities/reciprocal_sum.lean) / [`.md`](../theorems/seed_inequalities/reciprocal_sum.md) | `reciprocal_sum_three` (theorem, open target) | open | 1 | `node:becc8b0d1301` | `local-verify-seed-reciprocal-sum` |
+| Pair id | Lean declarations | Status | `sorry` | Lean file |
+| --- | --- | --- | ---: | --- |
+| `openpolymath.seed_inequalities.amgm_two` | `sq_add_sq_sub_two_mul` (lemma), `two_mul_mul_le_sq_add_sq` (theorem), `sq_add_sq_ge_two_mul_mul` (theorem) | **verified** | 0 | [`amgm_two.lean`](../theorems/seed_inequalities/amgm_two.lean) |
+| `openpolymath.seed_inequalities.cauchy_schwarz` | `cauchy_schwarz_two` (theorem, open target) | `open_sorry` | 1 | [`cauchy_schwarz.lean`](../theorems/seed_inequalities/cauchy_schwarz.lean) |
+| `openpolymath.seed_inequalities.three_sq` | `three_sq_inequality` (theorem, open target) | `open_sorry` | 1 | [`three_sq.lean`](../theorems/seed_inequalities/three_sq.lean) |
+| `openpolymath.seed_inequalities.reciprocal_sum` | `reciprocal_sum_three` (theorem, open target) | `open_sorry` | 1 | [`reciprocal_sum.lean`](../theorems/seed_inequalities/reciprocal_sum.lean) |
 
-The closed node is the only verified result in the slice. Its theorem is the two-variable
+The verified pair is the only verified result in the slice. Its theorem is the two-variable
 AM–GM inequality in polynomial form:
 
-    theorem two_mul_mul_le_sq_add_sq (x y : ℝ) : 2 * x * y ≤ x ^ 2 + y ^ 2
+~~~lean
+theorem two_mul_mul_le_sq_add_sq (x y : ℝ) :
+    2 * x * y ≤ x ^ 2 + y ^ 2
+~~~
 
-proved by a completing-the-square step (`nlinarith [sq_nonneg (x - y)]`), with the identity
-`x^2 + y^2 - 2*x*y = (x-y)^2` exposed as a reusable `ring` lemma and the symmetric orientation
-exposed as a second theorem. The three open targets are the two-dimensional Cauchy–Schwarz
-inequality, the three-variable quadratic-mean inequality, and the positive-real reciprocal-sum
-inequality.
+proved by a completing-the-square step (`nlinarith [sq_nonneg (x - y)]`), with the
+identity `x^2 + y^2 - 2*x*y = (x-y)^2` exposed as a reusable `ring` lemma and
+the symmetric orientation exposed as a second theorem. The three open targets are the
+two-dimensional Cauchy–Schwarz inequality, the three-variable quadratic-mean inequality, and
+the positive-real reciprocal-sum inequality.
 
-All four pairs carry `verified_at: 2026-12-02T06:30:00Z`; only the closed one carries
-`verified: true` and `sorry_count: 0`. The exact local verification commands, environment, and
-source hashes are recorded in [`VERIFICATION.md`](VERIFICATION.md).
+Every pair carries the required frontmatter fields `id`, `lean_file`,
+`status`, `source_ref`, `dependencies`, `contributors`,
+`joint_attribution` and `trajectory_hash`. Only the verified pair carries a
+`sha256:...` trajectory hash; the `open_sorry` pairs carry
+`trajectory_hash: ""`. The exact local verification commands, environment, and
+reproduction steps are recorded in [`VERIFICATION.md`](VERIFICATION.md).
 
 ---
 
-## 2. The Proof DAG: one root, three children
+## 2. The seed pair graph
 
-The seed Proof DAG is a single connected component with four nodes and three edges.
+The seed pairs form one connected component with a root and three children. Edge direction
+follows the `dependencies` frontmatter: the root has only the Mathlib infrastructure
+dependency, and each open pair lists the verified root theorem as a **project** dependency.
 
-```text
-node:bb504201ea31  (amgm_two, closed, 0 sorry)
-├── node:26ec064b9a4e  (cauchy_schwarz, open, 1 sorry)
-├── node:ab0b60eab175  (three_sq, open, 1 sorry)
-└── node:becc8b0d1301  (reciprocal_sum, open, 1 sorry)
-```
+~~~text
+openpolymath.seed_inequalities.amgm_two            verified, 0 sorry
+├── openpolymath.seed_inequalities.cauchy_schwarz  open_sorry, 1 sorry
+├── openpolymath.seed_inequalities.three_sq        open_sorry, 1 sorry
+└── openpolymath.seed_inequalities.reciprocal_sum  open_sorry, 1 sorry
+~~~
 
-| Edge | Parent | Child | Why the edge exists |
+| Edge | Parent pair | Child pair | Why the dependency exists |
 | --- | --- | --- | --- |
-| 1 | `node:bb504201ea31` | `node:26ec064b9a4e` | Cauchy–Schwarz reduces to the root identity after substituting `u = ac + bd`, `v = ad - bc` |
-| 2 | `node:bb504201ea31` | `node:ab0b60eab175` | The quadratic-mean inequality sums pairwise instances of the root inequality |
-| 3 | `node:bb504201ea31` | `node:becc8b0d1301` | The reciprocal-sum proof uses the same cyclic completing-the-square style |
+| 1 | `amgm_two` | `cauchy_schwarz` | Cauchy–Schwarz reduces to the root identity after substituting `u = ac + bd`, `v = ad - bc` |
+| 2 | `amgm_two` | `three_sq` | The quadratic-mean inequality sums pairwise instances of the root inequality |
+| 3 | `amgm_two` | `reciprocal_sum` | The reciprocal-sum proof uses the same cyclic completing-the-square style |
 
-Node IDs are deterministic: `node:` plus the first 12 hex characters of
-`SHA-256(theorem_id)`, with `theorem_id = seed_inequalities.amgm_two` for the root. The
-computation is specified in
-[`ARCHITECTURE.md`](ARCHITECTURE.md#5-determinism-of-the-proof-dag) and the attribution rules
-are normative in
-[`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md#7-proof-dag-and-attribution-weights).
-
-Why the root is the root: it has no parents, it is the only closed node, and all three children
-name its completing-the-square identity as their reduction target. Edge direction follows
-consumption — a parent is work a child would otherwise have to re-derive. The frontier is the
-three open children. Closing any one of them adds a verified node, but it does not create a new
-cross-branch bridge; that is why the Day-1 `[Conjecture-RSI]` fixture targets a reciprocal-node
-bridge rather than a generic missing lemma.
+The generated Proof DAG artifact for each pair is `dag/<domain>/<name>.json`, validated
+against `spec/schemas/dag.schema.json`; the attribution engine walks those edges
+rather than the prose. The root is the root because it has no project dependency, it is the
+only verified pair, and all three children list its theorem as their project dependency. The
+frontier is the three open children. Closing any one of them adds a verified node, but it does
+not create a new cross-region bridge; that is why the Day-1 `[Conjecture-RSI]` fixture
+targets a bridge proposal rather than a generic missing lemma.
 
 ---
 
 ## 3. The six seed issues
 
-The six task envelopes live as documentation fixtures in
+The six task fixtures live as documentation in
 [`docs/seed_issues/`](seed_issues/README.md). They are **not** active issues in this
-repository; they are machine-parseable renderings of the issue forms that demonstrate each
-workstream. When created in the canonical order they become live issues #1–#6.
+repository; they are machine-readable renderings of the issue forms that demonstrate each
+workstream. A fixture becomes a real task only when a maintainer files it through the
+corresponding issue form; a live task then carries the `rosettalean:meta` block
+validated by `spec/schemas/issue-meta.schema.json` and is claimable under the
+`/claim` protocol once labelled `status:open`.
 
-| Fixture | Title prefix | Label | Role in the slice |
+| Fixture | Title prefix | Task label | Role in the slice |
 | --- | --- | --- | --- |
-| [`001-formalize-hardy-littlewood-plya.md`](seed_issues/001-formalize-hardy-littlewood-plya.md) | `[Formalize]` | `task:formalize` | Adds the human-anchored Hardy–Littlewood–Pólya AM–GM pair and its `sorry` decomposition; the origin task of the closed root |
-| [`002-prove-sorry-cauchy-schwarz.md`](seed_issues/002-prove-sorry-cauchy-schwarz.md) | `[Prove-Sorry]` | `task:prove-sorry` | Closes `cauchy_schwarz_two`; includes goal state, context slice, anchor issue, expected effort |
+| [`001-formalize-hardy-littlewood-plya.md`](seed_issues/001-formalize-hardy-littlewood-plya.md) | `[Formalize]` | `task:formalize` | Adds the literature-anchored Hardy–Littlewood–Pólya AM–GM pair and its `sorry` decomposition; the origin task of the verified root |
+| [`002-prove-sorry-cauchy-schwarz.md`](seed_issues/002-prove-sorry-cauchy-schwarz.md) | `[Prove-Sorry]` | `task:prove-sorry` | Closes `cauchy_schwarz_two`; includes the statement, context, source reference and expected effort |
 | [`003-prove-sorry-three-sq.md`](seed_issues/003-prove-sorry-three-sq.md) | `[Prove-Sorry]` | `task:prove-sorry` | Closes `three_sq_inequality`; same envelope shape as 002 |
 | [`004-prove-sorry-reciprocal-sum.md`](seed_issues/004-prove-sorry-reciprocal-sum.md) | `[Prove-Sorry]` | `task:prove-sorry` | Closes `reciprocal_sum_three` on positive arguments |
-| [`005-conjecture-rsi-reciprocal-bridge.md`](seed_issues/005-conjecture-rsi-reciprocal-bridge.md) | `[Conjecture-RSI]` | `task:conjecture-rsi` | Proposes the reciprocal-to-order bridge with compression and bridge evidence, anchored within two edges of the seed tree |
-| [`006-refactor-compress-amgm-helper.md`](seed_issues/006-refactor-compress-amgm-helper.md) | `[Refactor-Compress]` | `task:refactor-compress` | Lifts the completing-the-square helper pattern seen in the closed root into a reusable abstraction |
+| [`005-conjecture-rsi-reciprocal-bridge.md`](seed_issues/005-conjecture-rsi-reciprocal-bridge.md) | `[Conjecture-RSI]` | `task:conjecture-rsi` | Proposes a bridge connecting the reciprocal node to the rest of the seed graph, with compression and bridge evidence |
+| [`006-refactor-compress-amgm-helper.md`](seed_issues/006-refactor-compress-amgm-helper.md) | `[Refactor-Compress]` | `task:refactor-compress` | Lifts the completing-the-square helper pattern seen in the verified root into a reusable abstraction |
 
-The envelope schema and required field IDs are normative in
-[`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md#5-issue-task-envelope); the issue forms
-themselves live under `.github/ISSUE_TEMPLATE/`. The fixtures deliberately use the same
-`###` heading labels as the forms so that a parser written against the protocol reads them
-the same way.
+The issue-meta block and its required fields are defined by
+`spec/schemas/issue-meta.schema.json`; the issue forms themselves live under
+`.github/ISSUE_TEMPLATE/`. The fixtures deliberately use the headings of those
+forms so a maintainer can paste a body into the form without rewriting it.
 
 ---
 
@@ -107,38 +112,38 @@ the same way.
 The slice is a working example of the dual RSI flywheel, not just a diagram. The sequence the
 repository actually supports is:
 
-```mermaid
+~~~mermaid
 flowchart LR
-    A["Local closure<br/>amgm_two: completing the square"] --> B["AI explores variants<br/>Cauchy–Schwarz, quadratic mean,<br/>reciprocal sum"]
+    A["Local closure<br/>amgm_two: completing the square"] --> B["Explore variants<br/>Cauchy–Schwarz, quadratic mean,<br/>reciprocal sum"]
     B --> C["Missing lemma or gap<br/>becomes a new Formalize<br/>or Prove-Sorry issue"]
-    C --> D["Compression task<br/>lift the helper pattern<br/>(issue 006)"]
+    C --> D["Compression task<br/>lift the helper pattern<br/>(fixture 006)"]
     D --> A
-```
+~~~
 
 Read it against the fixture set:
 
-1. **Local closure.** The root pair closes locally with zero `sorry`, is verified offline, and
-   is recorded as trajectory `traj-seed-0001`. This is the human track's output:
-   `Formalize` → `sorry` decomposition → `Prove-Sorry` → closed pair.
-2. **Agent exploration of variants.** The closed root is the shared reduction target for three
-   variants — Cauchy–Schwarz, the quadratic mean, and the reciprocal sum. They are created as
-   open pairs with exactly one tracked `sorry` each, which is what makes them claimable
+1. **Local closure.** The root pair closes locally with zero `sorry`, is verified
+   offline, and is recorded as a verified trajectory. This is the human track's output:
+   Formalize, then `sorry` decomposition, then Prove-Sorry, then a verified pair.
+2. **Exploration of variants.** The verified root is the shared dependency for three variants —
+   Cauchy–Schwarz, the quadratic mean, and the reciprocal sum. They are created as open pairs
+   with exactly one tracked `sorry` each, which is what makes them claimable
    `[Prove-Sorry]` tasks rather than speculative claims.
 3. **Missing lemma becomes new work.** If a variant's proof needs an unformalized step, the
-   decomposition plan turns it into a new `[Formalize]` or `[Prove-Sorry]` issue with an
-   exact goal state. The flywheel does not allow a gap to be hidden inside a proof; it converts
-   the gap into a task.
+   decomposition plan turns it into a new `[Formalize]` or
+   `[Prove-Sorry]` issue with an exact statement. The flywheel does not allow a gap
+   to be hidden inside a proof; it converts the gap into a task.
 4. **Compression task.** The completing-the-square helper pattern appears in the root and in
-   the children. A `[Refactor-Compress]` proposal lifts it into one reusable abstraction,
-   measures the gain in proof lines and WHNF steps, and rechecks the downstream nodes. This is
-   the autonomous track returning to the human track with new `sorry` subgoals, which then go
-   back to `Prove-Sorry`.
+   the children. A `[Refactor-Compress]` proposal lifts it into one reusable
+   abstraction, measures the gain in proof lines and WHNF steps, and rechecks the downstream
+   nodes. This is the autonomous track returning to the human track with new
+   `sorry` subgoals, which then go back to Prove-Sorry.
 
-The RSI gates for steps 3 and 4 — compression gain ≥ 0.15, a real cross-branch bridge, and a
-human-anchor distance ≤ 2 — are normative in
-[`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md#5-issue-task-envelope) §5.5 and enforced
-by [`GOVERNANCE.md`](../GOVERNANCE.md) §6. A passing proposal creates work; it does not merge
-mathematics on its own authority.
+The RSI gates for steps 3 and 4 — compression gain ≥ 0.15, a real bridge between disconnected
+Proof DAG regions, and a literature-anchor distance ≤ 2 — are configured in
+[`rosettalean.toml`](../rosettalean.toml) `[rsi]` and enforced by
+[`GOVERNANCE.md`](../GOVERNANCE.md) §6. A passing proposal creates work; it does not
+merge mathematics on its own authority.
 
 ---
 
@@ -149,15 +154,16 @@ sources:
 
 | Artifact | What it records |
 | --- | --- |
-| [`papers/2026_seed-inequalities.md`](../papers/2026_seed-inequalities.md) | Generated research report: one verified result, three pending tasks, the Proof DAG narrative, human anchors, reproduction commands, attribution, SBOM appendix |
-| [`papers/sbom/mathlib-v4.36.0.toml`](../papers/sbom/mathlib-v4.36.0.toml) | Machine-readable SBOM: pinned Lean 4.36.0 and Mathlib `fc4f59e...`, their licenses, and the Mathlib citation policy |
-| [`trajectories/index.toml`](../trajectories/index.toml) | Verified trajectory `traj-seed-0001`: paths, toolchain, Mathlib revision, proof steps, sorry count, authors, report ID |
-| [`AUTHORS.md`](../AUTHORS.md) | Generated contribution ledger: Day-1 Vertical Slice Contributors (0.60), RosettaLean Verification Maintainers (0.40), collective last; open seeds pending attribution |
+| [`papers/2026_seed-inequalities.md`](../papers/2026_seed-inequalities.md) | Generated research report: one verified result, three pending tasks, the Proof DAG narrative, literature references, reproduction commands, contributor attribution, SBOM appendix |
+| [`papers/sbom/mathlib-v4.36.0.toml`](../papers/sbom/mathlib-v4.36.0.toml) | Machine-readable SBOM: pinned Lean 4.36.0 and Mathlib `fc4f59e...`, their licenses, the 8 transitive packages, and the citation policy |
+| [`trajectories/index.toml`](../trajectories/index.toml) | Verified trajectory entry: pair id, lean file, status, source reference, trajectory hash, toolchain, contributors |
+| [`AUTHORS.md`](../AUTHORS.md) | Generated contribution ledger: Day-1 Vertical Slice Contributors (0.60), RosettaLean Verification Maintainers (0.40), joint attribution last; open seeds pending attribution |
 | [`VERIFICATION.md`](VERIFICATION.md) | Day-1 local verification record: environment, commands, outputs, source hashes, reproduction |
 
-The trajectory policy is in [`trajectories/README.md`](../trajectories/README.md); the paper
-generation policy is in [`papers/README.md`](../papers/README.md). Open nodes do not enter
-either index as results; they are listed as pending work with their report IDs.
+The trajectory policy is in [`trajectories/README.md`](../trajectories/README.md);
+the paper generation policy is in [`papers/README.md`](../papers/README.md). Open
+nodes do not enter either index as results; they are listed as pending work with their issue
+links.
 
 ---
 
@@ -165,34 +171,37 @@ either index as results; they are listed as pending work with their report IDs.
 
 Requirements: `elan`, a terminal, and disk for the Mathlib cache.
 
-    git clone https://github.com/OpenPolymath/OpenPolymath
-    cd OpenPolymath
-    lake exe cache get
-    lake env lean theorems/seed_inequalities/amgm_two.lean
-    lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
-    lake env lean theorems/seed_inequalities/three_sq.lean
-    lake env lean theorems/seed_inequalities/reciprocal_sum.lean
-    lake build
+~~~bash
+git clone https://github.com/OpenPolymath/OpenPolyMath
+cd OpenPolyMath
+lake exe cache get
+lake env lean theorems/seed_inequalities/amgm_two.lean
+lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+lake env lean theorems/seed_inequalities/three_sq.lean
+lake env lean theorems/seed_inequalities/reciprocal_sum.lean
+lake build
+~~~
 
-Expected result: the closed seed exits 0 with no diagnostics; each open seed exits 0 with
-exactly one `declaration uses 'sorry'` warning; `lake build` succeeds with warnings only for
-the three intentional `sorry` skeletons. The recorded outputs are in
+Expected result: the verified seed exits 0 with no diagnostics; each open seed exits 0 with
+exactly one `declaration uses 'sorry'` warning; `lake build` succeeds with
+warnings only for the three intentional `sorry` skeletons. The recorded outputs are in
 [`VERIFICATION.md`](VERIFICATION.md).
 
-RosettaLean reruns this for every pull request in
-[`mode: verify`](ROSETTALEAN-PROTOCOL.md#2-composite-action-modes) with `offline: "true"`,
-`sandbox: "true"`, and `network: "none"`. The CLI mirrors it locally:
+The same admission pipeline can be run locally with the worker:
 
-    rosettalean-cli auth login --github
-    rosettalean-cli task list --label task:prove-sorry --status open
-    rosettalean-cli task claim --issue 2
-    rosettalean-cli context --issue 2
-    rosettalean-cli verify --issue 2
-    rosettalean-cli submit --issue 2
+~~~bash
+rosettalean-cli init --token "$GH_TOKEN" --login <your-login> \
+    --owner OpenPolymath --repo OpenPolyMath --verifier-backend local
+rosettalean-cli status --limit 5
+rosettalean-cli verify-local --repo . \
+    --files theorems/seed_inequalities/amgm_two.lean \
+    --verifier-backend local --allow-local-sandbox
+rosettalean-cli run --issue 2 --verifier-backend local --dry-run
+~~~
 
-See [`ONBOARDING.md`](ONBOARDING.md) for the full volunteer path and
-[`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md#8-rosettalean-cli-v1-commands) for the
-CLI command contract.
+See [`ONBOARDING.md`](ONBOARDING.md) for the full volunteer path and the
+repository-local protocol note
+[`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md) §6 for the CLI contract.
 
 ---
 
@@ -200,28 +209,30 @@ CLI command contract.
 
 **Establishes:**
 
-- A complete paired-artifact path: literature anchor → `Formalize` task → paired Lean and
-  Markdown → `sorry` decomposition → claimable `Prove-Sorry` tasks.
-- Offline, sandboxed, zero-`sorry` verification with a pinned toolchain and Mathlib revision
-  (`local-verify-seed-amgm-two`).
-- A deterministic four-node Proof DAG with a closed root and three open children, and
-  machine-computed attribution with the collective signature last.
-- A generated paper, SBOM, and trajectory index that are reproducible from the sources.
-- A concrete demonstration of the RSI gates and the claim lifecycle, including the 2-hour TTL
-  and 30-minute sweep parameters from `rosettalean.toml`.
+- A complete paired-artifact path: literature reference → `[Formalize]` task → paired
+  Lean and Markdown → `sorry` decomposition → claimable
+  `[Prove-Sorry]` tasks.
+- Offline, sandboxed, zero-`sorry` verification with a pinned toolchain and Mathlib
+  revision.
+- A deterministic seed pair graph with a verified root and three open children, and
+  machine-computed attribution with the joint attribution last.
+- A generated paper, SBOM, trajectory record and traversal policy that are reproducible from
+  the sources.
+- A concrete demonstration of the RSI gates and the claim protocol, including the 2-hour lease
+  and the 3-active-claim limit from `rosettalean.toml`.
 
 **Does not establish:**
 
-- New mathematics. Every statement is a standard, human-anchored inequality.
-- That the open `sorry`s are closed. They are pending tasks with claims available; listing
-  them here is not a result claim.
-- A published, DOI-issued paper. `papers/2026_seed-inequalities.md` is a generated in-repo
-  report under CC-BY-4.0.
-- A cross-branch bridge. The DAG is a single connected component with one branch; the
+- New mathematics. Every statement is a standard, literature-anchored inequality.
+- That the open `sorry`s are closed. They are pending tasks with claims available;
+  listing them here is not a result claim.
+- A published, DOI-issued paper. `papers/2026_seed-inequalities.md` is a generated
+  in-repo report under CC-BY-4.0.
+- A cross-region bridge. The seed graph is a single connected component; the
   `[Conjecture-RSI]` fixture is a proposal for future work, not an accepted bridge.
 - A complete mathematical library. The slice is one vertical, deliberately tiny demonstration.
 
-The next real step is for a volunteer to claim one of the three open `[Prove-Sorry]` tasks and
-replace its `sorry` with a kernel-checked proof. When that merges, `attribution-sync` will
-recompute the ledger and add the contributor above the collective line — and the flywheel will
-have turned once more.
+The next real step is for a volunteer to claim one of the three open `[Prove-Sorry]`
+tasks and replace its `sorry` with a kernel-checked proof. When that merges, the
+attribution workflow will recompute the ledger and add the contributor above the joint
+attribution line — and the flywheel will have turned once more.

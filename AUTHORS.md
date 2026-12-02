@@ -8,25 +8,26 @@
 > Day-1 vertical slice. Hand edits are overwritten and will be treated as a
 > defect under [`GOVERNANCE.md`](GOVERNANCE.md) §7.
 
-This is the canonical contribution ledger of OpenPolymath. Authorship is
-computed, not negotiated: the RosettaLean `attribution-sync` mode sums each
-contributor's Proof DAG weight signals, normalizes the result, drops entries
-below `min_weight_to_sign = 0.05`, orders the remainder by descending weight,
-and appends the collective author as the final entry. The highest-weight
-contributor is the first author.
+This is the canonical contribution ledger of OpenPolymath. Attribution is
+computed, not negotiated: the RosettaLean Proof DAG and attribution engine sums
+each contributor's Proof DAG score signals, normalizes the result, orders the
+remainder by **descending score** (ties by ascending casefolded name), and
+appends the project joint attribution as the final entry. The highest-scored
+contributor is first. The individual entries live in the paired Markdown
+`contributors` field; the joint attribution is a separate final line.
 
-**The collective author is mandatory and always final.** Its exact form is:
+**The joint attribution is mandatory and always final.** Its exact value is the
+`[project].joint_attribution` value from
+[`rosettalean.toml`](rosettalean.toml):
 
-```yaml
-- name: The OpenPolymath Collaboration
-  github: openpolymath
-  role: collective
-```
+~~~text
+The OpenPolymath Collaboration
+~~~
 
-The collective signature is how a order-independent, zero-server network signs
-its output: no single maintainer holds a signing key, and no paper can be
-published under the network's name without the ordered individual ledger
-above it. The collective entry carries no weight and cannot be displaced,
+The joint signature is how an order-independent, zero-server network signs its
+output: no single maintainer holds a signing key, and no paper can be published
+under the network's name without the ordered individual ledger above it. The
+joint attribution carries no individual score and cannot be displaced,
 reordered, or omitted.
 
 ---
@@ -34,60 +35,63 @@ reordered, or omitted.
 ## Contribution ledger
 
 The table below is the generated ledger for the Day-1 vertical slice
-(`branch = seed_inequalities`, closed node `amgm_two`,
-`node:bb504201ea31`). It is reproduced verbatim from the ledger emitted by
-`attribution-sync` at `2026-12-02T06:30:00Z`; downstream tooling parses the
-table, so its columns and ordering are stable.
+(`domain = seed_inequalities`, verified pair
+`openpolymath.seed_inequalities.amgm_two`). It is reproduced from the ledger
+emitted by the attribution workflow at `2026-12-02T06:30:00Z`; downstream
+tooling parses the table, so its columns and ordering are stable.
 
-| Name | GitHub | Weight | Position | Contribution |
+| Name | GitHub | Score | Position | Contribution |
 | --- | --- | ---: | --- | --- |
-| Day-1 Vertical Slice Contributors | @OpenPolymath | 0.60 | First author | Closed the seed `amgm_two` and delivered the Day-1 vertical slice |
-| RosettaLean Verification Maintainers | @RosettaLean | 0.40 | Second author | Verification protocol and Day-1 verification |
-| The OpenPolymath Collaboration | @openpolymath | — (collective) | Final author (collective) | Collective signature; designates and credits the network as a whole |
+| Day-1 Vertical Slice Contributors | @OpenPolymath | 0.60 | First contributor | Closed the seed `amgm_two` and delivered the Day-1 vertical slice |
+| RosettaLean Verification Maintainers | @RosettaLean | 0.40 | Second contributor | Verification protocol and Day-1 verification |
+| The OpenPolymath Collaboration | @openpolymath | — (joint attribution) | Final line (joint) | Joint signature; represents and credits the network as a whole |
 
 Machine-readable form of the same ledger, as embedded in the closed paired
 Markdown and in `papers/2026_seed-inequalities.md`:
 
-```yaml
-authors:
+~~~yaml
+contributors:
   - name: Day-1 Vertical Slice Contributors
-    github: OpenPolymath
-    weight: 0.6
+    handle: OpenPolymath
+    score: 0.6
   - name: RosettaLean Verification Maintainers
-    github: RosettaLean
-    weight: 0.4
-  - name: The OpenPolymath Collaboration
-    github: openpolymath
-    role: collective
-```
+    handle: RosettaLean
+    score: 0.4
+joint_attribution: The OpenPolymath Collaboration
+~~~
 
 ### How a contribution becomes a row
 
-- A verified closed node earns `proven_node = 1.0`.
-- Closing a tracked `sorry` inside a node earns `closed_sorry = 0.25`.
-- An accepted compression earns `compression_gain = 0.5`.
-- A cross-branch Proof DAG bridge earns `cross_branch_bridge = 0.75`.
-- An independent, recorded review earns `independent_review = 0.25`.
-- Weights are per branch and are summed over the tasks a contributor closed;
-  the paper ledger presents normalized shares.
+- Direct citation and use of a declaration in the Proof DAG contributes
+  `direct_reference` score, weight 0.25.
+- A reuse that compresses repeated proof structure contributes
+  `compression` score, weight 0.30.
+- Project work encapsulated below a declaration contributes `depth` score,
+  weight 0.20.
+- Wide reuse of a project lemma by other project declarations contributes
+  `reuse` score, weight 0.25.
+- Scores are computed per module and are summed over the tasks a contributor
+  completed; the ledger presents the resulting order.
 - Upstream library authors (Mathlib and the Lean toolchain) are **not**
-  authors here. They are cited in the SBOM appendix of every generated paper.
+  contributors here. They are cited in the SBOM appendix of every generated
+  paper.
 
 ---
 
 ## Pending attribution
 
 Open work is deliberately uncredited until it is closed and verified. Each of
-these Day-1 seed tasks is currently `status: open` with exactly one tracked
-`sorry`; the paired file carries only the collective author at weight 1.0,
-and no individual will be added until `attribution-sync` recomputes the DAG
-after a verified merge.
+these Day-1 seed tasks is currently `status: open_sorry` with exactly one
+tracked `sorry`; the paired file carries the placeholder contributor
+`OpenPolymath Claim Pool` with score 1.0 and the joint attribution line, and
+no individual will be added until the attribution workflow recomputes the
+Proof DAG after a verified merge.
 
-| Seed | Proof DAG node | Status | Authors today | Claim state |
-| --- | --- | --- | --- | --- |
-| `cauchy_schwarz` | `node:26ec064b9a4e` | open, 1 `sorry` | Collective only (weight 1.0) | Unclaimed — awaiting a solver |
-| `three_sq` | `node:ab0b60eab175` | open, 1 `sorry` | Collective only (weight 1.0) | Unclaimed — awaiting a solver |
-| `reciprocal_sum` | `node:becc8b0d1301` | open, 1 `sorry` | Collective only (weight 1.0) | Unclaimed — awaiting a solver |
+| Seed | Status | Contributors today | Claim state |
+| --- | --- | --- | --- |
+| `cauchy_schwarz` | `open_sorry`, 1 `sorry` | Claim Pool (1.0) + joint attribution | Unclaimed — awaiting a solver |
+| `three_sq` | `open_sorry`, 1 `sorry` | Claim Pool (1.0) + joint attribution | Unclaimed — awaiting a solver |
+| `reciprocal_sum` | `open_sorry`, 1 `sorry` | Claim Pool (1.0) + joint attribution | Unclaimed — awaiting a solver |
 
 Paired files: [`cauchy_schwarz.lean`](theorems/seed_inequalities/cauchy_schwarz.lean),
 [`three_sq.lean`](theorems/seed_inequalities/three_sq.lean),
@@ -96,16 +100,16 @@ Task fixtures: [`002-prove-sorry-cauchy-schwarz.md`](docs/seed_issues/002-prove-
 [`003-prove-sorry-three-sq.md`](docs/seed_issues/003-prove-sorry-three-sq.md),
 [`004-prove-sorry-reciprocal-sum.md`](docs/seed_issues/004-prove-sorry-reciprocal-sum.md).
 When any of these closes, the contributor appears in the ledger **above** the
-collective row and in the paired file's `authors` block, with a
-`rosettalean.verified = true` report and a new trajectory entry.
+joint attribution line and in the paired file's `contributors` list, with a
+`status: verified` frontmatter and a new trajectory entry.
 
 ---
 
-## Acknowledgements (non-authors)
+## Acknowledgements (non-contributors)
 
 These projects shape the work without authoring it. They are cited
-machine-readably through the generated SBOM and protocol pins, never added to
-an author list.
+machine-readably through the generated SBOM and protocol pins, never added to a
+`contributors` list.
 
 - **The Mathlib4 community.** OpenPolymath is a downstream consumer of
   [Mathlib4](https://github.com/leanprover-community/mathlib4), pinned to
@@ -118,14 +122,15 @@ an author list.
   spend its time on literature-to-Lean vertical slices instead of rebuilding
   undergraduate analysis.
 - **The RosettaLean infrastructure.** The RosettaLean protocol, composite
-  action (`RosettaLean/rosettalean-action@v1`), and `rosettalean-cli`
-  provide verification, pairing, claim locking, and attribution for this
-  repository. They are pinned in [`rosettalean.toml`](rosettalean.toml)
-  (`[protocol]`), named in every SBOM as `generated_by`, and normatively
-  documented in
-  [`docs/ROSETTALEAN-PROTOCOL.md`](docs/ROSETTALEAN-PROTOCOL.md). Their
-  maintainers keep the verification surface honest; they are not authors of
-  the mathematics unless they claim and close tasks like anyone else.
+  action ([`rosettalean/rosettalean/action@v1`](https://github.com/rosettalean/rosettalean/tree/main/action),
+  implementation at `action/action.yml` upstream), and the
+  `rosettalean-cli` worker provide verification, pairing, claim
+  coordination, Proof DAG extraction and attribution for this repository. They
+  are pinned in [`rosettalean.toml`](rosettalean.toml), named in every SBOM
+  as `generated_by`, and normatively documented in the upstream
+  `RosettaLean/spec/` directory. Their maintainers keep the verification
+  surface honest; they are not contributors of the mathematics unless they
+  claim and close tasks like anyone else.
 
 Funding, free CI minutes, and hosting do not confer authorship. They are
 acknowledged in the repository README and in release notes.
@@ -135,17 +140,17 @@ acknowledged in the repository README and in release notes.
 ## Paper signature policy
 
 1. **Only generated, verified papers are signed.** A file under `papers/`
-   is signed when it is emitted by `attribution-sync` from merged, verified
-   theorem pairs. Draft notes live in issues, not in `papers/`.
-2. **Signature = ordered authors + collective last.** The signature block is
-   exactly the `authors` block described above: descending weight, the
-   collective entry final. A paper missing the collective entry is invalid and
-   will be regenerated.
-3. **The first author signs for the primary result.** The highest-weight
-   contributor is first author and is the corresponding author of record for
-   that paper. They may be asked to confirm the abstract but cannot rewrite the
+   is signed when it is emitted by the attribution workflow from merged,
+   verified theorem pairs. Draft notes live in issues, not in `papers/`.
+2. **Signature = ordered contributors + joint attribution last.** The signature
+   block is exactly the `contributors` list described above: descending
+   score, the joint attribution final. A paper missing the joint attribution is
+   invalid and will be regenerated.
+3. **The first contributor signs for the primary result.** The highest-scored
+   contributor is first and is the corresponding author of record for that
+   paper. They may be asked to confirm the abstract but cannot rewrite the
    generated results.
-4. **No individual signs for the whole network.** The collective entry is the
+4. **No individual signs for the whole network.** The joint attribution is the
    only signature that represents OpenPolymath as a whole. A maintainer may not
    add themselves as a "network representative" signature.
 5. **Open sorrys are not results.** A paper may list open nodes only as
@@ -157,20 +162,20 @@ acknowledged in the repository README and in release notes.
    in this file. Signed papers are immutable in substance.
 7. **License and citation.** Papers are CC-BY-4.0. Cite them as
    `The OpenPolymath Collaboration (2026), <paper title>, commit <sha>`,
-   followed by the ordered author ledger.
+   followed by the ordered contributor ledger.
 
 ## Citing OpenPolymath
 
 For the repository as a whole, use:
 
-> The OpenPolymath Collaboration. *OpenPolymath: verified human-anchored
+> The OpenPolymath Collaboration. *OpenPolymath: verified literature-anchored
 > mathematics for Lean 4*. GitHub repository,
-> https://github.com/OpenPolymath/OpenPolymath, commit `<sha>`, 2026.
+> https://github.com/OpenPolymath/OpenPolyMath, commit `<sha>`, 2026.
 
 Individual results should cite the paired Markdown file and the generated
-paper, in that order. Contributors are never cited as the sole author of a
-collective paper; cite the collective first and list the ledger as it appears
-in the paper.
+paper, in that order. Individual contributors are never cited as the sole
+author of a collective paper; cite the joint attribution first and list the
+ledger as it appears in the paper.
 
 ## Errata and updates
 
@@ -180,3 +185,10 @@ the commit hash and generation timestamp in the pull request that refreshes
 it. If you believe a row is wrong, follow the dispute process in
 [`GOVERNANCE.md`](GOVERNANCE.md) §4.3. Do not open a pull request that edits
 this file directly.
+
+## Joint attribution
+
+Every generated ledger, paired file and paper terminates with the project
+joint attribution, exactly as written in `rosettalean.toml`:
+
+The OpenPolymath Collaboration

@@ -1,36 +1,27 @@
 ---
-schema: openpolymath/v1
-theorem_id: seed_inequalities.three_sq
+schema_version: 1
+id: openpolymath.seed_inequalities.three_sq
 title: "Three-variable quadratic-mean inequality"
-branch: seed_inequalities
-lean_path: theorems/seed_inequalities/three_sq.lean
-status: open
-license: CC-BY-4.0
-human_anchors:
-  - citation: "Mitrinović, D. S., Pečarić, J. E., & Volenec, V. — Recent Advances in Inequalities (1993); monographic record: Recent Advances in Geometric Inequalities (Springer, 1989)"
-    locator: "§1 (quadratic-mean and sum-of-squares inequalities)"
-    url: "https://link.springer.com/book/10.1007/978-94-015-7842-4"
-proof_dag:
-  node: "node:ab0b60eab175"
-  parents:
-    - "node:bb504201ea31"
-  children: []
-  sorry_subgoals:
-    - seed_inequalities.three_sq.pairwise-amgm-sum
-trajectories: []
-authors:
-  - name: The OpenPolymath Collaboration
-    github: openpolymath
-    weight: 1.0
-    role: collective
-rosettalean:
-  verified: false
-  verifier: RosettaLean/rosettalean-action@v1
-  toolchain: leanprover/lean4:v4.36.0
-  mathlib_rev: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-  verified_at: "2026-12-02T06:30:00Z"
-  sorry_count: 1
-  report_id: local-verify-seed-three-sq
+domain: seed_inequalities
+lean_file: theorems/seed_inequalities/three_sq.lean
+status: open_sorry
+source_ref: "Mitrinović, D. S., Pečarić, J. E., & Volenec, V. — Recent Advances in Inequalities (1993), §1; related monographic record Recent Advances in Geometric Inequalities (Springer, 1989)."
+formal_statement: "∀ a b c : ℝ, (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)"
+dependencies:
+  - name: Mathlib
+    layer: infrastructure
+    module: Mathlib
+    kind: unknown
+  - name: OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq
+    layer: project
+    module: theorems.seed_inequalities.amgm_two
+    kind: theorem
+contributors:
+  - name: "OpenPolymath Claim Pool"
+    handle: openpolymath
+    score: 1.0
+joint_attribution: "The OpenPolymath Collaboration"
+trajectory_hash: ""
 ---
 
 # Three-variable quadratic-mean inequality
@@ -57,7 +48,7 @@ The declaration lives at line 20 of the module, in the namespace `OpenPolymath.S
 ## Why this node is open
 
 - **It is an unclaimed task, not an open mathematical question.** The inequality is an elementary quadratic-mean identity; the node is open because no contributor has claimed and closed it yet.
-- **The `sorry` is intentional.** As with the other Day-1 seeds, the skeleton exists to exercise the full issue → claim → proof → verify → attribution loop, and the protocol permits `sorry` only while `status: open` (`allow_sorry_in_open_tasks = true`).
+- **The `sorry` is intentional.** As with the other Day-1 seeds, the skeleton exists to exercise the full issue → claim → proof → verify → attribution loop; the protocol permits exactly one placeholder while the pair is `status: open_sorry`.
 - **The node is also a compression seed.** Its module docstring explicitly marks the closure as the source of a reusable `nlinarith` pattern that issue #6 can lift into a lemma; closing this node without that follow-up would leave the pattern duplicated across the three open proofs.
 - **The current state is recorded.** The open-state report is `local-verify-seed-three-sq` with `verified: false` and `sorry_count: 1`; individual authorship remains unallocated and the collective signature alone holds the document.
 
@@ -81,18 +72,18 @@ which rearranges to `(a+b+c)^2 \le 3(a^2+b^2+c^2)`.
 
 ## Claiming this task
 
-1. Comment `/claim`. Mode `claim` performs an atomic check-and-set of the `claimed` label, writes the hidden `<!-- rosettalean:claim {...} -->` marker and posts a confirmation comment.
-2. The CLI path is `rosettalean-cli task claim --issue 3` (demo numbering; substitute the live issue number). The claim is exclusive for `claim_ttl_hours = 2` hours; `claim-gc` sweeps expired claims to the `claim-expired` label every 30 minutes.
-3. At most `3` active claims per contributor. The `expires_at` value in the marker is authoritative.
-4. Open a proof pull request referencing the issue within `accepted_pr_grace_minutes = 120`. The closure must keep the `.lean`/`.md` pairing, valid `openpolymath/v1` frontmatter, and must not introduce axioms or `unsafe` declarations.
-5. Closure sets `status: closed`, `rosettalean.verified: true` and `sorry_count: 0` with a fresh report, after which `attribution-sync` recomputes the author block and the paper/SBOM bundle.
+1. Comment `/claim <worker-id>` on the issue. The worker waits for the referee lease `/claimed-by @<login> until <ISO-8601 UTC>` before starting; the deterministic first-come fallback applies when no referee bot exists.
+2. The supported CLI path is `rosettalean-cli run --issue 3 --verifier-backend local` (demo numbering; substitute the live issue number). A lease lasts `[claims].ttl_hours = 2` hours and is renewed with `/renew`; `/release` returns it to the pool.
+3. At most `[claims].max_active_claims_per_user = 3` active claims per contributor. The lease comment's `until` value is authoritative.
+4. Open a proof pull request referencing the issue. The closure must keep the `.lean`/`.md` pairing, valid frontmatter per the upstream schema, and must not introduce `sorry`, `axiom`, `unsafe` or `native_decide`.
+5. Closure changes `status` from `open_sorry` to `verified` and records the trajectory hash; `attribution-sync` then recomputes the contributor block and the paper/SBOM bundle.
 
 ## Verification expectations
 
 | Phase | Expected `sorry` count | Gate |
 |-------|-------------------------|------|
-| Open (current) | 1 | Mode `verify` accepts the declared expected count for `status: open` and records the tracked `sorry`. |
-| Closure | 0 | Mode `verify` rejects a closed node with a nonzero `sorry` count; a fresh zero-`sorry` report is required. |
+| Open (current) | 1 | The RosettaLean action accepts exactly one tracked `sorry` for `status: open_sorry` and records it in the kernel report. |
+| Closure | 0 | A `verified` module with any `sorry` fails admission; a fresh zero-`sorry` report is required. |
 
 ```bash
 lake exe cache get
@@ -100,7 +91,7 @@ lake env lean theorems/seed_inequalities/three_sq.lean
 lake build
 ```
 
-Verification is offline (`offline: true`, `sandbox: true`, `network: none`); the cache restore happens in the separate `mathlib-cache` mode. A `sorry` file still exits 0 under plain `lake env lean` with a warning, so the closure gate is enforced by the action and its `sorry-count` output rather than by the compiler exit code.
+Verification runs in the action's Docker sandbox (`sandbox: "docker"`, `allow-local: "false"`, no network); the Lake/Mathlib cache is restored before the kernel check. A `sorry` file still exits 0 under plain `lake env lean` with a warning, so the closure gate is enforced by the action and its `sorry-count` output rather than by the compiler exit code.
 
 ## Human anchor and provenance
 
@@ -125,11 +116,12 @@ The node is a frontier child of the closed root. It is a sibling of `node:26ec06
 ## Attribution
 
 <!-- rosettalean:attribution:begin -->
-| Order | Author | GitHub | Weight |
-|:-----:|--------|--------|:------:|
-| 1 | The OpenPolymath Collaboration | [openpolymath](https://github.com/openpolymath) | 1.00 collective |
+| Order | Contributor | Score |
+|:-----:|-------------|------:|
+| 1 | OpenPolymath Claim Pool (@openpolymath) | 1.00 (provisional) |
+| — | **The OpenPolymath Collaboration** (joint attribution, always last) | — |
 
-**Auto-generated block — do not edit.** The table is produced by `RosettaLean/rosettalean-action@v1` (mode `attribution-sync`). An open, unverified node carries only the provisional collective row at weight 1.00; on closure the row is replaced by the descending-weight author block of the verified node, with the collective signature always last.
+**Auto-generated block — do not edit.** An unverified `open_sorry` pair carries a provisional claim-pool contributor row; on closure the Proof DAG attribution engine replaces it with the descending-score contributor block. The joint attribution is always appended last from `rosettalean.toml` `[project].joint_attribution`.
 <!-- rosettalean:attribution:end -->
 
 ## License

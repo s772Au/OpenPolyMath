@@ -1,6 +1,7 @@
-# OpenPolymath pull-request verification.
-# All verification logic lives in RosettaLean; this workflow only wires the
-# composite action, restores the pinned Mathlib cache and renders evidence.
+# OpenPolyMath pull-request verification.
+# RosettaLean Contract v1.0 action, mode "verify": static admission, Mathlib-cache
+# aware kernel check in the Docker sandbox, Statement pinning and attribution preview.
+# The workflow only wires inputs and renders the action's standard outputs.
 name: Verify
 
 "on":
@@ -31,83 +32,40 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Static protocol and security precheck
-        id: static_precheck
-        uses: RosettaLean/rosettalean-action@v1
+      - name: Run RosettaLean Contract v1.0 verification
+        id: rosetta
+        uses: rosettalean/rosettalean/action@v1
         with:
-          mode: static-precheck
+          mode: "verify"
           config: rosettalean.toml
-          base-ref: "${{ github.event.pull_request.base.sha }}"
-          head-ref: "${{ github.event.pull_request.head.sha }}"
-          network: none
-
-      - name: Restore pinned Mathlib and Lake cache
-        id: mathlib_cache
-        uses: RosettaLean/rosettalean-action@v1
-        with:
-          mode: mathlib-cache
-          config: rosettalean.toml
-          cache-key: "${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}"
-
-      - name: Verify Lean proofs and paired metadata offline in the sandbox
-        id: verify
-        uses: RosettaLean/rosettalean-action@v1
-        with:
-          mode: verify
-          config: rosettalean.toml
-          base-ref: "${{ github.event.pull_request.base.sha }}"
-          head-ref: "${{ github.event.pull_request.head.sha }}"
-          offline: "true"
-          sandbox: "true"
-          network: none
-
-      - name: Enforce Lean and Markdown pair sync
-        id: pair_sync
-        uses: RosettaLean/rosettalean-action@v1
-        with:
-          mode: pair-sync
-          config: rosettalean.toml
+          base-sha: "${{ github.event.pull_request.base.sha }}"
+          head-sha: "${{ github.event.pull_request.head.sha }}"
+          sandbox: "docker"
+          allow-local: "false"
+          attribution-comment: "false"
+          verify-attribution: "false"
+          report-dir: ".rosettalean/reports"
 
       - name: Write verification summary
         if: "${{ always() }}"
         env:
-          STATIC_PRECHECK_VERDICT: "${{ steps.static_precheck.outputs.verdict }}"
-          STATIC_PRECHECK_REPORT: "${{ steps.static_precheck.outputs.report }}"
-          CACHE_HIT: "${{ steps.mathlib_cache.outputs.cache-hit }}"
-          CACHE_KEY: "${{ steps.mathlib_cache.outputs.cache-key }}"
-          VERIFY_VERDICT: "${{ steps.verify.outputs.verdict }}"
-          VERIFY_CHECKED: "${{ steps.verify.outputs.checked }}"
-          VERIFY_SORRY_COUNT: "${{ steps.verify.outputs.sorry-count }}"
-          VERIFY_REPORT: "${{ steps.verify.outputs.report }}"
-          PAIR_SYNC_VERDICT: "${{ steps.pair_sync.outputs.verdict }}"
-          PAIR_SYNC_UNPAIRED: "${{ steps.pair_sync.outputs.unpaired }}"
-          PAIR_SYNC_REPORT: "${{ steps.pair_sync.outputs.report }}"
+          VERDICT: "${{ steps.rosetta.outputs.verdict }}"
+          CHECKED: "${{ steps.rosetta.outputs.checked }}"
+          SORRY_COUNT: "${{ steps.rosetta.outputs['sorry-count'] }}"
+          CHANGED_PATHS: "${{ steps.rosetta.outputs['changed-paths'] }}"
+          REPORT: "${{ steps.rosetta.outputs.report }}"
         run: |
           set -euo pipefail
           {
             echo "## RosettaLean verification summary"
             echo ""
-            echo "### Four CI outputs"
-            echo ""
-            echo "| Output | Value |"
+            echo "| Standard output | Value |"
             echo "| --- | --- |"
-            echo "| static-precheck verdict | \`${STATIC_PRECHECK_VERDICT:-not-run}\` |"
-            echo "| mathlib cache hit | \`${CACHE_HIT:-not-run}\` |"
-            echo "| verify verdict | \`${VERIFY_VERDICT:-not-run}\` |"
-            echo "| pair-sync verdict | \`${PAIR_SYNC_VERDICT:-not-run}\` |"
+            echo "| verdict | `${VERDICT:-not-run}` |"
+            echo "| checked | `${CHECKED:-not-run}` |"
+            echo "| sorry-count | `${SORRY_COUNT:-not-run}` |"
+            echo "| changed-paths | `${CHANGED_PATHS:-not-run}` |"
+            echo "| report | `${REPORT:-not-run}` |"
             echo ""
-            echo "### Detailed evidence"
-            echo ""
-            echo "| Evidence | Value |"
-            echo "| --- | --- |"
-            echo "| static-precheck report | \`${STATIC_PRECHECK_REPORT:-not-run}\` |"
-            echo "| cache key | \`${CACHE_KEY:-not-run}\` |"
-            echo "| theorems checked | \`${VERIFY_CHECKED:-not-run}\` |"
-            echo "| remaining sorries | \`${VERIFY_SORRY_COUNT:-not-run}\` |"
-            echo "| verify report | \`${VERIFY_REPORT:-not-run}\` |"
-            echo "| unpaired artifacts | \`${PAIR_SYNC_UNPAIRED:-not-run}\` |"
-            echo "| pair-sync report | \`${PAIR_SYNC_REPORT:-not-run}\` |"
-            echo ""
-            echo "Generated by RosettaLean. This summary is presentational only; the"
-            echo "action verdict is the enforcing signal."
+            echo "The RosettaLean verdict is the enforcing signal; this table is presentational."
           } >> "${GITHUB_STEP_SUMMARY}"

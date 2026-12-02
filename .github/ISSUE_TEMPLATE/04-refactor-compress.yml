@@ -1,28 +1,90 @@
 name: "[Refactor-Compress] Proof compression refactor"
-description: "Compress duplicated proof structure into a reusable abstraction and schedule the downstream Proof DAG recheck."
+description: "Compress duplicated proof structure into a reusable abstraction and schedule the downstream Proof DAG recheck, with the standard metadata that rosettalean-cli scans and claims."
 title: "[Refactor-Compress] "
 labels:
   - "task:refactor-compress"
+  - "status:open"
 body:
   - type: markdown
     attributes:
       value: |
-        Read `docs/ROSETTALEAN-PROTOCOL.md` Section 5.5 before opening this task.
+        Read `docs/ROSETTALEAN-PROTOCOL.md` and the upstream RosettaLean
+        `spec/schemas/issue-meta.schema.json` before submitting.
 
         The compression gate applies: the measured gain must be at least
         `[rsi].min_compression_gain = 0.15` on
         `proof_lines_and_whnf_steps`, and every downstream node that gains an
-        edge must be rechecked through `mode: verify`. Trivial identities and
-        renaming wrappers are rejected automatically.
+        edge must be rechecked with `rosettalean-cli verify-local` or by the
+        `rosettalean/rosettalean/action@v1` pull-request check. Trivial
+        identities and renaming wrappers are rejected automatically.
 
-        Every field below is required.
+        `rosettalean-cli` lists candidate issues by the `status:open` label and
+        claims them through the `/claim` protocol (claim timeout
+        `[claims].ttl_hours = 2`, at most
+        `[claims].max_active_claims_per_user = 3`). The issue body must contain
+        exactly one valid `<!-- rosettalean:meta ... -->` block; the dedicated
+        field below is the only place for it.
+  - type: input
+    id: theorem_id
+    attributes:
+      label: "Theorem id"
+      description: "Stable paired-file id of the Lean pair that owns the compressed proof, in the form openpolymath.<domain>.<name>."
+      placeholder: "openpolymath.<domain>.<name>"
+    validations:
+      required: true
+  - type: input
+    id: lean_file
+    attributes:
+      label: "Paired Lean file"
+      description: "Repository-relative path of the primary Lean module to compress."
+      placeholder: "theorems/<domain>/<name>.lean"
+    validations:
+      required: true
+  - type: input
+    id: target_theorem
+    attributes:
+      label: "Target theorem name"
+      description: "Fully qualified Lean declaration whose proof is preserved while its proof script is compressed."
+      placeholder: "OpenPolymath.<Domain>.<Name>"
+    validations:
+      required: true
+  - type: textarea
+    id: rosettalean_meta
+    attributes:
+      label: "RosettaLean metadata block"
+      description: |
+        Paste exactly one `<!-- rosettalean:meta ... -->` block for this task.
+        The block is YAML validated against
+        `spec/schemas/issue-meta.schema.json`: `theorem_id`, `lean_file`,
+        `statement` and `source_ref` are required; `lean_name`, `title`,
+        `domain` and `dependencies` are optional. Replace every placeholder with
+        the real value and delete optional keys that do not apply.
+
+        ```yaml
+        <!-- rosettalean:meta
+        theorem_id: openpolymath.<domain>.<name>
+        lean_file: theorems/<domain>/<name>.lean
+        statement: "<Lean proposition>"
+        source_ref: "<public human source, with locator>"
+        lean_name: "<Qualified.Lean.Name>"
+        title: "<human-readable title>"
+        domain: <domain>
+        dependencies:
+          - name: Mathlib
+            layer: infrastructure
+        -->
+        ```
+      placeholder: "Paste exactly one <!-- rosettalean:meta ... --> block with theorem_id, lean_file, statement and source_ref."
+    validations:
+      required: true
   - type: textarea
     id: target_paths
     attributes:
       label: "Target Lean files"
       description: "Newline list of repository-relative Lean files to compress."
-      placeholder: "theorems/seed_inequalities/amgm_two.lean
-theorems/seed_inequalities/three_sq.lean"
+      placeholder: |
+        theorems/seed_inequalities/amgm_two.lean
+        theorems/seed_inequalities/three_sq.lean
     validations:
       required: true
   - type: textarea
@@ -38,7 +100,7 @@ theorems/seed_inequalities/three_sq.lean"
     attributes:
       label: "Proposed abstraction"
       description: "New lemma or structure, its premises and the file where it lives."
-      placeholder: "Shared lemma OpenPolymath.SeedInequalities.sq_nonneg_witness in amgm_two.lean, stating 0 <= (x - y)^2 and used by both targets."
+      placeholder: "Shared lemma OpenPolymath.SeedInequalities.sq_completion_nonneg in amgm_two.lean, stating 0 <= x ^ 2 + y ^ 2 - 2 * x * y and used by both targets."
     validations:
       required: true
   - type: input
@@ -70,7 +132,7 @@ theorems/seed_inequalities/three_sq.lean"
     attributes:
       label: "Downstream recheck plan"
       description: "Which nodes and branches are re-verified after the abstraction lands, and with which command."
-      placeholder: "Run a local verify over theorems/seed_inequalities after the abstraction; recheck node:ab0b60eab175 and node:becc8b0d1301 and confirm the sorry counts are unchanged."
+      placeholder: "Run rosettalean-cli verify-local on theorems/seed_inequalities after the abstraction; recheck node:ab0b60eab175 and node:becc8b0d1301 and confirm the sorry counts are unchanged."
     validations:
       required: true
   - type: checkboxes
@@ -89,5 +151,5 @@ theorems/seed_inequalities/three_sq.lean"
       label: "Contributor license acknowledgement"
       description: "License and attribution acceptance required for every refactor proposal."
       options:
-        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the collective-last attribution policy."
+        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the joint-attribution policy with The OpenPolymath Collaboration last."
           required: true

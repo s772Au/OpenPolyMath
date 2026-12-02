@@ -1,34 +1,78 @@
 name: "[Prove-Sorry] Close a tracked sorry"
-description: "Claim and close a tracked sorry in an existing OpenPolymath theorem pair."
+description: "Claim and close a tracked sorry in an existing OpenPolymath theorem pair with the standard metadata that rosettalean-cli scans and claims."
 title: "[Prove-Sorry] "
 labels:
   - "task:prove-sorry"
+  - "status:open"
 body:
   - type: markdown
     attributes:
       value: |
-        Read `docs/ROSETTALEAN-PROTOCOL.md` Sections 4, 5, 6 and 8 before opening this task.
+        Read `docs/ROSETTALEAN-PROTOCOL.md`, the upstream RosettaLean
+        `spec/claim-protocol.md` and `spec/schemas/issue-meta.schema.json`
+        before filing or claiming this task.
 
-        A claim is required before work starts: comment `/claim` on this issue,
-        wait for the RosettaLean confirmation, and open the pull request within
-        the 2-hour claim TTL. The pull request must link this issue and must
-        remove the sorry without adding a new one elsewhere.
+        `rosettalean-cli` lists candidate issues by the `status:open` label and
+        claims them through the `/claim` protocol: work starts only after a
+        `/claimed-by @<login> until <ISO-8601 UTC>` lease is confirmed (the
+        deterministic first-come fallback applies when no referee bot is
+        installed). The claim timeout is `[claims].ttl_hours = 2` and the
+        concurrency limit is `[claims].max_active_claims_per_user = 3`.
 
-        Every field below is required.
+        The issue body must contain exactly one valid
+        `<!-- rosettalean:meta ... -->` block; the dedicated field below is the
+        only place for it. Do not paste placeholder or example identifiers.
   - type: input
-    id: lean_path
+    id: theorem_id
     attributes:
-      label: "Lean file path"
-      description: "Repository-relative path of the Lean file that owns the tracked sorry."
-      placeholder: "theorems/seed_inequalities/cauchy_schwarz.lean"
+      label: "Theorem id"
+      description: "Stable paired-file id in the form openpolymath.<domain>.<name>; it must equal the id in the paired Markdown frontmatter."
+      placeholder: "openpolymath.<domain>.<name>"
     validations:
       required: true
   - type: input
-    id: theorem_name
+    id: lean_file
+    attributes:
+      label: "Paired Lean file"
+      description: "Repository-relative path of the Lean module that owns the tracked sorry."
+      placeholder: "theorems/<domain>/<name>.lean"
+    validations:
+      required: true
+  - type: input
+    id: target_theorem
     attributes:
       label: "Target theorem name"
-      description: "Fully qualified Lean declaration that contains the sorry."
-      placeholder: "OpenPolymath.SeedInequalities.cauchy_schwarz_two"
+      description: "Fully qualified Lean declaration that contains the sorry, including its namespace."
+      placeholder: "OpenPolymath.<Domain>.<Name>"
+    validations:
+      required: true
+  - type: textarea
+    id: rosettalean_meta
+    attributes:
+      label: "RosettaLean metadata block"
+      description: |
+        Paste exactly one `<!-- rosettalean:meta ... -->` block for this task.
+        The block is YAML validated against
+        `spec/schemas/issue-meta.schema.json`: `theorem_id`, `lean_file`,
+        `statement` and `source_ref` are required; `lean_name`, `title`,
+        `domain` and `dependencies` are optional. Replace every placeholder with
+        the real value and delete optional keys that do not apply.
+
+        ```yaml
+        <!-- rosettalean:meta
+        theorem_id: openpolymath.<domain>.<name>
+        lean_file: theorems/<domain>/<name>.lean
+        statement: "<Lean proposition>"
+        source_ref: "<public human source, with locator>"
+        lean_name: "<Qualified.Lean.Name>"
+        title: "<human-readable title>"
+        domain: <domain>
+        dependencies:
+          - name: Mathlib
+            layer: infrastructure
+        -->
+        ```
+      placeholder: "Paste exactly one <!-- rosettalean:meta ... --> block with theorem_id, lean_file, statement and source_ref."
     validations:
       required: true
   - type: textarea
@@ -44,7 +88,7 @@ body:
     attributes:
       label: "Context slice"
       description: "Relevant hypotheses, helper lemmas and the planned closing tactic."
-      placeholder: "Hypotheses are unrestricted reals; the closed amgm_two lemma provides the completing-the-square pattern; the planned closing tactic is nlinarith with a squared-difference witness."
+      placeholder: "Hypotheses are unrestricted reals; the closed amgm_two pair provides the completing-the-square pattern; the planned closing tactic is nlinarith with a squared-difference witness."
     validations:
       required: true
   - type: input
@@ -70,11 +114,11 @@ body:
     id: claim_terms
     attributes:
       label: "Claim terms"
-      description: "All claim rules are mandatory acknowledgements."
+      description: "Every claim rule is a mandatory acknowledgement."
       options:
-        - label: "I will post /claim on this issue before starting work and wait for the RosettaLean claim confirmation."
+        - label: "I will comment `/claim <worker-id>` on this issue and wait for the `/claimed-by @<login> until <ISO-8601 UTC>` lease before starting work."
           required: true
-        - label: "I will open a pull request that links this issue within the 2-hour claim TTL."
+        - label: "I will open a pull request that links this issue within `[claims].ttl_hours = 2` and posts `/done <PR-number> <worker-id>` when it is open."
           required: true
         - label: "I will not add binary artifacts, engine code or unrelated changes to this task."
           required: true
@@ -84,5 +128,5 @@ body:
       label: "Contributor license acknowledgement"
       description: "License and attribution acceptance required for every proof contribution."
       options:
-        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the collective-last attribution policy."
+        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the joint-attribution policy with The OpenPolymath Collaboration last."
           required: true

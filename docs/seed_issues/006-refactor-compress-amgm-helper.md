@@ -1,10 +1,37 @@
 <!--
 template: 04-refactor-compress
 title: [Refactor-Compress] Lift completing-the-square witness into a shared seed helper
-labels: task:refactor-compress
+labels: task:refactor-compress, status:open
 fixture: 006
 demo_issue: 6
 documentation_only: true
+-->
+
+### Theorem id
+
+`openpolymath.seed_inequalities.amgm_two` — the stable paired-file id of the closed root pair whose proof script is compressed; it equals the `id` value in the paired Markdown frontmatter.
+
+### Paired Lean file
+
+`theorems/seed_inequalities/amgm_two.lean` (the closed root: the helper is added here and the closed proof is rewired) and its paired Markdown `theorems/seed_inequalities/amgm_two.md`.
+
+### Target theorem name
+
+`OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq` — its statement, name, namespace and argument order stay unchanged; only its proof term is compressed.
+
+### RosettaLean metadata block
+
+<!-- rosettalean:meta
+theorem_id: openpolymath.seed_inequalities.amgm_two
+lean_file: theorems/seed_inequalities/amgm_two.lean
+statement: "∀ x y : ℝ, 2 * x * y ≤ x ^ 2 + y ^ 2"
+lean_name: OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq
+title: "Two-variable AM-GM inequality"
+domain: seed_inequalities
+source_ref: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952), Chapter II, §2.1."
+dependencies:
+  - name: Mathlib
+    layer: infrastructure
 -->
 
 ### Target Lean files
@@ -53,20 +80,20 @@ The refactor adds no Proof DAG node: it changes proof terms and frontmatter attr
 
 ### Downstream recheck plan
 
-1. Wait for #2, #3 and #4 to merge; the refactor pull request is opened only against a branch where all four files compile with zero `sorry`.
-2. Restore the pinned cache (`lake exe cache get`) and compile each changed file with `lake env lean`; run mode `verify` on the changed paths (`offline: true`, `sandbox: true`, `network: none`) and confirm `sorry-count = 0` and a fresh report id.
-3. Run mode `pair-sync` to confirm the four `.lean`/`.md` pairs and their frontmatter still match.
+1. Wait for #2, #3 and #4 to merge; the refactor pull request is opened only against a branch where all four pairs compile with zero `sorry`.
+2. Restore the pinned cache (`lake exe cache get`) and compile each changed file with `lake env lean`; then run `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/amgm_two.lean --verifier-backend local --allow-local-sandbox` and confirm a fresh zero-`sorry` report for the changed paths.
+3. Confirm the four `.lean`/`.md` pairs and their canonical frontmatter (`id`, `lean_file`, `status`, `source_ref`, `dependencies`, `contributors`, `joint_attribution`, `trajectory_hash`) are consistent, and update the `.md` `status` fields in the same pull request.
 4. Re-measure the compression report against the 0.23 estimate; if the measured gain falls below 0.15 the task is rejected by the gate and the pull request is closed rather than merged.
-5. Run `lake build` and confirm no binary artifacts are committed; then run `attribution-sync` so authors, paper, SBOM and trajectory index are regenerated from the new proof terms.
+5. Run `lake build` and confirm no binary artifacts are committed; then let the attribution pass of `rosettalean/rosettalean/action@v1` regenerate contributors, papers and the SBOM from the new proof terms. Never hand-edit those generated artifacts.
 6. Confirm the full run stays inside the 60-minute workflow timeout and that no workflow or configuration file was touched by the refactor.
 
 ### Compression gate
 
-- [x] **Compression gate.** Estimated gain 0.23 ≥ `min_compression_gain = 0.15` under metric `proof_lines_and_whnf_steps`; the estimate is re-measured after the downstream closures and the gate is applied to the measured value.
-- [x] **Cross-branch bridge.** The abstraction is the carrier of the pending `mean_inequalities` ↔ `seed_inequalities` bridge proposed in #5: after both land, the bridge edge and the shared helper are the same named declaration, so the bridge branch does not duplicate the completing-the-square normalization.
-- [x] **Human-anchor distance.** Distance 0 from anchor issue #1 (the helper stays inside the human-anchored root module; HLP §2.1 is its direct citation), within `max_human_anchor_distance = 2`.
-- [x] **Non-triviality.** The change is not a renaming wrapper or a trivial identity reformulation: it replaces four independent proof-term duplications with one named reduction and is gated on a measured compression gain rather than on aesthetic cleanup.
+- [x] Compression threshold: the measured gain is at least [rsi].min_compression_gain (0.15) on proof_lines_and_whnf_steps, and the evidence above proves the counts.
+- [x] Downstream recheck: every Proof DAG node that gains an edge from this refactor is listed in the recheck plan and will be re-verified after the abstraction lands.
+
+The task is claimed through the `/claim` protocol; `rosettalean-cli run --issue 6 --verifier-backend local` replays the same claim sequence locally, while CI admission is the composite action `rosettalean/rosettalean/action@v1`.
 
 ### Contributor license acknowledgement
 
-- [x] I license this contribution under the [Apache License 2.0](../../LICENSE-CODE) for Lean code and [CC BY 4.0](../../LICENSE-DOCS) for documentation, and I accept the collective-last attribution policy produced by `attribution-sync`.
+- [x] I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the joint-attribution policy with The OpenPolymath Collaboration last.

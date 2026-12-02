@@ -1,7 +1,6 @@
-# OpenPolymath zero-server claim lock.
-# The workflow passes only GitHub-issued identifiers to RosettaLean. All claim
-# validation, marker writing, label transitions and sweep policy live in the
-# action; this YAML contains no label logic.
+# OpenPolyMath zero-server claim lock (RosettaLean Contract v1.0 referee).
+# mode "claim" handles /claim and /release issue comments;
+# mode "claim-gc" expires stale leases on the 30-minute schedule.
 name: Claim Lock
 
 "on":
@@ -23,10 +22,10 @@ concurrency:
 
 jobs:
   claim:
-    name: Process slash-claim comment
-    if: "${{ github.event_name == 'issue_comment' && !github.event.issue.pull_request && startsWith(github.event.comment.body, '/claim') }}"
+    name: Referee /claim and /release
+    if: "${{ github.event_name == 'issue_comment' && !github.event.issue.pull_request && (startsWith(github.event.comment.body, '/claim') || startsWith(github.event.comment.body, '/release')) }}"
     runs-on: "${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}"
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Check out default branch
         uses: actions/checkout@v4
@@ -34,21 +33,20 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Acquire claim through RosettaLean
+      - name: Referee the claim protocol through RosettaLean
         id: claim
-        uses: RosettaLean/rosettalean-action@v1
+        uses: rosettalean/rosettalean/action@v1
         with:
-          mode: claim
+          mode: "claim"
           config: rosettalean.toml
-          issue-number: "${{ github.event.issue.number }}"
-          comment-id: "${{ github.event.comment.id }}"
-          claimant: "${{ github.event.comment.user.login }}"
+          token: "${{ github.token }}"
+          report-dir: ".rosettalean/reports"
 
   sweep:
-    name: Sweep expired claims
+    name: Sweep expired claim leases
     if: "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
     runs-on: "${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}"
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Check out default branch
         uses: actions/checkout@v4
@@ -56,9 +54,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Release expired claims through RosettaLean
+      - name: Expire stale leases through RosettaLean
         id: claim_gc
-        uses: RosettaLean/rosettalean-action@v1
+        uses: rosettalean/rosettalean/action@v1
         with:
-          mode: claim-gc
+          mode: "claim-gc"
           config: rosettalean.toml
+          token: "${{ github.token }}"
+          report-dir: ".rosettalean/reports"

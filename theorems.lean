@@ -1,5 +1,3 @@
-module
-
 import theorems.seed_inequalities.amgm_two
 import theorems.seed_inequalities.cauchy_schwarz
 import theorems.seed_inequalities.reciprocal_sum

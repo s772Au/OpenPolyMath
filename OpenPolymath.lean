@@ -1,5 +1,3 @@
-module
-
 import theorems.seed_inequalities.amgm_two
 
 /-!

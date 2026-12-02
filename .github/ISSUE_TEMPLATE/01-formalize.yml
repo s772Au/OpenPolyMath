@@ -1,5 +1,5 @@
 name: "[Formalize] Human literature vertical slice"
-description: "Add a new human-anchored theorem pair (Lean file plus paired Markdown) to the OpenPolymath knowledge repository."
+description: "Propose a new human-anchored theorem pair (Lean module plus paired Markdown) with the standard metadata that rosettalean-cli scans and claims."
 title: "[Formalize] "
 labels:
   - "task:formalize"
@@ -8,15 +8,18 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read `docs/ROSETTALEAN-PROTOCOL.md` Section 4 and Section 5 before opening this task.
+        Read `docs/ROSETTALEAN-PROTOCOL.md`, the upstream RosettaLean
+        `spec/claim-protocol.md` and `spec/schemas/issue-meta.schema.json`
+        before submitting.
 
-        A formalization task is accepted only when the human source is public,
-        the theorem is not already present in Mathlib, and the plan is text only.
-        RosettaLean verifies the pull request; this repository contains no
-        verification engine.
+        `rosettalean-cli` lists candidate issues by the `status:open` label and
+        claims only bodies that carry exactly one valid
+        `<!-- rosettalean:meta ... -->` block. Put the real metadata in the
+        dedicated field below; do not paste placeholder or example identifiers.
 
-        Every field below is required. The generated issue title keeps the
-        `[Formalize] ` prefix, which drives template routing and labels.
+        The block is YAML validated against `spec/schemas/issue-meta.schema.json`:
+        `theorem_id`, `lean_file`, `statement` and `source_ref` are required, while
+        `lean_name`, `title`, `domain` and `dependencies` are optional.
   - type: input
     id: source_id
     attributes:
@@ -41,19 +44,56 @@ body:
     validations:
       required: true
   - type: input
-    id: lean_path
+    id: theorem_id
     attributes:
-      label: "Paired Lean path"
-      description: "Repository-relative path of the Lean file; the paired Markdown file must use the same stem."
-      placeholder: "theorems/seed_inequalities/example_topic.lean"
+      label: "Theorem id"
+      description: "Stable paired-file id in the form openpolymath.<domain>.<name>; it must equal the id in the paired Markdown frontmatter."
+      placeholder: "openpolymath.<domain>.<name>"
     validations:
       required: true
   - type: input
-    id: theorem_name
+    id: lean_file
     attributes:
-      label: "Target theorem identifier"
-      description: "Fully qualified Lean declaration name, including namespace."
-      placeholder: "OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq"
+      label: "Paired Lean file"
+      description: "Repository-relative path of the Lean module to create or extend; the same-stem Markdown pair lives next to it."
+      placeholder: "theorems/<domain>/<name>.lean"
+    validations:
+      required: true
+  - type: input
+    id: target_theorem
+    attributes:
+      label: "Target theorem name"
+      description: "Fully qualified Lean declaration to formalize, including its namespace."
+      placeholder: "OpenPolymath.<Domain>.<Name>"
+    validations:
+      required: true
+  - type: textarea
+    id: rosettalean_meta
+    attributes:
+      label: "RosettaLean metadata block"
+      description: |
+        Paste exactly one `<!-- rosettalean:meta ... -->` block for the pair this
+        task creates. The block is YAML validated against
+        `spec/schemas/issue-meta.schema.json`: `theorem_id`, `lean_file`,
+        `statement` and `source_ref` are required; `lean_name`, `title`,
+        `domain` and `dependencies` are optional. Replace every placeholder with
+        the real value and delete optional keys that do not apply.
+
+        ```yaml
+        <!-- rosettalean:meta
+        theorem_id: openpolymath.<domain>.<name>
+        lean_file: theorems/<domain>/<name>.lean
+        statement: "<Lean proposition>"
+        source_ref: "<public human source, with locator>"
+        lean_name: "<Qualified.Lean.Name>"
+        title: "<human-readable title>"
+        domain: <domain>
+        dependencies:
+          - name: Mathlib
+            layer: infrastructure
+        -->
+        ```
+      placeholder: "Paste exactly one <!-- rosettalean:meta ... --> block with theorem_id, lean_file, statement and source_ref."
     validations:
       required: true
   - type: textarea
@@ -61,7 +101,7 @@ body:
     attributes:
       label: "Target theorem statement"
       description: "Complete Lean proposition with binders, hypotheses and conclusion."
-      placeholder: "theorem target (a b : Real) (ha : 0 < a) : a + b >= 2 * Real.sqrt (a * b) := by"
+      placeholder: "theorem target (x y : Real) : 2 * x * y <= x ^ 2 + y ^ 2 := by"
     validations:
       required: true
   - type: textarea
@@ -77,7 +117,7 @@ body:
     attributes:
       label: "Existing-Mathlib search evidence"
       description: "Concrete exact? or lemma search output showing the result is absent from Mathlib."
-      placeholder: "exact? two_mul_mul_le_sq_add_sq yields no existing declaration; exact? a + b >= 2 * Real.sqrt (a * b) returns only unrelated lemmas."
+      placeholder: "exact? two_mul_mul_le_sq_add_sq yields no existing declaration; exact? x ^ 2 + y ^ 2 >= 2 * x * y returns only unrelated lemmas."
     validations:
       required: true
   - type: textarea
@@ -85,7 +125,7 @@ body:
     attributes:
       label: "sorry decomposition plan"
       description: "Ordered subgoals that will each be closed, with a short effort estimate per subgoal."
-      placeholder: "1. Square both sides and reduce to 0 <= (a - b)^2. 2. Close the reduced goal with nlinarith. 3. Remove the tracked sorry."
+      placeholder: "1. Square both sides and reduce to 0 <= (x - y)^2. 2. Close the reduced goal with nlinarith. 3. Remove the initial sorry."
     validations:
       required: true
   - type: textarea
@@ -114,5 +154,5 @@ body:
       label: "Automation consent"
       description: "Consent to RosettaLean processing of this task and its pull request."
       options:
-        - label: "I consent to RosettaLean automated verification, pairing, Proof DAG computation and collective-last attribution for this task."
+        - label: "I consent to RosettaLean automated verification, paired-artifact checks and Proof DAG attribution for this task and its pull request."
           required: true

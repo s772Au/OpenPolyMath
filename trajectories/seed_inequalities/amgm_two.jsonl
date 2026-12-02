@@ -1,0 +1,4 @@
+{"kind":"trajectory_header","schema_version":"1.0","id":"openpolymath.seed_inequalities.amgm_two","created_at":"2026-12-02T06:30:00Z","task":{"type":"nl2lean","lean_file":"theorems/seed_inequalities/amgm_two.lean","provider":"openpolymath-bootstrap","models":{"reasoning":"manual-bootstrap","execution":"manual-bootstrap"}}}
+{"kind":"event","seq":0,"ts":"2026-12-02T06:30:00Z","event":"preflight","data":{"status":"passed","rule_count":12}}
+{"kind":"event","seq":1,"ts":"2026-12-02T06:30:00Z","event":"compile","data":{"status":"passed","toolchain":"leanprover/lean4:v4.36.0","mathlib_revision":"fc4f59e577feb1a4956671bc04ac18aaaf8cd842"}}
+{"kind":"event","seq":2,"ts":"2026-12-02T06:30:00Z","event":"verdict","data":{"status":"verified","sorry_count":0,"target":"OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq"}}

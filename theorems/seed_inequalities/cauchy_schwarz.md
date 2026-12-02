@@ -1,36 +1,27 @@
 ---
-schema: openpolymath/v1
-theorem_id: seed_inequalities.cauchy_schwarz
+schema_version: 1
+id: openpolymath.seed_inequalities.cauchy_schwarz
 title: "Two-dimensional Cauchy-Schwarz inequality"
-branch: seed_inequalities
-lean_path: theorems/seed_inequalities/cauchy_schwarz.lean
-status: open
-license: CC-BY-4.0
-human_anchors:
-  - citation: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952)"
-    locator: "Chapter II (Cauchy–Schwarz inequality; quadratic form in two real variables)"
-    url: "https://archive.org/details/inequalities0000hard_s5h4"
-proof_dag:
-  node: "node:26ec064b9a4e"
-  parents:
-    - "node:bb504201ea31"
-  children: []
-  sorry_subgoals:
-    - seed_inequalities.cauchy_schwarz.completing-square
-trajectories: []
-authors:
-  - name: The OpenPolymath Collaboration
-    github: openpolymath
-    weight: 1.0
-    role: collective
-rosettalean:
-  verified: false
-  verifier: RosettaLean/rosettalean-action@v1
-  toolchain: leanprover/lean4:v4.36.0
-  mathlib_rev: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-  verified_at: "2026-12-02T06:30:00Z"
-  sorry_count: 1
-  report_id: local-verify-seed-cauchy-schwarz
+domain: seed_inequalities
+lean_file: theorems/seed_inequalities/cauchy_schwarz.lean
+status: open_sorry
+source_ref: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952), Chapter II (Cauchy-Schwarz; two-variable quadratic form)."
+formal_statement: "∀ a b c d : ℝ, (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)"
+dependencies:
+  - name: Mathlib
+    layer: infrastructure
+    module: Mathlib
+    kind: unknown
+  - name: OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq
+    layer: project
+    module: theorems.seed_inequalities.amgm_two
+    kind: theorem
+contributors:
+  - name: "OpenPolymath Claim Pool"
+    handle: openpolymath
+    score: 1.0
+joint_attribution: "The OpenPolymath Collaboration"
+trajectory_hash: ""
 ---
 
 # Two-dimensional Cauchy-Schwarz inequality
@@ -57,8 +48,8 @@ The declaration lives at line 22 of the module, in the namespace `OpenPolymath.S
 ## Why this node is open
 
 - **It is an unclaimed task, not an unsolved mathematical problem.** The inequality is elementary and true; the node is open because nobody has claimed and closed it, not because the mathematics is unknown.
-- **The `sorry` is deliberate and tracked.** The skeleton is part of the Day-1 vertical slice: it exercises the full issue → claim → proof → verify → attribution loop on a small, human-anchored statement. The protocol allows `sorry` in open tasks (`allow_sorry_in_open_tasks = true`) and requires zero `sorry` only when a node becomes `status: closed`.
-- **The claim window is short and renewable.** The task is published as issue #2 in the seed issue fixture numbering; a claim lives for `claim_ttl_hours = 2` and is swept every 30 minutes by `claim-gc`.
+- **The `sorry` is deliberate and tracked.** The skeleton is part of the Day-1 vertical slice: it exercises the full issue → claim → proof → verify → attribution loop on a small, human-anchored statement. The protocol permits exactly one placeholder in a `status: open_sorry` pair and requires zero `sorry` only when the pair becomes `status: verified`.
+- **The claim window is short and renewable.** The task is published as issue #2 in the seed issue fixture numbering; a lease lasts `[claims].ttl_hours = 2` and expired leases are released by the claim sweep.
 - **The current state is recorded, not hidden.** The open-state report id is `local-verify-seed-cauchy-schwarz` with `verified: false` and `sorry_count: 1`; no individual author credit has been allocated yet, and the collective signature alone holds the document.
 
 ## Decomposition plan
@@ -85,18 +76,18 @@ holds by `ring`, and the target inequality becomes `u^2 ≤ u^2 + v^2`, which is
 
 ## Claiming this task
 
-1. Comment `/claim` on the live issue. `RosettaLean/rosettalean-action@v1` (mode `claim`) performs an atomic check-and-set of the `claimed` label, writes the hidden marker comment `<!-- rosettalean:claim {...} -->` and posts a confirmation comment.
-2. The CLI path is `rosettalean-cli task claim --issue 2` (demo numbering; use the live issue number when the template is filed in a tracker). The claim is exclusive for `2` hours; `claim-gc` releases expired claims with the `claim-expired` label.
-3. A contributor may hold at most `3` active claims. The `expires_at` field of the claim marker is authoritative; do not reopen a claim after expiry without a fresh `/claim`.
-4. Open a proof pull request that references the issue within `accepted_pr_grace_minutes = 120` after the claim. The closure pull request must keep the pairing intact: same-stem `.lean` and `.md` files, valid `openpolymath/v1` frontmatter, and no new axioms or `unsafe` declarations.
-5. Closing the node flips `status` to `closed`, sets `rosettalean.verified: true` and `sorry_count: 0` with a fresh report id, and lets `attribution-sync` recompute the author block from the collective-only placeholder to the verified weights.
+1. Comment `/claim <worker-id>` on the live issue. The worker waits for the referee lease `/claimed-by @<login> until <ISO-8601 UTC>` before starting; if no referee bot answers, the deterministic first-come fallback in `spec/claim-protocol.md` applies.
+2. The supported CLI path is `rosettalean-cli run --issue 2 --verifier-backend local` (demo numbering; the worker claims, translates, verifies and opens the pull request). A lease lasts `[claims].ttl_hours = 2` and is renewed with `/renew` before half the lease elapses.
+3. A contributor may hold at most `[claims].max_active_claims_per_user = 3` active claims. The lease comment's `until` timestamp is authoritative; use `/release` to return a claim to the pool.
+4. Open a proof pull request that references the issue. The closure pull request must keep the pair intact: same-stem `.lean` and `.md` files, valid frontmatter per `spec/schemas/frontmatter.schema.json`, and no `sorry`, `axiom`, `unsafe`, `native_decide` or other admission escape hatches.
+5. Closing the pair changes `status` from `open_sorry` to `verified` and records the `sha256:` hash of the accompanying trajectory JSONL; the attribution engine then regenerates the contributor block and the paper/SBOM bundle.
 
 ## Verification expectations
 
 | Phase | Expected `sorry` count | Gate |
 |-------|-------------------------|------|
-| Open (current) | 1 | Mode `verify` accepts the declared expected count for `status: open`; the report records a passing verdict with the tracked `sorry`. |
-| Closure | 0 | Mode `verify` rejects any `status: closed` node with a nonzero `sorry` count; the closure pull request must attach a fresh report whose `sorry-count` is 0. |
+| Open (current) | 1 | The RosettaLean action accepts exactly one tracked `sorry` for `status: open_sorry` and records it in the kernel report. |
+| Closure | 0 | A `verified` module with any `sorry` fails admission; the closure pull request must attach a fresh RosettaLean report whose `sorry-count` is 0. |
 
 ```bash
 lake exe cache get
@@ -104,7 +95,7 @@ lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
 lake build
 ```
 
-Verification runs offline: `offline: true`, `sandbox: true`, `network: none`. The `static-precheck` mode never executes untrusted Lean; the `mathlib-cache` mode restores the pinned Mathlib cache before the sandboxed check. Note that plain `lake env lean` on a `sorry` file exits successfully with a warning; the zero-`sorry` requirement is enforced by the verification action, not by Lean's exit code.
+Verification runs in the action's Docker sandbox with `sandbox: "docker"`, `allow-local: "false"` and no network. The action performs static admission, the kernel check and pair conformance in one fail-closed pipeline. Note that plain `lake env lean` on a `sorry` file exits successfully with a warning; the zero-`sorry` requirement is enforced by the action's `sorry-count` output, not by Lean's exit code.
 
 ## Human anchor and provenance
 
@@ -129,11 +120,12 @@ The node is a child of the closed root and a frontier node of the Day-1 DAG: it 
 ## Attribution
 
 <!-- rosettalean:attribution:begin -->
-| Order | Author | GitHub | Weight |
-|:-----:|--------|--------|:------:|
-| 1 | The OpenPolymath Collaboration | [openpolymath](https://github.com/openpolymath) | 1.00 collective |
+| Order | Contributor | Score |
+|:-----:|-------------|------:|
+| 1 | OpenPolymath Claim Pool (@openpolymath) | 1.00 (provisional) |
+| — | **The OpenPolymath Collaboration** (joint attribution, always last) | — |
 
-**Auto-generated block — do not edit.** This table is produced by `RosettaLean/rosettalean-action@v1` (mode `attribution-sync`). While the node is open and unverified, the collective signature holds a provisional weight of 1.00 and the author list contains no individual entries. On closure, attribution-sync replaces this row with the descending-weight block of the verified node and always keeps the collective signature last.
+**Auto-generated block — do not edit.** An unverified `open_sorry` pair carries a provisional claim-pool contributor row; on closure the Proof DAG attribution engine replaces it with the descending-score contributor block. The joint attribution is always appended last from `rosettalean.toml` `[project].joint_attribution`.
 <!-- rosettalean:attribution:end -->
 
 ## License

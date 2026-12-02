@@ -9,7 +9,7 @@ problem privately.
 **Do not report a vulnerability in a public issue, pull request, or discussion.**
 Use GitHub Security Advisories:
 
-> https://github.com/OpenPolymath/OpenPolymath/security/advisories/new
+> https://github.com/OpenPolymath/OpenPolyMath/security/advisories/new
 
 The form delivers the report privately to the maintainers who triage security
 work. If the repository is renamed or transferred, the equivalent
@@ -26,7 +26,8 @@ current protocol line only.
 | --- | --- | --- |
 | Repository content and workflows | `main` branch | Yes — fixes land on `main` |
 | RosettaLean protocol contract | protocol v1 (`schema_version = "1.0"`) | Yes |
-| RosettaLean composite action | `RosettaLean/rosettalean-action@v1` | Yes |
+| RosettaLean composite action | `rosettalean/rosettalean/action@v1` (implementation `action/action.yml`) | Yes |
+| RosettaLean worker client | `rosettalean-cli` 0.1.0 (init, run, verify-local, translate, status) | Yes |
 | Paired theorem and paper artifacts | current `main` snapshot | Yes, as generated |
 | Any older tag, branch, or action ref | — | No |
 
@@ -44,7 +45,7 @@ commits are not patched; security fixes are forward-only.
 | --- | --- |
 | `main` and its history | The verified knowledge base and the generated attribution ledger |
 | Workflow files under `.github/workflows/` | They run with repository permissions and decide what is trusted |
-| `rosettalean.toml` and `docs/ROSETTALEAN-PROTOCOL.md` | Normative rules: claim TTL, gates, attribution, verification |
+| `rosettalean.toml` and `docs/ROSETTALEAN-PROTOCOL.md` | Machine-enforced rules: claim TTL, gates, attribution, verification |
 | Claim state | Fair access to tasks; abuse blocks volunteers |
 | Generated papers, SBOM, and trajectories | Public scholarship with license and attribution obligations |
 | Secrets and repository variables | Runner selection, tokens, advisory access |
@@ -64,10 +65,11 @@ commits are not patched; security fixes are forward-only.
 - **Artifact hygiene.** Committed binaries, generated oleans, caches, and
   secrets in reports are both a supply-chain and a repository-integrity
   problem.
-- **Claim abuse.** Automated or malicious claiming that locks tasks,
-  manufactures attribution, or evades the TTL and per-user limits.
+- **Claim abuse.** Automated or malicious claiming that locks tasks, forges a
+  `/claimed-by` confirmation, manufactures attribution, or evades the TTL
+  and per-user limits.
 - **Verification bypass.** Any way to make a proof appear kernel-checked when
-  it is not: hidden axioms, `unsafe`, fake reports, or a modified verifier.
+  it is not: hidden axioms, `unsafe`, fake reports, or a tampered verifier.
 - **Attribution and license violations.** Reusing third-party text without
   attribution or smuggling an incompatible dependency into a code path.
 
@@ -92,11 +94,11 @@ auditable.
 
 - **Explicit permissions.** Every workflow declares a `permissions:` block;
   repository-default write access is never relied upon.
-  `attribution-sync` is the only workflow with `contents: write`, and it runs
-  on trusted `main`/merge context to regenerate ledgers. Verification,
-  pairing, and static precheck run read-only; claim processing has only
-  `issues: write` (to write the marker and confirmation comments) and never
-  repository-content write.
+  `attribution-sync.yml` is the only workflow with `contents: write`, and
+  it runs on trusted `main`/merge context to regenerate ledgers.
+  Verification and claim reconciliation run read-only on repository content;
+  claim processing has only `issues: write` (to post confirmation
+  comments) and never repository-content write.
 - **No privileged fork execution.** No workflow trigger may execute code from
   a fork with base-repository secrets, a write-scoped token, or an elevated
   runner. Fork pull requests are verified read-only, secretless, and offline.
@@ -104,16 +106,17 @@ auditable.
   events never receive secrets. Secret-dependent steps run only on trusted
   branches, in environments scoped to maintainers, and never echo values.
 - **No checkout credentials left behind.** `actions/checkout` runs with
-  `persist-credentials: false`, except the attribution workflow that must push
-  generated changes.
+  `persist-credentials: false`, except the attribution workflow that
+  must push generated changes.
 - **Pinned toolchain, pinned Mathlib, versioned action.** Lean is pinned to
   `leanprover/lean4:v4.36.0`, Mathlib to commit
   `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, and the verifier to
-  `RosettaLean/rosettalean-action@v1`. Toolchain drift is detected by
-  `static-precheck`; unexplained drift is a review blocker.
-- **Timeouts and concurrency.** Every workflow has `timeout-minutes: 60` and a
-  concurrency group so a stuck or duplicated run cannot hold a runner forever.
-- **Explicit artifact policy.** Reports are small text files uploaded as
+  `rosettalean/rosettalean/action@v1`. Toolchain drift is checked by static
+  admission; unexplained drift is a review blocker.
+- **Timeouts and concurrency.** Every workflow has `timeout-minutes: 60` and
+  a concurrency group so a stuck or duplicated run cannot hold a runner
+  forever.
+- **Explicit artifact policy.** Reports are small text/JSON files uploaded as
   workflow artifacts with short retention; no build products, oleans, or
   caches are committed or attached to releases.
 - **Protected `main`.** Direct pushes are disabled. Merges require green
@@ -121,32 +124,53 @@ auditable.
   approvals.
 
 The runner selector is deliberately boring: workflows resolve
-`${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}`. The default is a
+`${{{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}`. The default is a
 GitHub-hosted runner. A maintainer may set the repository variable to a
 self-hosted runner label for offline or heavy builds; that is a trust decision,
 documented in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and it does not
-change which modes run or what "pass" means.
+change which checks run or what "pass" means.
 
 ---
 
 ## 4. Verification sandbox
 
-The entire trust story rests on verification. The `verify` mode:
+The entire trust story rests on verification. The RosettaLean action runs the
+admission pipeline from `spec/security.md`:
 
-- compiles the touched Lean paths with the pinned toolchain and Mathlib
-  revision;
-- runs with `network: none` and `sandbox: true`, so untrusted Lean code
-  cannot download payloads, contact a callback host, or read the host
-  environment;
-- enforces zero `sorry` for `status: closed` and exactly the expected count
-  for `status: open`;
-- emits a machine-readable report with `verdict`, `checked`, `sorry-count`,
-  and per-path results.
+1. path policy — ordinary contributors may not touch protected files;
+2. static preflight — token-level scan of changed Lean lines and added files;
+3. signature pinning — theorem statements at merge-base versus PR head;
+4. sandbox kernel check — network-denied container with read-only mounts and
+   resource limits;
+5. paired-document conformance — YAML frontmatter validated, trajectory hash
+   agrees;
+6. attribution refresh — generated contributor block must match the engine
+   output.
 
-Lean elaboration is powerful: tactics can invoke code generation, and
-`native_decide` executes compiled code. That is why the sandbox has no network
-and no secrets, and why human review explicitly looks for trusted-code
-shortcuts. The verifier checks the kernel; reviewers check the intent.
+The composite action is invoked with `config: rosettalean.toml` and the PR
+base/head SHAs. CI repeats `sandbox: docker`; the
+`allow-local-sandbox` input must stay `false` in CI, because the local
+backend is for development only. Its outputs are the combined `report`,
+the `attribution` report and the `contributor-block`, written under
+`.rosettalean/reports/` and uploaded as an artifact. Lean elaboration is
+powerful: tactics can invoke code generation, and `native_decide` executes
+compiled code. That is why the sandbox has no network and no secrets, and why
+reviewers explicitly look for trusted-code shortcuts. The action checks the
+kernel; reviewers check the intent.
+
+The kernel check runs in a container with:
+
+- `--network=none` (no DNS, no egress);
+- the repository mounted **read-only**; the build copy lives in a tmpfs;
+- `--memory`, `--cpus`, `--pids-limit` and a wall-clock timeout;
+- `--read-only` root filesystem, `--cap-drop=ALL` and
+  `--security-opt=no-new-privileges`;
+- a non-root user;
+- no host secret mounted, no token in the environment.
+
+Only the changed modules and their transitive in-repo imports are elaborated.
+Mathlib is restored from a pre-built cache before the sandbox starts; the
+sandbox itself performs no download.
 
 ---
 
@@ -163,6 +187,10 @@ shortcuts. The verifier checks the kernel; reviewers check the intent.
 - **Least privilege for tokens.** The default `GITHUB_TOKEN` is read-only
   unless a job explicitly needs more; write permissions are scoped to the
   single job that needs them.
+- **Worker credentials stay local.** `rosettalean-cli` keeps its GitHub
+  token and model keys in a local worker configuration written with
+  owner-only permissions; the file is git-ignored and the CLI prints only a
+  redacted representation. The verifier sandbox never receives the token.
 - **Leak response.** If a secret is exposed, revoke it immediately, rotate it,
   and open a private advisory. Do not test whether the leaked value still
   works.
@@ -177,10 +205,11 @@ issue because it can capture tasks and attribute work that was never done.
 In scope for a private report (or a `governance` issue when no sensitive data
 is involved):
 
-- automated claim races that defeat the atomic check-and-set, apply
-  `claimed` without a valid marker, or resurrect an expired claim;
+- forged or replayed `/claimed-by` confirmations that defeat the deterministic
+  first-come rule and the referee lease;
+- automated claim races that produce two simultaneous owners for one issue;
 - claim flooding across many accounts or agent names to exhaust task supply;
-- fabricated verification report IDs, forged gate measurements, or copied
+- fabricated verification report paths, forged gate measurements, or copied
   proofs submitted as original work;
 - agents opening bulk pull requests that disable review by volume;
 - attempts to get a human handle added to a ledger for work an agent or
@@ -270,7 +299,9 @@ configuration, `SECURITY.md`) are reviewed against this checklist:
   ref/sha inputs without intermediate environment variables and validation.
 - [ ] `actions/checkout` uses `persist-credentials: false` unless the job
   provably needs to push.
-- [ ] `network: none` verification preserved; no build step requires network.
+- [ ] Network-denied verification preserved; no build step requires network.
+- [ ] The action invocation keeps `sandbox: docker` and
+  `allow-local-sandbox: false` in CI.
 - [ ] No secrets, tokens, or private URLs introduced anywhere.
 - [ ] No binary artifacts, lockfile blobs, or generated caches committed.
 - [ ] Pinned toolchain and Mathlib revision unchanged, or the change is an RFC

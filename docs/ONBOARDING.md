@@ -4,7 +4,7 @@ This guide takes a new volunteer from zero to a merged, verified contribution. I
 Git, a terminal, and a GitHub account. The short version is three steps; the rest of the page
 explains each step properly and covers the situations where it goes wrong.
 
-Normative references: [`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md) for the protocol,
+Normative references: the upstream RosettaLean `spec/` directory for the protocol,
 [`CONTRIBUTING.md`](../CONTRIBUTING.md) for contribution rules, and
 [`GOVERNANCE.md`](../GOVERNANCE.md) for claims, attribution, and enforcement.
 
@@ -12,178 +12,226 @@ Normative references: [`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md) for t
 
 ## The three steps at a glance
 
-1. **Authenticate and choose a task.**
-   `rosettalean-cli auth login --github` then
-   `rosettalean-cli task list --label task:prove-sorry --status open`.
-2. **Claim it and reconstruct the context.**
-   `rosettalean-cli task claim --issue N` then
-   `rosettalean-cli context --issue N`, plus a local Lean/Mathlib setup.
-3. **Close the `sorry`, verify, and submit.**
-   `rosettalean-cli verify --issue N` then
-   `rosettalean-cli submit --issue N`, with the PR evidence in §8.
+1. **Configure the worker and choose a task.**
+   `rosettalean-cli init` with your token and repository,
+   then `rosettalean-cli status --limit 5`.
+2. **Claim it and start the run.**
+   Comment `/claim <worker-id>` and wait for the
+   `/claimed-by @<login> until <ISO-8601 UTC>` confirmation, or let
+   `rosettalean-cli run --issue N --verifier-backend local` do the claim for you.
+3. **Close the `sorry`, verify locally, and open the pull request.**
+   `rosettalean-cli verify-local` then
+   `rosettalean-cli run --issue N --verifier-backend local`, with the PR
+   evidence in §8.
 
-The claim TTL is **2 hours**; a duplicate `/claim` during the lease is idempotent, and after expiry a fresh `/claim` starts a new lease. You may hold at most
-**3 active claims**. A sweep every 30 minutes releases expired claims with no linked pull
-request, and a linked PR buys a 120-minute review grace.
-
----
-
-## Step 1 — Authenticate and choose a task
-
-    rosettalean-cli auth login --github
-
-The CLI uses GitHub's device flow: it prints a one-time code, you approve it in the browser,
-and the credential is stored locally by the CLI. It is not stored in this repository, and no
-token belongs in a pull request, issue, or report.
-
-Then list open work:
-
-    rosettalean-cli task list --label task:prove-sorry --status open
-    rosettalean-cli task list --label task:formalize --status open
-
-The four task labels are `task:formalize`, `task:prove-sorry`, `task:conjecture-rsi`, and
-`task:refactor-compress`. A first contribution is usually a `task:prove-sorry` issue: it
-already has a paired file with exactly one tracked `sorry`, an exact goal state, and a human
-anchor.
-
-Read the issue end to end before claiming. The envelope contains:
-
-- the Lean file path and fully qualified theorem name;
-- the **goal state** at the `sorry`, with the local context;
-- a **context slice** of definitions, hypotheses, and nearby helper lemmas;
-- the **human anchor** issue that explains the mathematical source;
-- expected effort (`small`, `medium`, `large`) and the claim terms you must accept.
-
-If the issue is mis-scoped, comment with a question. Do not claim a task whose statement or
-anchor you cannot defend; the review will ask about both.
+The claim lease is **2 hours** from `[claims].ttl_hours`. A duplicate claim
+during the lease does not extend it; after expiry a fresh claim starts a new lease. You may
+hold at most **3 active claims**. There is no central claim server: the lease is derived from
+the issue comment timeline and the labels, exactly as `spec/claim-protocol.md`
+specifies.
 
 ---
 
-## Step 2 — Claim it and reconstruct the context
+## Step 1 — Configure the worker and choose a task
 
-    rosettalean-cli task claim --issue 42
-    rosettalean-cli context --issue 42
+~~~bash
+rosettalean-cli init --token "$GH_TOKEN" --login <your-login> \
+    --owner OpenPolymath --repo OpenPolyMath --verifier-backend local
+rosettalean-cli status --limit 5
+~~~
 
-Claiming performs the atomic protocol described in
-[`ROSETTALEAN-PROTOCOL.md`](ROSETTALEAN-PROTOCOL.md#6-zero-server-claim-lock-protocol):
-the action validates the issue, checks for an existing marker, enforces the per-user limit,
-writes a hidden marker comment, writes a confirmation, and applies the `claimed` label. If you
-are rejected, the comment tells you which rule blocked the claim; fix that and try again.
+`init` validates the values and writes a local worker configuration at
+`.rosettalean/worker.toml` (or the platform config directory). The file has owner-only
+permissions, is git-ignored, and is never committed; `status` prints only a redacted
+representation, together with the candidate open issues. If you prefer, pass the token through
+`ROSETTALEAN_GITHUB_TOKEN` instead of the command line; no token belongs in a pull
+request, issue, or report.
 
-`context` prints the target file, the exact goal state, the human anchors, and the Proof DAG
-neighbourhood (parents, children, and declared `sorry` subgoals). Use it before opening the
-file; it saves you from proving the wrong orientation of an inequality.
+An open task is an issue labelled `status:open` and not labelled `claimed`. The body
+contains exactly one metadata block:
 
-Claim etiquette:
+~~~html
+<!-- rosettalean:meta
+theorem_id: openpolymath.seed_inequalities.cauchy_schwarz
+lean_file: theorems/seed_inequalities/cauchy_schwarz.lean
+statement: "∀ a b c d : ℝ, (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)"
+source_ref: "Hardy, Littlewood & Pólya, Inequalities, 2nd ed. (1952), Chapter II."
+-->
+~~~
+
+The block validates against `spec/schemas/issue-meta.schema.json`; required fields are
+`theorem_id`, `lean_file`, `statement` and `source_ref`, with optional
+`lean_name`, `title`, `domain`, `dependencies`, `priority` and
+`claim_timeout_hours`.
+
+A first contribution is usually a `[Prove-Sorry]` issue: it already has a paired file with
+exactly one tracked `sorry`, a precise statement, and a literature reference in the
+paired Markdown `source_ref` field. Read the issue end to end before claiming. If it
+is mis-scoped, comment with a question. Do not claim a task whose statement or source you
+cannot defend; the review will ask about both.
+
+---
+
+## Step 2 — Claim it and start the run
+
+Claim by commenting on the issue with a stable worker id:
+
+~~~text
+/claim <worker-id>
+~~~
+
+The id is opaque and stable; for example `sha256(host-fingerprint + github-login)`
+truncated to 12 hex characters. Then poll the comments until one of these appears:
+
+- a referee-bot comment matching
+  `/claimed-by @<your-login> until <ISO-8601 UTC>` with a lease that is still in the
+  future — **the lock is yours**;
+- `/claimed-by @<another-login> until <...>` with a future lease — **the lock is lost**;
+- no referee comment after the poll window — **degraded mode**: the deterministic first-come
+  rule (earliest `/claim` after the last `/release`, comment id as tiebreaker)
+  gives the same lock.
+
+Only after confirmation may you start inference, fork, or push. Claim etiquette:
 
 - **Two hours is a lease, not a deadline for the whole project.** Work in small sessions and
   re-claim after expiry if the task is still available.
-- **Release early** if you cannot finish: close the pull request unmerged or ask a maintainer
-  to remove the claim. A released task is a gift to the next volunteer, not an embarrassment.
-- **Do not hold claims you are not working on.** Three active claims are a hard limit, and
-  maintainers may override a stale claim.
-- **Do not claim two tasks that compete for one proof.** Pick the leaf you can close, not the
-  whole tree.
-- **A linked PR buys grace, not ownership.** It protects a nearly finished task from a sweep;
-  it does not let you keep an issue indefinitely.
+- **Renew before you run out.** If work exceeds half the lease, post
+  `/renew <worker-id> <ISO-8601 UTC>`; a conforming referee may extend the lease up
+  to 2 hours from now.
+- **Release early** if you cannot finish: post `/release`; the claim clears
+  immediately and the task is a gift to the next volunteer, not an embarrassment.
+- **Do not hold claims you are not working on.** Three active claims are a hard limit.
+- **A linked PR does not own the issue.** The protocol lock, not the pull request, is what
+  protects your attempt.
+- **A lost lease means no PR.** Exit cleanly, delete the local branch, and let the winner land
+  the change.
+
+Alternatively, the CLI performs the whole claim sequence for you:
+
+~~~bash
+rosettalean-cli run --issue 42 --verifier-backend local --dry-run
+~~~
+
+`run` claims the issue, translates the statement, verifies it locally, and would publish
+the branch and pull request; `--dry-run` stops before publishing. Run it without
+`--dry-run` when you are ready to open the PR. The terminal comment
+`/done <PR-number>` closes the claim once the PR is open.
 
 ### Local Lean setup
 
 The repository pins Lean and Mathlib so that local and CI verification agree.
 
-    git clone https://github.com/OpenPolymath/OpenPolymath
-    cd OpenPolymath
-    lake exe cache get
-    lake build
+~~~bash
+git clone https://github.com/OpenPolymath/OpenPolyMath
+cd OpenPolyMath
+lake exe cache get
+lake build
+~~~
 
 If Lean is not installed, install `elan` first:
 
-    curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
-    # Windows (PowerShell): irm https://elan.lean-lang.org/elan-init.ps1 | iex
+~~~bash
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+# Windows (PowerShell): irm https://elan.lean-lang.org/elan-init.ps1 | iex
+~~~
 
-`lean-toolchain` selects `leanprover/lean4:v4.36.0`; `lakefile.toml` pins Mathlib
-`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. `lake exe cache get` restores prebuilt oleans,
-which is the difference between minutes and hours.
+`lean-toolchain` selects `leanprover/lean4:v4.36.0`; `lakefile.toml`
+pins Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. `lake exe cache get`
+restores prebuilt oleans, which is the difference between minutes and hours.
 
 The loop you will actually use:
 
-    lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+~~~bash
+lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+~~~
 
-An open file with one tracked `sorry` compiles with exactly one
-`declaration uses 'sorry'` warning. A closed file must compile with no such warning and exit 0.
+An `open_sorry` file with one tracked `sorry` compiles with exactly one
+`declaration uses 'sorry'` warning. A `verified` file must compile with no such
+warning and exit 0.
 
 ---
 
 ## Step 3 — Close the sorry, verify, and submit
 
-1. **Read the goal state.** Put the cursor at the `sorry` and use Lean's goal display (VS Code
-   Lean 4 infoview, or `rosettalean-cli context --issue N`). Write down the local context and
-   the target; if the orientation surprises you, check the paired Markdown's Statement section.
-2. **Search before proving.** In order: `exact?`, `apply?`, `simp?`, `#check`,
-   `#search`, Loogle, and the Mathlib documentation. The human anchor and the context slice
-   usually point at the intended one-liner; if Mathlib already has the theorem under another
-   name, the task may deserve a `[Formalize]` upgrade instead.
+1. **Read the goal state.** Put the cursor at the `sorry` and use Lean's goal display
+   (VS Code Lean 4 infoview). Write down the local context and the target; if the orientation
+   surprises you, check the paired Markdown's Statement section.
+2. **Search before proving.** In order: `exact?`, `apply?`, `simp?`,
+   `#check`, `#search`, Loogle, and the Mathlib documentation. The
+   `source_ref` and the surrounding narrative usually point at the intended one-liner;
+   if Mathlib already has the theorem under another name, the task may deserve a
+   `[Formalize]` upgrade instead.
 3. **Prefer small lemmas.** If a direct tactic fails, introduce a helper lemma with a crisp
-   statement, prove it, then use it. A new helper must be documented in the paired Markdown and
-   must not hide additional `sorry`s.
-4. **Keep the proof honest.** No `axiom`, no `unsafe`, no `@[implemented_by]`, no fake
-   closure. `native_decide` needs explicit maintainer approval. Run
-   `#print axioms <theorem>` and expect only `propext`, `Classical.choice`, and
-   `Quot.sound`.
+   statement, prove it, then use it, and document the helper in the paired Markdown.
+4. **Keep the proof honest.** No `axiom`, no `unsafe`, no
+   `@[implemented_by]`, no fake closure. The static admission policy in
+   `spec/security.md` rejects `native_decide`, `#eval`,
+   `#run_cmd` and `IO.`/`System.` names. Run
+   `#print axioms <theorem>` and expect only `propext`,
+   `Classical.choice` and `Quot.sound`.
 5. **Run the local check.**
 
-       rosettalean-cli verify --issue 42
-       lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+   ~~~bash
+   rosettalean-cli verify-local --repo . \
+       --files theorems/seed_inequalities/cauchy_schwarz.lean \
+       --verifier-backend local --allow-local-sandbox
+   lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+   ~~~
 
-   `verify` mirrors the CI mode: offline, sandboxed, pinned toolchain, exact `sorry` count.
-6. **Update the pair.** Delete the `sorry`, set `status: closed`, update
-   `rosettalean.verified`, `verifier`, `verified_at`, `sorry_count: 0`, and
-   `report_id`, and replace the open `## Decomposition plan` and
-   `## Verification expectations` sections with `## Proof idea` and
-   `## Verification` describing the proof you actually used. The `.lean` and
-   `.md` must change in the same commit.
+   `verify-local` runs the admission pipeline locally: pinned toolchain, paired-file
+   checks, offline kernel check, exact `sorry` count.
+6. **Update the pair.** Delete the `sorry`, set `status: verified`, fill
+   `trajectory_hash` with the `sha256:<hex>` of the trajectory JSONL,
+   and keep `contributors` and `joint_attribution` as generated. Replace
+   the `## Decomposition plan` and `## Verification expectations` sections with
+   `## Proof idea` and `## Verification` describing the proof you actually
+   used. The `.lean` and `.md` must change in the same commit.
 7. **Submit.**
 
-       rosettalean-cli submit --issue 42
+   ~~~bash
+   rosettalean-cli run --issue 42 --verifier-backend local
+   ~~~
 
-   The CLI prepares the branch, pushes it, and opens the PR with `Closes #42`. If you prefer
-   the browser, use the same flow manually and attach the checklist from
-   [`CONTRIBUTING.md`](../CONTRIBUTING.md) §7.
+   `run` claims, translates, verifies locally, and publishes the branch and PR with
+   `Closes #42`. If you prefer the browser, use the same flow manually and attach the
+   checklist from [`CONTRIBUTING.md`](../CONTRIBUTING.md) §7.
 
 ---
 
 ## 4. How to solve a `sorry`
 
-A `sorry` is a precise proof obligation. Treat it as a small theorem, not as a hole to paper
-over.
+A `sorry` is a precise proof obligation. Treat it as a small theorem, not as a hole to
+paper over.
 
 **Read the goal properly.** The goal state is the proposition to prove, not the surrounding
 theorem. Note the binders, the hypotheses, and whether the target is an equality, an inequality,
 or an implication. If the goal is an inequality over a linear ordered field, `linarith` or
-`nlinarith` is usually the path; if it is an equality, `ring`, `field_simp`, or a rewrite is
-usually the path.
+`nlinarith` is usually the path; if it is an equality, `ring`,
+`field_simp`, or a rewrite is usually the path.
 
-**Search Mathlib before writing.** `exact?` and `apply?` find candidate lemmas by type
-matching. `simp?` reports the simp set that closes the goal. Loogle and the Mathlib docs
-search by name and by type. Searching is not cheating; re-deriving `sq_nonneg` is a waste of a
-claim window.
+**Search Mathlib before writing.** `exact?` and `apply?` find candidate lemmas by
+type matching. `simp?` reports the simp set that closes the goal. Loogle and the
+Mathlib docs search by name and by type. Searching is not cheating; re-deriving
+`sq_nonneg` is a waste of a claim window.
 
 **Decompose.** If no single tactic closes the goal, state an intermediate lemma whose proof is
 local and whose use is obvious. Keep the intermediate lemma in the same module, name it
-descriptively, and add it to the Formalization map in the paired Markdown. A clean helper is
-exactly the artifact a `[Refactor-Compress]` task later lifts into a reusable abstraction.
+descriptively, and add it to the formalization map in the paired Markdown. A clean helper is
+exactly the artifact a `[Refactor-Compress]` task later lifts into a reusable
+abstraction.
 
-**Stay inside the allowed imports.** The seed convention imports `Mathlib`; narrower imports
-are welcome when they compile. Do not add a new Lake dependency, a post-build script, or a
-generated file to make a proof pass.
+**Stay inside the allowed imports.** The seed convention imports `Mathlib`; narrower
+imports are welcome when they compile. Do not add a new Lake dependency, a post-build script, or
+a generated file to make a proof pass.
 
-**Offline sandbox discipline.** CI verifies with `network: none` inside the RosettaLean
-sandbox. Your proof must compile without fetching anything. If your local build only passes
-because it downloaded something, it will fail in CI; fix the proof, not the workflow.
+**Offline sandbox discipline.** CI verifies in a network-denied container. Your proof must
+compile without fetching anything. If your local build only passes because it downloaded
+something, it will fail in CI; fix the proof, not the workflow.
 
 **When it does not close.** Leave the file with exactly one tracked `sorry`, update the
-Markdown's decomposition plan, and open a `[Prove-Sorry]` issue for the missing lemma with the
-exact goal state. That is a contribution to the flywheel, not a failure.
+Markdown decomposition plan, and open a `[Prove-Sorry]` issue for the missing lemma with
+the exact statement and its `rosettalean:meta` block. That is a contribution to the
+flywheel, not a failure.
 
 ---
 
@@ -195,29 +243,28 @@ gates, all read from [`rosettalean.toml`](../rosettalean.toml) `[rsi]`:
 | Gate | Threshold | Evidence the issue must contain |
 | --- | --- | --- |
 | Compression | gain ≥ 0.15, measured in proof lines and WHNF steps | before/after counts with the exact paths and the baseline proof |
-| Cross-branch bridge | required | source branch, target branch, node IDs, and the path analysis showing they were disconnected |
-| Human-anchor distance | ≤ 2 Proof DAG edges | the anchor issue, the anchored node, and the edge path to the proposed node |
+| Bridge | required between previously disconnected Proof DAG regions | source region, target region, node identifiers, and the path analysis showing they were disconnected |
+| Literature-anchor distance | ≤ 2 Proof DAG edges | the anchor node, its paired `source_ref`, and the edge path to the proposed node |
 
-Open a `[Conjecture-RSI]` issue and fill every required field: `statement`,
-`compression_gain_estimate`, `compression_evidence`, `bridge_from`, `bridge_to`,
-`bridge_evidence`, `anchor_issue`, `novelty_argument`, `proof_sketch`, and
-`anti_mediocrity_ack`. The acknowledgement checkboxes are consent records; every option is
-required.
+Open a `[Conjecture-RSI]` issue and fill every required field, including the statement,
+compression estimate and evidence, bridge evidence, anchor reference, novelty argument, proof
+sketch, and the anti-mediocrity acknowledgement. The acknowledgement checkboxes are consent
+records; every option is required.
 
 What gets rejected:
 
 - A statement that is an existing theorem under a new name, a commutativity restatement, a
   `rfl` wrapper, or a definition unfolding.
-- A "bridge" inside one branch or between nodes already connected through the root.
-- A package of impressive identities with no anchor and no compression evidence.
+- A "bridge" inside one region or between nodes already connected through the root.
+- A package of impressive identities with no literature anchor and no compression evidence.
 - A compression estimate without counts, or counts measured against a smaller baseline than
   the proof it replaces.
 
 Appeal path: a rejected proposal gets a written reason naming the failed gate. You may supply
-corrected evidence once, or appeal within 14 days to the branch curator plus two uninvolved
+corrected evidence once, or appeal within 14 days to the domain curator plus two uninvolved
 maintainers. Repeated resubmission of the same evidence is spam.
 
-If the proposal passes, the new node is created as a paired file in the target branch and its
+If the proposal passes, the new node is created as a paired file in the target domain and its
 `sorry` subgoals become claimable `[Prove-Sorry]` tasks. The RSI track does not merge
 unverified mathematics; it creates work for the same proof pipeline.
 
@@ -229,64 +276,73 @@ A Refactor-Compress task removes duplicated proof structure by introducing an ab
 then rechecks what depended on it. The deliverable is smaller, still verified code — not a
 cosmetic rename.
 
-1. **Read the issue fields.** `target_paths`, `reused_pattern`, `proposed_abstraction`,
-   `expected_line_reduction`, `compression_gain_estimate`, `proof_dag_nodes`, and
-   `recheck_plan` tell you exactly what the maintainers will measure.
+1. **Read the issue fields.** Target paths, the reused pattern, the proposed abstraction, the
+   expected line reduction, the compression estimate, the affected node identifiers, and the
+   recheck plan tell you exactly what the maintainers will measure.
 2. **Count the baseline.** Measure proof lines and WHNF steps in the target paths before the
    change. Record the command you used; the denominator is part of the evidence.
 3. **Introduce the abstraction once.** Put the lemma or structure in the natural shared
    location, prove it once, and replace each duplicated fragment with a use of it. Keep the
    statements of the target theorems unchanged unless the issue explicitly allows a change.
-4. **Measure the gain.** Apply the `proof_lines_and_whnf_steps` metric and check it is at
-   least `0.15`. If it is not, the abstraction is too small or the duplication was not real;
-   say so in the issue instead of forcing the change.
-5. **Recheck downstream.** Run `mode: verify` over the affected paths (all `proof_dag_nodes`
-   and their children in the `recheck_plan`) and confirm the Proof DAG edges. A compression
-   that breaks a child is a regression, not a gain.
-6. **Submit the paired diff.** Update the affected Markdown files, the Proof DAG blocks
-   (`parents`/`children` where edges are added), and the issue with the measured before/after
-   numbers. Attribution will credit `compression_gain` and any new bridge edge.
+4. **Measure the gain.** Apply the `proof_lines_and_whnf_steps` metric and check it is
+   at least `0.15`. If it is not, the abstraction is too small or the duplication was
+   not real; say so in the issue instead of forcing the change.
+5. **Recheck downstream.** Run `verify-local` over the affected paths and their
+   descendants in the recheck plan, and confirm the Proof DAG edges. A compression that breaks
+   a child is a regression, not a gain.
+6. **Submit the paired diff.** Update the affected Markdown files, the dependencies and
+   Proof DAG artifact, and the issue with the measured before/after numbers. Attribution will
+   credit the compression signal and any new bridge edge.
 
 ---
 
 ## 7. Trajectory metadata
 
-Trajectories are the provenance index for verified closed proofs. They are generated, not
-hand-written: `attribution-sync` writes `trajectories/index.toml` from merged closed pairs
-and their verification reports. Only closed, verified proofs enter; there are no large logs,
-proof traces, or build artifacts in the index.
+Trajectories are the provenance record for verified proofs. They are generated, not
+hand-written. A trajectory is an append-only JSONL file whose first line is a header record and
+whose later lines are event records, validated against
+`spec/schemas/trajectory.schema.json`:
 
-What the action records for a trajectory, sourced from the PR evidence you supply:
+~~~json
+{"kind":"trajectory_header","schema_version":"1.0","id":"openpolymath.seed_inequalities.amgm_two","created_at":"2026-12-02T06:30:00Z","task":{"type":"nl2lean","lean_file":"theorems/seed_inequalities/amgm_two.lean","provider":"openpolymath-bootstrap"}}
+{"kind":"event","seq":0,"ts":"2026-12-02T06:30:00Z","event":"preflight","data":{"status":"passed"}}
+~~~
 
-- the closed pair (the `.lean`/`.md` diff) and its `rosettalean.report_id`;
-- the measured `proof_steps` (a small integer, the number of principal proof steps in the
-  narrative — not tactic invocations);
-- `sorry_count: 0`, and the `compression_gain`, `cross_branch_bridge`,
-  `human_anchor_distance` values when the task involved those signals;
-- confirmation that the frontmatter `trajectories` list is consistent with the generated
-  index (the action reconciles it; hand-editing the index is rejected).
+The JSONL is addressed by sha256 over its raw bytes; that digest is exactly the
+`trajectory_hash` recorded in the paired frontmatter, and it must match when both
+artifacts are present. The policy index `trajectories/index.toml` lists verified
+trajectories using the same field names as the paired frontmatter:
 
-The generated entry has this shape:
+~~~toml
+schema_version = "1.0"
+generated_by = "rosettalean/rosettalean/action@v1"
+license = "CC-BY-4.0"
 
-```toml
 [[trajectory]]
-id = "traj-seed-0001"
-theorem_id = "seed_inequalities.amgm_two"
-lean_path = "theorems/seed_inequalities/amgm_two.lean"
-md_path = "theorems/seed_inequalities/amgm_two.md"
+id = "openpolymath.seed_inequalities.amgm_two"
+lean_file = "theorems/seed_inequalities/amgm_two.lean"
 status = "verified"
+source_ref = "Hardy, Littlewood & Polya, Inequalities, 2nd ed. (1952), Chapter II."
+trajectory_file = "trajectories/seed_inequalities/amgm_two.jsonl"
+trajectory_hash = "sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85"
+joint_attribution = "The OpenPolymath Collaboration"
 verified_at = "2026-12-02T06:30:00Z"
-toolchain = "leanprover/lean4:v4.36.0"
-mathlib_rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
-proof_steps = 3
-sorry_count = 0
-compression_gain = 0.0
-cross_branch_bridge = false
-human_anchor_distance = 0
-authors = ["Day-1 Vertical Slice Contributors", "RosettaLean Verification Maintainers"]
-report_id = "local-verify-seed-amgm-two"
-summary = "Completing-the-square proof of the two-variable AM-GM inequality."
-```
+dependencies = [{ name = "Mathlib", layer = "infrastructure" }]
+summary = "Two-variable AM-GM seed: completing the square closes the root with zero sorry."
+
+[[trajectory.contributors]]
+name = "Day-1 Vertical Slice Contributors"
+handle = "OpenPolymath"
+score = 0.6
+
+[[trajectory.contributors]]
+name = "RosettaLean Verification Maintainers"
+handle = "RosettaLean"
+score = 0.4
+~~~
+
+Only verified, zero-`sorry` pairs enter the index; open `open_sorry` pairs are pending
+tasks, never trajectories. Hand-editing the index is rejected as drift.
 
 See [`trajectories/README.md`](../trajectories/README.md) for the policy and
 [`trajectories/index.toml`](../trajectories/index.toml) for the current Day-1 entry.
@@ -299,20 +355,20 @@ The PR body should make review possible without opening four tools. Paste:
 
 1. **Claim link.** `Closes #N` and the claim confirmation timestamp.
 2. **Local verification.** The exact commands and their result:
-   `rosettalean-cli verify --issue N` and `lake env lean <path>`, with exit status and the
-   `sorry` count.
+   `rosettalean-cli verify-local` and `lake env lean <path>`, with
+   exit status and the `sorry` count.
 3. **Axioms.** Output of `#print axioms <theorem>`.
-4. **Goal before and after.** The `sorry` goal state from `context`, and a one-line
-   description of the proof that replaced it.
+4. **Goal before and after.** The `sorry` goal state and a one-line description of the
+   proof that replaced it.
 5. **Compression/gate numbers** for RSI and Refactor-Compress tasks, with the metric command
    and the before/after counts.
-6. **Proof DAG changes.** Nodes added, parents/children changed, and the deterministic node
-   IDs.
+6. **Derived artifacts.** The trajectory file, its hash, and the Proof DAG artifact that the
+   attribution engine regenerates for the pair.
 7. **AI disclosure.** The agent and the accountable human operator, if any.
 8. **Pairing.** Confirmation that the `.md` was updated in the same commit and the required
-   sections are present.
-9. **Report ID.** The `rosettalean.report_id` recorded in frontmatter and the CI report that
-   matches it.
+   frontmatter fields are present.
+9. **Licenses.** Apache-2.0 for Lean code, CC-BY-4.0 for Markdown, papers, trajectories and
+   generated SBOM TOMLs.
 
 Do not paste secrets, tokens, absolute local paths, or entire build logs. If a check is red
 locally, say so and fix it before asking for review.
@@ -327,27 +383,28 @@ locally, say so and fix it before asking for review.
 | `unknown toolchain` / `lean: command not found` | `elan` is not active, or the shell is outside the repository | Re-open the shell, run `elan --version`, confirm `lean-toolchain` is the pinned version, and run commands from the repository root |
 | Toolchain mismatch: local Lean differs from CI | A global Lean override or a stale `elan` default | `elan override` in the repository directory, or `elan toolchain install leanprover/lean4:v4.36.0` and retry |
 | Mathlib cache miss in CI | Cache key derived from `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` changed, or cache eviction | Re-run the job; if it recurs, check that your PR did not touch those files and report the cache key in the issue |
-| `declaration uses 'sorry'` warning on a closed task | The `sorry` was not removed, or a helper still contains one | Remove every `sorry` and `admit`; `verify` fails closed tasks with any `sorry` |
-| `verify` passes locally but CI fails | Local network or cache state differs, or the wrong paths were checked | Re-run `rosettalean-cli verify --issue N` from a clean tree; confirm the PR diff contains only the paired files |
-| Claim expired while you worked | The 2-hour TTL elapsed with no linked PR | Check for the `claim-expired` label and a linked PR; if the PR exists but the sweep released it, re-claim and mention the PR in the issue |
-| `task claim` rejected: limit reached | Three active claims already held | Release or finish one claim first; there is no fourth-claim override |
-| `task claim` rejected: marker missing | A previous run crashed between marker and label writes | Re-comment `/claim`; the next sweep or claim reconciles the label |
-| `pair-sync` fails | The `.lean` has no `.md`, the `.md` has no `.lean`, or frontmatter is invalid | Add the missing half, fix the YAML per the protocol's frontmatter table, and keep the stems identical |
+| `declaration uses 'sorry'` warning on a verified task | The `sorry` was not removed, or a helper still contains one | Remove every `sorry` and `admit`; the kernel check fails a `verified` pair with any `sorry` |
+| `verify-local` passes locally but CI fails | Local network or cache state differs, or the wrong paths were checked | Re-run `verify-local` from a clean tree; confirm the PR diff contains only the paired files |
+| Claim expired while you worked | The 2-hour lease elapsed with no `/renew` | Re-run the claim sequence for the same issue; if the issue is now owned, pick another task |
+| Claim rejected: limit reached | Three active claims already held | Release or finish one claim first; there is no fourth-claim override |
+| `claimed` label missing | A previous referee invocation crashed between comment and label writes | Re-check the comment timeline; the deterministic rule still derives the owner from the timeline, and a maintainer can repair the label |
+| Paired-file check fails | The `.lean` has no `.md`, the `.md` has no `.lean`, or frontmatter is invalid | Add the missing half, fix the YAML per the frontmatter table, and keep the stems identical |
 | RSI proposal rejected | A gate failed, or the evidence was incomplete | Read the written reason, measure again, or appeal within 14 days; do not resubmit unchanged |
-| PR checks green but review silent | Reviewers are volunteers | Ping the branch curator on the issue after 72 hours; silence is not approval or rejection |
+| PR checks green but review silent | Reviewers are volunteers | Ping the domain curator on the issue after 72 hours; silence is not approval or rejection |
 
 ---
 
 ## 10. Where to go next
 
-- **[Formalize] tasks.** If you want to add mathematics rather than close a hole, read the
-  protocol's task envelope and the human-anchor contract, then propose the pair and its
-  `sorry` decomposition.
-- **Reviewing.** Reviews are contributions: they earn `independent_review` weight and they
-  improve the proofs. Start with a small `[Prove-Sorry]` PR and record a substantive review.
+- **`[Formalize]` tasks.** If you want to add mathematics rather than close a hole,
+  read the paired-file contract and the `source_ref` requirement, then propose the pair
+  and its `sorry` decomposition.
+- **Reviewing.** Reviews are contributions: they earn Proof DAG score and they improve the
+  proofs. Start with a small `[Prove-Sorry]` PR and record a substantive review.
 - **Running an agent.** If you operate an AI agent, read
-  [`CONTRIBUTING.md`](../CONTRIBUTING.md) §9 and [`GOVERNANCE.md`](../GOVERNANCE.md) §2;
-  the operator is accountable for disclosure, licensing, and conduct.
+  [`CONTRIBUTING.md`](../CONTRIBUTING.md) §9 and
+  [`GOVERNANCE.md`](../GOVERNANCE.md) §2; the operator is accountable for disclosure,
+  licensing, and conduct.
 - **Governance.** Attribution disputes, gate changes, and protocol RFCs follow
   [`GOVERNANCE.md`](../GOVERNANCE.md) §4 and §9.
 

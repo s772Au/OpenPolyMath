@@ -1,43 +1,26 @@
 ---
-schema: openpolymath/v1
-theorem_id: seed_inequalities.amgm_two
+schema_version: 1
+id: openpolymath.seed_inequalities.amgm_two
 title: "Two-variable AM-GM inequality"
-branch: seed_inequalities
-lean_path: theorems/seed_inequalities/amgm_two.lean
-status: closed
-license: CC-BY-4.0
-human_anchors:
-  - citation: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952)"
-    locator: "Chapter II, §2.1 (arithmetic and geometric means of two nonnegative numbers)"
-    url: "https://archive.org/details/inequalities0000hard_s5h4"
-proof_dag:
-  node: "node:bb504201ea31"
-  parents: []
-  children:
-    - "node:26ec064b9a4e"
-    - "node:ab0b60eab175"
-    - "node:becc8b0d1301"
-  sorry_subgoals: []
-trajectories:
-  - traj-seed-0001
-authors:
-  - name: Day-1 Vertical Slice Contributors
-    github: OpenPolymath
-    weight: 0.6
-  - name: RosettaLean Verification Maintainers
-    github: RosettaLean
-    weight: 0.4
-  - name: The OpenPolymath Collaboration
-    github: openpolymath
-    role: collective
-rosettalean:
-  verified: true
-  verifier: RosettaLean/rosettalean-action@v1
-  toolchain: leanprover/lean4:v4.36.0
-  mathlib_rev: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-  verified_at: "2026-12-02T06:30:00Z"
-  sorry_count: 0
-  report_id: local-verify-seed-amgm-two
+domain: seed_inequalities
+lean_file: theorems/seed_inequalities/amgm_two.lean
+status: verified
+source_ref: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952), Chapter II, §2.1."
+formal_statement: "∀ x y : ℝ, 2 * x * y ≤ x ^ 2 + y ^ 2"
+dependencies:
+  - name: Mathlib
+    layer: infrastructure
+    module: Mathlib
+    kind: unknown
+contributors:
+  - name: "Day-1 Vertical Slice Contributors"
+    handle: OpenPolymath
+    score: 0.6
+  - name: "RosettaLean Verification Maintainers"
+    handle: RosettaLean
+    score: 0.4
+joint_attribution: "The OpenPolymath Collaboration"
+trajectory_hash: "sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85"
 ---
 
 # Two-variable AM-GM inequality
@@ -94,7 +77,7 @@ The identity lemma and the symmetric theorem are intentionally part of the publi
 
 ## Verification
 
-The closed-state gate requires a zero `sorry` count. The recorded verification was produced by `RosettaLean/rosettalean-action@v1` in mode `verify`, which runs Lean inside an offline sandbox (`offline: true`, `sandbox: true`, `network: none`).
+The closed-state gate requires a zero `sorry` count. The recorded verification was produced by the RosettaLean composite action (`rosettalean/rosettalean/action@v1`), which runs Lean inside a network-denied Docker sandbox (`sandbox: "docker"`, `allow-local-sandbox: "false"`).
 
 ```bash
 lake exe cache get
@@ -108,10 +91,10 @@ lake build
 | Mathlib revision | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (Mathlib v4.36.0 tag) |
 | Compilation | exit status 0, no errors, no warnings attributed to unfinished proofs |
 | `sorry` count | 0 (closed gate satisfied) |
-| Verifier | `RosettaLean/rosettalean-action@v1` |
+| Verifier | `rosettalean/rosettalean/action@v1` |
 | Report id | `local-verify-seed-amgm-two` (outputs: `verdict`, `checked`, `sorry-count`, `report`) |
 | Verified at | 2026-12-02T06:30:00Z |
-| Network during verification | none; the Mathlib cache is restored by the separate `mathlib-cache` mode before the sandboxed check |
+| Network during verification | none; the action restores the Lake/Mathlib cache before running the Docker-sandboxed kernel check |
 
 Reports are written under `.rosettalean/reports` and are not committed to this repository.
 
@@ -138,13 +121,13 @@ The node is the root of the Day-1 DAG because it is the only node without parent
 ## Attribution
 
 <!-- rosettalean:attribution:begin -->
-| Order | Author | GitHub | Weight |
-|:-----:|--------|--------|:------:|
-| 1 | Day-1 Vertical Slice Contributors | [OpenPolymath](https://github.com/OpenPolymath) | 0.60 |
-| 2 | RosettaLean Verification Maintainers | [RosettaLean](https://github.com/RosettaLean) | 0.40 |
-| 3 | The OpenPolymath Collaboration | [openpolymath](https://github.com/openpolymath) | collective (always last and never numbered) |
+| Order | Contributor | Score |
+|:-----:|-------------|------:|
+| 1 | Day-1 Vertical Slice Contributors (@OpenPolymath) | 0.60 |
+| 2 | RosettaLean Verification Maintainers (@RosettaLean) | 0.40 |
+| — | **The OpenPolymath Collaboration** (joint attribution, always last) | — |
 
-**Auto-generated block — do not edit.** This attribution table is produced by `RosettaLean/rosettalean-action@v1` (mode `attribution-sync`) from the Proof DAG weights and the independent review record, with the collective signature always last. Numeric weights are descending and sum to 1.00. To change the table, change the review inputs and re-run attribution-sync; hand edits are overwritten and rejected by the protocol.
+**Auto-generated block — do not edit.** Individual contributors are emitted in descending score order by RosettaLean's Proof DAG attribution engine; the joint attribution is appended after them from `rosettalean.toml` `[project].joint_attribution`. Hand edits fail admission.
 <!-- rosettalean:attribution:end -->
 
 ## License

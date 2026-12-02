@@ -1,13 +1,16 @@
 name: "[Conjecture-RSI] Anti-mediocrity conjecture proposal"
-description: "Propose a recursive-self-improvement conjecture that passes all three anti-mediocrity gates."
+description: "Propose a recursive-self-improvement conjecture that passes all three anti-mediocrity gates, with the standard metadata that rosettalean-cli scans and claims."
 title: "[Conjecture-RSI] "
 labels:
   - "task:conjecture-rsi"
+  - "status:open"
 body:
   - type: markdown
     attributes:
       value: |
-        Read `docs/ROSETTALEAN-PROTOCOL.md` Section 5.5 before opening this task.
+        Read `docs/ROSETTALEAN-PROTOCOL.md`, the upstream RosettaLean
+        `spec/claim-protocol.md` and `spec/schemas/issue-meta.schema.json`
+        before submitting.
 
         > **All three anti-mediocrity gates are mandatory.** A proposal that fails
         > a single gate is rejected. Trivial identities and renaming wrappers are
@@ -19,7 +22,65 @@ body:
         previously disconnected Proof DAG branches; and a position within
         2 edges of a human-anchored sorry tree.
 
-        Every field below is required.
+        `rosettalean-cli` lists candidate issues by the `status:open` label and
+        claims them through the `/claim` protocol (claim timeout
+        `[claims].ttl_hours = 2`, at most
+        `[claims].max_active_claims_per_user = 3`). The issue body must contain
+        exactly one valid `<!-- rosettalean:meta ... -->` block; the dedicated
+        field below is the only place for it.
+  - type: input
+    id: theorem_id
+    attributes:
+      label: "Theorem id"
+      description: "Stable paired-file id of the Lean target this proposal annotates or extends, in the form openpolymath.<domain>.<name>."
+      placeholder: "openpolymath.<domain>.<name>"
+    validations:
+      required: true
+  - type: input
+    id: lean_file
+    attributes:
+      label: "Paired Lean file"
+      description: "Repository-relative path of the Lean module or proposed module for this node."
+      placeholder: "theorems/<domain>/<name>.lean"
+    validations:
+      required: true
+  - type: input
+    id: target_theorem
+    attributes:
+      label: "Target theorem name"
+      description: "Fully qualified Lean declaration of the proposed or extended node."
+      placeholder: "OpenPolymath.<Domain>.<Name>"
+    validations:
+      required: true
+  - type: textarea
+    id: rosettalean_meta
+    attributes:
+      label: "RosettaLean metadata block"
+      description: |
+        Paste exactly one `<!-- rosettalean:meta ... -->` block for this task.
+        The block is YAML validated against
+        `spec/schemas/issue-meta.schema.json`: `theorem_id`, `lean_file`,
+        `statement` and `source_ref` are required; `lean_name`, `title`,
+        `domain` and `dependencies` are optional. Replace every placeholder with
+        the real value and delete optional keys that do not apply.
+
+        ```yaml
+        <!-- rosettalean:meta
+        theorem_id: openpolymath.<domain>.<name>
+        lean_file: theorems/<domain>/<name>.lean
+        statement: "<Lean proposition>"
+        source_ref: "<public human source, with locator>"
+        lean_name: "<Qualified.Lean.Name>"
+        title: "<human-readable title>"
+        domain: <domain>
+        dependencies:
+          - name: Mathlib
+            layer: infrastructure
+        -->
+        ```
+      placeholder: "Paste exactly one <!-- rosettalean:meta ... --> block with theorem_id, lean_file, statement and source_ref."
+    validations:
+      required: true
   - type: textarea
     id: statement
     attributes:
@@ -110,5 +171,5 @@ body:
       label: "Contributor license acknowledgement"
       description: "License and attribution acceptance required for every conjecture proposal."
       options:
-        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the collective-last attribution policy."
+        - label: "I license this contribution under Apache-2.0 for code and CC-BY-4.0 for documentation, and I accept the joint-attribution policy with The OpenPolymath Collaboration last."
           required: true

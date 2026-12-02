@@ -1,7 +1,8 @@
-# OpenPolymath attribution synchronization.
-# Runs only on the trusted branch main. The job-scoped token is used only for
-# this workflow's single guarded commit and push; no secret reaches a pull
-# request job or fork.
+# OpenPolyMath attribution synchronization.
+# Runs only on the trusted main branch after a merge. RosettaLean Contract v1.0
+# mode "attribution-sync" rewrites verified pair frontmatter, AUTHORS.md and the
+# aggregated SBOM; this workflow publishes those generated artifacts with a
+# loop-suppression marker.
 name: Attribution Sync
 
 "on":
@@ -33,17 +34,30 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Recompute Proof DAG weights, authors and SBOM
-        id: attribution
-        uses: RosettaLean/rosettalean-action@v1
+      - name: Recompute attribution through RosettaLean
+        id: rosetta
+        uses: rosettalean/rosettalean/action@v1
         with:
-          mode: attribution-sync
+          mode: "attribution-sync"
           config: rosettalean.toml
-          base-ref: "${{ format('{0}', (github.event.before || '')) }}"
+          base-ref: "${{ github.event.before }}"
           head-ref: "${{ github.sha }}"
+          token: "${{ secrets.GITHUB_TOKEN }}"
+          report-dir: ".rosettalean/reports"
+
+      - name: Publish generated SBOM into papers/sbom
+        if: "${{ success() }}"
+        run: |
+          set -euo pipefail
+          if [ -f .rosettalean/reports/sbom.json ]; then
+            mkdir -p papers/sbom
+            cp .rosettalean/reports/sbom.json papers/sbom/attribution-sbom.json
+          else
+            echo "No aggregated SBOM produced; leaving papers/sbom unchanged."
+          fi
 
       - name: Commit and push generated attribution artifacts
-        if: "${{ steps.attribution.outputs.changed-paths != '' }}"
+        if: "${{ success() }}"
         env:
           TARGET_BRANCH: "${{ github.event.repository.default_branch }}"
         run: |
@@ -51,28 +65,20 @@ jobs:
           git config user.name 'openpolymath-attribution-bot'
           git config user.email 'bot@openpolymath.local'
 
-          staged_paths=0
           if [ -f AUTHORS.md ]; then
             git add -A -- AUTHORS.md
-            staged_paths=1
           fi
           if [ -d papers/sbom ]; then
             git add -A -- papers/sbom
-            staged_paths=1
           fi
-          if [ -d theorems ] && git ls-files --error-unmatch 'theorems/*/*.md' >/dev/null 2>&1; then
-            git add -A -- 'theorems/*/*.md'
-            staged_paths=1
+          if [ -d theorems ]; then
+            git add -A -- 'theorems/**/*.md'
           fi
 
-          if [ "${staged_paths}" -eq 0 ]; then
-            echo "No attribution artifact paths present; nothing to commit."
-            exit 0
-          fi
           if git diff --cached --quiet; then
             echo "Attribution artifacts are already up to date; nothing to commit."
             exit 0
           fi
 
-          git commit -m "chore(attribution): sync theorem authors, AUTHORS.md and SBOM [skip attribution]"
+          git commit -m "chore(attribution): sync pair contributors, AUTHORS.md and SBOM [skip attribution]"
           git push origin "HEAD:${TARGET_BRANCH}"

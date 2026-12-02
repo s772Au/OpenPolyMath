@@ -1,36 +1,27 @@
 ---
-schema: openpolymath/v1
-theorem_id: seed_inequalities.reciprocal_sum
+schema_version: 1
+id: openpolymath.seed_inequalities.reciprocal_sum
 title: "Reciprocal-sum inequality for three positive reals"
-branch: seed_inequalities
-lean_path: theorems/seed_inequalities/reciprocal_sum.lean
-status: open
-license: CC-BY-4.0
-human_anchors:
-  - citation: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952)"
-    locator: "Chapter II, §2.4 (harmonic, geometric and arithmetic means)"
-    url: "https://archive.org/details/inequalities0000hard_s5h4"
-proof_dag:
-  node: "node:becc8b0d1301"
-  parents:
-    - "node:bb504201ea31"
-  children: []
-  sorry_subgoals:
-    - seed_inequalities.reciprocal_sum.cyclic-square-identity
-trajectories: []
-authors:
-  - name: The OpenPolymath Collaboration
-    github: openpolymath
-    weight: 1.0
-    role: collective
-rosettalean:
-  verified: false
-  verifier: RosettaLean/rosettalean-action@v1
-  toolchain: leanprover/lean4:v4.36.0
-  mathlib_rev: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-  verified_at: "2026-12-02T06:30:00Z"
-  sorry_count: 1
-  report_id: local-verify-seed-reciprocal-sum
+domain: seed_inequalities
+lean_file: theorems/seed_inequalities/reciprocal_sum.lean
+status: open_sorry
+source_ref: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952), Chapter II, §2.4 (harmonic-geometric-arithmetic mean chain)."
+formal_statement: "∀ a b c : ℝ, 0 < a → 0 < b → 0 < c → (a + b + c) * (1 / a + 1 / b + 1 / c) ≥ 9"
+dependencies:
+  - name: Mathlib
+    layer: infrastructure
+    module: Mathlib
+    kind: unknown
+  - name: OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq
+    layer: project
+    module: theorems.seed_inequalities.amgm_two
+    kind: theorem
+contributors:
+  - name: "OpenPolymath Claim Pool"
+    handle: openpolymath
+    score: 1.0
+joint_attribution: "The OpenPolymath Collaboration"
+trajectory_hash: ""
 ---
 
 # Reciprocal-sum inequality for three positive reals
@@ -57,9 +48,9 @@ The declaration lives at line 21 of the module, in the namespace `OpenPolymath.S
 ## Why this node is open
 
 - **It is an unclaimed task backed by a conjecture proposal.** The statement itself is a `[Prove-Sorry]` target; the `[Conjecture-RSI]` fixture in issue #5 argues that closing it is worth doing because the proof doubles as a cross-branch bridge between the mean-inequality reasoning and the closed seed DAG.
-- **The `sorry` is deliberate and tracked.** The skeleton is part of the Day-1 vertical slice; the protocol allows `sorry` in open tasks (`allow_sorry_in_open_tasks = true`) and requires zero `sorry` only when a node becomes `status: closed`.
-- **The claim window is short.** The task is published as issue #4 in the seed issue fixture numbering; claims live for `claim_ttl_hours = 2` and expired claims are swept every 30 minutes.
-- **The current state is recorded.** The open-state report is `local-verify-seed-reciprocal-sum` with `verified: false` and `sorry_count: 1`; the authors block remains a collective-only placeholder.
+- **The `sorry` is deliberate and tracked.** The skeleton is part of the Day-1 vertical slice; the protocol permits exactly one placeholder in a `status: open_sorry` pair and requires zero `sorry` only when the pair becomes `status: verified`.
+- **The claim window is short.** The task is published as issue #4 in the seed issue fixture numbering; leases last `[claims].ttl_hours = 2` and expired claims are released by the claim sweep.
+- **The current state is recorded.** The pair is `status: open_sorry` with `trajectory_hash: ""` and a provisional `OpenPolymath Claim Pool` contributor row; `joint_attribution` is always The OpenPolymath Collaboration.
 
 ## Connection to HM–AM
 
@@ -87,18 +78,18 @@ Each term is a positive coefficient times a square, hence nonnegative: `0 < a`, 
 
 ## Claiming this task
 
-1. Comment `/claim`; mode `claim` atomically sets the `claimed` label, writes the hidden `<!-- rosettalean:claim {...} -->` marker and posts a confirmation comment.
-2. The CLI path is `rosettalean-cli task claim --issue 4` (demo numbering; substitute the live issue number). The claim is exclusive for `2` hours; `claim-gc` releases expired claims with the `claim-expired` label.
-3. At most `3` active claims per contributor; the `expires_at` value in the marker is authoritative.
-4. Open a proof pull request referencing the issue within `accepted_pr_grace_minutes = 120`. The closure must keep `.lean`/`.md` pairing, valid `openpolymath/v1` frontmatter, and must not add axioms or `unsafe` declarations.
+1. Comment `/claim <worker-id>`; the worker waits for the referee lease `/claimed-by @<login> until <ISO-8601 UTC>`, with the deterministic first-come fallback when no referee bot exists.
+2. The supported CLI path is `rosettalean-cli run --issue 4 --verifier-backend local` (demo numbering; substitute the live issue number). A lease lasts `[claims].ttl_hours = 2` hours and is renewed with `/renew`; `/release` returns it to the pool.
+3. At most `[claims].max_active_claims_per_user = 3` active claims per contributor; the lease comment's `until` value is authoritative.
+4. Open a proof pull request referencing the issue. The closure must keep the `.lean`/`.md` pairing, valid upstream-schema frontmatter, and must not add `sorry`, `axiom`, `unsafe` or `native_decide`.
 5. The conjecture fixture issue #5 is the companion proposal: read it before claiming so that the bridge and compression evidence are part of the closure narrative.
 
 ## Verification expectations
 
 | Phase | Expected `sorry` count | Gate |
 |-------|-------------------------|------|
-| Open (current) | 1 | Mode `verify` accepts the declared expected count for `status: open` and records the tracked `sorry`. |
-| Closure | 0 | Mode `verify` rejects a closed node with a nonzero `sorry` count; a fresh zero-`sorry` report is required. |
+| Open (current) | 1 | The RosettaLean action accepts exactly one tracked `sorry` for `status: open_sorry` and records it in the kernel report. |
+| Closure | 0 | A `verified` module with any `sorry` fails admission; a fresh zero-`sorry` report is required. |
 
 ```bash
 lake exe cache get
@@ -106,7 +97,7 @@ lake env lean theorems/seed_inequalities/reciprocal_sum.lean
 lake build
 ```
 
-Verification is offline (`offline: true`, `sandbox: true`, `network: none`); the pinned Mathlib cache is restored by the separate `mathlib-cache` mode. The compiler exits 0 on a `sorry` file with a warning, so the closure gate is the action's `sorry-count` output, not the Lean exit code.
+Verification runs in the action's Docker sandbox (`sandbox: "docker"`, `allow-local: "false"`, no network); the pinned Lake/Mathlib cache is restored before the kernel check. The compiler exits 0 on a `sorry` file with a warning, so the closure gate is the action's `sorry-count` output, not the Lean exit code.
 
 ## Human anchor and provenance
 
@@ -131,11 +122,12 @@ The node is the third frontier child of the closed root, a sibling of `node:26ec
 ## Attribution
 
 <!-- rosettalean:attribution:begin -->
-| Order | Author | GitHub | Weight |
-|:-----:|--------|--------|:------:|
-| 1 | The OpenPolymath Collaboration | [openpolymath](https://github.com/openpolymath) | 1.00 collective |
+| Order | Contributor | Score |
+|:-----:|-------------|------:|
+| 1 | OpenPolymath Claim Pool (@openpolymath) | 1.00 (provisional) |
+| — | **The OpenPolymath Collaboration** (joint attribution, always last) | — |
 
-**Auto-generated block — do not edit.** Produced by `RosettaLean/rosettalean-action@v1` (mode `attribution-sync`). An open, unverified node carries only the provisional collective row at weight 1.00; on closure the row is replaced by the descending-weight author block of the verified node, with the collective signature always last.
+**Auto-generated block — do not edit.** An unverified `open_sorry` pair carries a provisional claim-pool contributor row; on closure the Proof DAG attribution engine replaces it with the descending-score contributor block. The joint attribution is always appended last from `rosettalean.toml` `[project].joint_attribution`.
 <!-- rosettalean:attribution:end -->
 
 ## License
