@@ -1,7 +1,7 @@
 # =============================================================================
 # rosettalean.toml — OpenPolymath project manifest
 # =============================================================================
-# Schema: RosettaLean/spec/schemas/rosettalean.schema.json (Contract v1.1).
+# Schema: RosettaLean/spec/schemas/rosettalean.schema.json (Contract v1.2).
 # Validate: rosettalean-verify manifest --config rosettalean.toml
 # =============================================================================
 
@@ -57,7 +57,7 @@ trusted_claim_bots = ["github-actions[bot]"]
 [rsi]
 min_compression_gain = 0.15
 compression_metric = "ast_statement_ratio"
-applies_to_labels = ["type:conjecture-rsi", "type:refactor-compress"]
+applies_to_labels = ["task:conjecture-rsi", "task:refactor-compress"]
 require_cross_branch_bridge = true
 max_human_anchor_distance = 2
 trivial_identity_policy = "reject"
@@ -76,7 +76,7 @@ include_joint_attribution = true
 
 [verifier]
 compile_timeout_seconds = 900
-memory_limit = "4g"
+memory_limit = "8g"
 cpu_limit = 2.0
 pids_limit = 256
 docker_image = "rosettalean/verifier:0.1.0"

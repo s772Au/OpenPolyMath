@@ -19,7 +19,7 @@ A trajectory file lives at `trajectories/<domain>/<name>.jsonl`. Its first line 
 
 Every later line is an event record with `kind`, `seq`, `ts`, `event` and `data`. Trajectories are addressed by **sha256 over the raw file bytes**; the paired frontmatter `trajectory_hash` records that digest, and a `verified` pair whose hash does not match the committed bytes fails the pair check.
 
-## Index entry fields (v1.1 generated block)
+## Index entry fields (v1.2 generated block)
 
 | Field | Meaning |
 |-------|---------|
@@ -33,7 +33,7 @@ The paired frontmatter remains the authority for `id`, `source_ref`, `dependenci
 
 ## Current contents
 
-`index.toml` currently contains exactly one trajectory, `openpolymath.seed_inequalities.amgm_two`, for the verified two-variable AM–GM seed. The bootstrap block also mirrors `id`, `source_ref`, `dependencies` and the 0–100 contributor projection from the paired frontmatter until the first v1.1 attribution sync replaces the anchored block; the frontmatter remains the authority. It is paired with [theorems/seed_inequalities/amgm_two.md](../theorems/seed_inequalities/amgm_two.md) and [amgm_two.lean](../theorems/seed_inequalities/amgm_two.lean), and it is the trajectory cited in Appendix B of [papers/2026_seed-inequalities.md](../papers/2026_seed-inequalities.md).
+`index.toml` currently contains exactly one trajectory, `openpolymath.seed_inequalities.amgm_two`, for the verified two-variable AM–GM seed. The bootstrap block also mirrors `id`, `source_ref`, `dependencies` and the 0–100 contributor projection from the paired frontmatter until the first v1.2 attribution sync replaces the anchored block; the frontmatter remains the authority. It is paired with [theorems/seed_inequalities/amgm_two.md](../theorems/seed_inequalities/amgm_two.md) and [amgm_two.lean](../theorems/seed_inequalities/amgm_two.lean), and it is the trajectory cited in Appendix B of [papers/2026_seed-inequalities.md](../papers/2026_seed-inequalities.md).
 
 ## Validation
 

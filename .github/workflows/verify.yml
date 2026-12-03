@@ -1,12 +1,12 @@
 # OpenPolyMath pull-request verification and main-branch cache warm.
-# RosettaLean Contract v1.1 action, mode "verify": static admission, Mathlib-cache
+# RosettaLean Contract v1.2 action, mode "verify": static admission, Mathlib-cache
 # aware kernel check in the Docker sandbox, Statement pinning and attribution preview.
 # The push event only warms the Mathlib cache for fork PRs; verification evidence
 # is produced on pull_request events.
 #
-# SECURITY: before a production release, replace the tag ref
-# `rosettalean/rosettalean/action@v1` with the immutable 40-character commit SHA of
-# the reviewed release; a movable tag is not a supply-chain pin.
+# SECURITY: once the RosettaLean final commit is pushed to GitHub, immediately
+# replace the tag ref `rosettalean/rosettalean/action@v1` with that commit's
+# immutable 40-character SHA; a movable tag is not a supply-chain pin.
 name: Verify
 
 "on":
@@ -40,9 +40,9 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Run RosettaLean Contract v1.1 verification
+      - name: Run RosettaLean Contract v1.2 verification
         id: rosetta
-        # Pin this to a 40-character commit SHA before production release.
+        # Replace @v1 with the final 40-character SHA immediately after publish.
         uses: rosettalean/rosettalean/action@v1
         with:
           mode: "verify"
@@ -54,7 +54,9 @@ jobs:
           extractor-backend: "auto"
           attribution-comment: "true"
           attribution-comment-mode: "best-effort"
-          verify-attribution: "true"
+          # PR reviewers see a fresh attribution preview comment, but contributors
+          # are not forced to pre-fill them: attribution-sync on main is authoritative.
+          verify-attribution: "false"
           report-dir: ".rosettalean/reports"
 
       - name: Write verification summary

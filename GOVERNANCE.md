@@ -332,7 +332,7 @@ review. All three are required; failing any one rejects the proposal.
 
 Measured with `compression_metric = "ast_statement_ratio"`, the deterministic AST
 metric implemented by RosettaLean and scoped by
-`[rsi].applies_to_labels = ["type:conjecture-rsi", "type:refactor-compress"]`:
+`[rsi].applies_to_labels = ["task:conjecture-rsi", "task:refactor-compress"]`:
 
 ~~~text
 statement_share(node) = statement_size / (statement_size + proof_size + 1)
@@ -345,7 +345,7 @@ The denominator is the baseline path the proposal replaces or generalizes
 `min_compression_gain = 0.15` is rejected. Hard-coding a smaller baseline,
 splitting a proof into unmeasured helper files, or counting generated
 `simp`-only proofs is considered evidence fabrication. These gates apply only
-to tasks labelled `type:conjecture-rsi` or `type:refactor-compress`; ordinary
+to tasks labelled `task:conjecture-rsi` or `task:refactor-compress`; ordinary
 `prove-sorry` closure of the Day-1 seed theorems is not blocked by them.
 
 ### 6.2 Gate 2 — a real bridge between disconnected DAG regions

@@ -1,6 +1,10 @@
-# OpenPolyMath zero-server claim lock (RosettaLean Contract v1.1 referee).
+# OpenPolyMath zero-server claim lock (RosettaLean Contract v1.2 referee).
 # mode "claim" handles /claim, /renew and /release issue comments;
 # mode "claim-gc" expires stale leases on the 30-minute schedule.
+#
+# SECURITY: after the RosettaLean final commit is pushed to GitHub, replace the
+# mutable tag `rosettalean/rosettalean/action@v1` with its immutable 40-character
+# commit SHA in both action steps below.
 name: Claim Lock
 
 "on":
@@ -35,6 +39,7 @@ jobs:
 
       - name: Referee the claim protocol through RosettaLean
         id: claim
+        # Replace @v1 with the final immutable 40-character SHA immediately after publish.
         uses: rosettalean/rosettalean/action@v1
         with:
           mode: "claim"
@@ -56,6 +61,7 @@ jobs:
 
       - name: Expire stale leases through RosettaLean
         id: claim_gc
+        # Replace @v1 with the final immutable 40-character SHA immediately after publish.
         uses: rosettalean/rosettalean/action@v1
         with:
           mode: "claim-gc"

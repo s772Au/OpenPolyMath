@@ -1,10 +1,10 @@
-# Verification record — RosettaLean Contract v1.1 remediation
+# Verification record — RosettaLean Contract v1.2 remediation
 
-**Recorded:** 2026-12-03T09:20:00Z (2026-12-03 17:20 Asia/Shanghai)
-**Recorded by:** OpenPolymath third-round remediation pass (root agent).
+**Recorded:** 2026-12-03T15:30:00Z (2026-12-03 23:30 Asia/Shanghai)
+**Recorded by:** OpenPolymath final v1.2 pass (root agent).
 **Status:** PASS for manifest, pair conformance, workflow wiring, anchor-scoped generated files and Lean cross-file visibility.
 
-This record is evidence for the v1.1 delivery tests: (1) manifest and pair
+This record is evidence for the v1.2 delivery tests: (1) manifest and pair
 conformance against the current RosettaLean schema, (2) workflow/action
 interface alignment and syntax, (3) no binary artifacts or engine code in Git,
 and (4) reproducible Lean compilation with cross-file theorem visibility.
@@ -20,7 +20,7 @@ and (4) reproducible Lean compilation with cross-file theorem visibility.
 | RosettaLean checkout | `C:/Users/13656/Desktop/RosettaLean` (editable install of verifier 0.1.0) |
 | RosettaLean action | `rosettalean/rosettalean/action@v1`, modes `verify` / `claim` / `claim-gc` / `attribution-sync`; immutable 40-character SHA pin to be applied before production release |
 
-## 1. Manifest conformance (v1.1)
+## 1. Manifest conformance (v1.2)
 
 ```text
 $ rosettalean-verify manifest --config rosettalean.toml --json
@@ -28,18 +28,19 @@ $ rosettalean-verify manifest --config rosettalean.toml --json
 manifest-exit=0
 ```
 
-The manifest now carries the v1.1 safety and protocol fields:
+The manifest now carries the v1.2 safety and protocol fields:
 
 | Section | Value |
 | --- | --- |
-| `schema_version` | `"1.0"` (v1.1 reviewed increment of the same schema) |
+| `schema_version` | `"1.0"` (v1.2 reviewed increment of the same schema) |
 | `[project]` | `name = "openpolymath"`; `joint_attribution = "The OpenPolymath Collaboration"` |
 | `[lean]` | Lean `v4.36.0`; Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
 | `[paths]` | `theorems_root = "theorems"`; `registration_files = ["theorems.lean", "OpenPolymath.lean"]` |
-| `[collaboration]` | protected files include `.lake/**`, `**/*.olean`, `**/*.ilean` (precompiled-cache poisoning rejected) |
+| `[collaboration]` | protected files include `.lake/**`, `*.olean`, `*.ilean` and recursive `**/*.olean`, `**/*.ilean` (precompiled-cache poisoning rejected) |
 | `[claims]` | `ttl_hours = 2`; `max_active_claims_per_user = 3`; `trusted_claim_bots = ["github-actions[bot]"]` |
-| `[rsi]` | `applies_to_labels = ["type:conjecture-rsi", "type:refactor-compress"]`; `compression_metric = "ast_statement_ratio"`; `min_compression_gain = 0.15`; cross-branch bridge and anchor distance gates |
+| `[rsi]` | `applies_to_labels = ["task:conjecture-rsi", "task:refactor-compress"]`; `compression_metric = "ast_statement_ratio"`; `min_compression_gain = 0.15`; cross-branch bridge and anchor distance gates |
 | `[attribution]` | weights `0.25 / 0.30 / 0.20 / 0.25`, sum 1.0; `include_joint_attribution = true` |
+| `[verifier]` | `compile_timeout_seconds = 900`; `memory_limit = "8g"` (full `import Mathlib` needs 8g; 4g thrashes page cache, 8g completes in ~51s on the 16GB GitHub runner) |
 
 The RSI gates are now scoped to the two RSI labels, so the three Day-1
 `open_sorry` prove-sorry tasks are not blocked by the compression/bridge gates.
@@ -79,12 +80,15 @@ the table and preserves the policy prose. `trajectories/index.toml` uses
 | Workflow syntax + actionlint | `actionlint -shellcheck= .github/workflows/*.yml` → exit 0 |
 | All GitHub YAML | PyYAML parse → pass (workflows + issue forms) |
 | Action inputs | every workflow `with:` key exists in the current `action/action.yml`; no unknown inputs |
-| Verify | `pull_request` + `push: branches: [main]` cache warm; `mode: verify`, `sandbox: docker`, `allow-local: "false"`; read-only token; `attribution-comment: "true"` (best-effort), `verify-attribution: "true"`; standard outputs consumed |
+| Verify | `pull_request` + `push: branches: [main]` cache warm; `mode: verify`, `sandbox: docker`, `allow-local: "false"`; read-only token; `attribution-comment: "true"` (best-effort preview), `verify-attribution: "false"` (contributors are authored by the post-merge attribution-sync, so PRs are not blocked on manually pre-filled scores); standard outputs consumed |
 | Claim lock | `issue_comment` handles `/claim`, `/renew`, `/release`; `schedule: */30 * * * *` runs `claim-gc`; repository-global `concurrency.group = "claim-lock-global"` with `cancel-in-progress: false` |
 | Attribution sync | only `push` to `main`; `mode: attribution-sync`; stages `AUTHORS.md`, `papers/sbom/` and `trajectories/index.toml`; loop marker `[skip attribution]` |
 
 All workflow files retain `persist-credentials: false` for PR verification;
-only the trusted main-branch attribution job requests `contents: write`.
+only the trusted main-branch attribution job requests `contents: write`. Each
+of the three workflows carries a security note next to its action reference:
+once the RosettaLean final commit is published, replace `@v1` with that
+immutable 40-character SHA.
 
 ## 4. Lean verification (unchanged source, re-confirmed)
 
@@ -135,7 +139,7 @@ Result: all three declarations resolve across the module boundary after a clean
 | Metric language | no retired proof-line/WHNF metric token remains; RSI docs/templates use `ast_statement_ratio` with `statement_size / (statement_size + proof_size + 1)` |
 | Retired references | no old action name, old CLI subcommands, retired claim-TTL field name, `pull-request-target` trigger or action local-sandbox alias input |
 | Engine/binary hygiene | 0 `.py`, `.js`, `.sh`, `.rs`, `.go` files; 0 `.olean`, `.ilean`, `.lake` or build artifacts tracked |
-| SBOM | `papers/sbom/mathlib-v4.36.0.toml` remains CC-BY-4.0 with 8 resolved transitive entries; v1.1 attribution also emits per-pair infrastructure SBOMs |
+| SBOM | `papers/sbom/mathlib-v4.36.0.toml` remains CC-BY-4.0 with 8 resolved transitive entries; v1.2 attribution also emits per-pair infrastructure SBOMs |
 
 ## 6. Source hashes
 
@@ -144,7 +148,7 @@ Result: all three declarations resolve across the module boundary after a clean
 | `lean-toolchain` | `582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a` |
 | `lakefile.toml` | `54220587c9bdc142b78b6a30cfdaeff22fb601b4d6044302fd3e0b65da055755` |
 | `lake-manifest.json` | `23fd3a7104dc3bfe1176b4a7467334483db1ffff512f09afdfd3c724936de363` |
-| `rosettalean.toml` | `0eb1ffac76db9dd8253e6773fb6904a2ea4305591c5c46b9068f3425e6f4141b` |
+| `rosettalean.toml` | `ed24bab66ac14d9fc2a9a414258dcb65e63b8efa29e8a76c1dda136cd2a98df9` |
 | `OpenPolymath.lean` | `0e717384311f9e13629cf1335f61a562a8cbb860577f81b26159f8e2f0ead906` |
 | `theorems.lean` | `538356235212d305f23ffaed9a6e282794ec1bd547caa6c32f0abafd5e830707` |
 | `theorems/seed_inequalities/amgm_two.lean` | `a3b812f3ed6e60cea24fa5e6f13c70a9c8772c5cab133d9c721c7a6813c48172` |

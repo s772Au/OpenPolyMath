@@ -1,8 +1,12 @@
 # OpenPolyMath attribution synchronization.
-# Runs only on the trusted main branch after a merge. RosettaLean Contract v1.1
+# Runs only on the trusted main branch after a merge. RosettaLean Contract v1.2
 # mode "attribution-sync" rewrites verified pair frontmatter, anchor-scoped AUTHORS.md,
 # the trajectory index and the aggregated SBOM; this workflow publishes those
 # generated artifacts with a loop-suppression marker.
+#
+# SECURITY: after the RosettaLean final commit is pushed to GitHub, replace the
+# mutable tag `rosettalean/rosettalean/action@v1` with its immutable 40-character
+# commit SHA in the action step below.
 name: Attribution Sync
 
 "on":
@@ -35,6 +39,7 @@ jobs:
 
       - name: Recompute attribution through RosettaLean
         id: rosetta
+        # Replace @v1 with the final immutable 40-character SHA immediately after publish.
         uses: rosettalean/rosettalean/action@v1
         with:
           mode: "attribution-sync"
