@@ -1,7 +1,12 @@
-# OpenPolyMath pull-request verification.
-# RosettaLean Contract v1.0 action, mode "verify": static admission, Mathlib-cache
+# OpenPolyMath pull-request verification and main-branch cache warm.
+# RosettaLean Contract v1.1 action, mode "verify": static admission, Mathlib-cache
 # aware kernel check in the Docker sandbox, Statement pinning and attribution preview.
-# The workflow only wires inputs and renders the action's standard outputs.
+# The push event only warms the Mathlib cache for fork PRs; verification evidence
+# is produced on pull_request events.
+#
+# SECURITY: before a production release, replace the tag ref
+# `rosettalean/rosettalean/action@v1` with the immutable 40-character commit SHA of
+# the reviewed release; a movable tag is not a supply-chain pin.
 name: Verify
 
 "on":
@@ -11,13 +16,16 @@ name: Verify
       - synchronize
       - reopened
       - ready_for_review
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
   pull-requests: read
 
 concurrency:
-  group: "verify-pr-${{ github.event.pull_request.number }}"
+  group: "verify-${{ github.event.pull_request.number || github.sha }}"
   cancel-in-progress: true
 
 jobs:
@@ -32,8 +40,9 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Run RosettaLean Contract v1.0 verification
+      - name: Run RosettaLean Contract v1.1 verification
         id: rosetta
+        # Pin this to a 40-character commit SHA before production release.
         uses: rosettalean/rosettalean/action@v1
         with:
           mode: "verify"
@@ -42,8 +51,10 @@ jobs:
           head-sha: "${{ github.event.pull_request.head.sha }}"
           sandbox: "docker"
           allow-local: "false"
-          attribution-comment: "false"
-          verify-attribution: "false"
+          extractor-backend: "auto"
+          attribution-comment: "true"
+          attribution-comment-mode: "best-effort"
+          verify-attribution: "true"
           report-dir: ".rosettalean/reports"
 
       - name: Write verification summary

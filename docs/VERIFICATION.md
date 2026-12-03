@@ -1,12 +1,13 @@
-# Verification record — RosettaLean v1.0 remediation
+# Verification record — RosettaLean Contract v1.1 remediation
 
-**Recorded:** 2026-12-02T13:30:00Z (2026-12-02 21:30 Asia/Shanghai)
-**Recorded by:** OpenPolyMath remediation pass (root agent).
-**Status:** PASS for manifest, pair conformance, and Lean cross-file visibility.
+**Recorded:** 2026-12-03T09:20:00Z (2026-12-03 17:20 Asia/Shanghai)
+**Recorded by:** OpenPolymath third-round remediation pass (root agent).
+**Status:** PASS for manifest, pair conformance, workflow wiring, anchor-scoped generated files and Lean cross-file visibility.
 
-This record is evidence for the three delivery tests: (1) manifest/pair conformance,
-(2) no binary artifacts or engine code in Git, and (3) real Lean 4.36 compilation
-with cross-file theorem visibility after removing the `module` keyword.
+This record is evidence for the v1.1 delivery tests: (1) manifest and pair
+conformance against the current RosettaLean schema, (2) workflow/action
+interface alignment and syntax, (3) no binary artifacts or engine code in Git,
+and (4) reproducible Lean compilation with cross-file theorem visibility.
 
 ## Environment
 
@@ -17,26 +18,33 @@ with cross-file theorem visibility after removing the `module` keyword.
 | Lake | 5.0.0-src+611c117 |
 | Mathlib | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (v4.36.0 tag) |
 | RosettaLean checkout | `C:/Users/13656/Desktop/RosettaLean` (editable install of verifier 0.1.0) |
-| RosettaLean action | `rosettalean/rosettalean/action@v1` Contract v1.0 (`mode: verify`, `sandbox: docker`, `allow-local: "false"`; modes `claim`, `claim-gc`, `attribution-sync` also present) |
+| RosettaLean action | `rosettalean/rosettalean/action@v1`, modes `verify` / `claim` / `claim-gc` / `attribution-sync`; immutable 40-character SHA pin to be applied before production release |
 
-## 1. Manifest conformance
+## 1. Manifest conformance (v1.1)
 
 ```text
 $ rosettalean-verify manifest --config rosettalean.toml --json
 "ok": true
-EXIT=0
+manifest-exit=0
 ```
 
-The rewritten manifest matches `RosettaLean/spec/schemas/rosettalean.schema.json`:
-`schema_version = "1.0"`, `[project]` name `openpolymath` + joint attribution,
-`[lean]` toolchain/Mathlib revision matching `lake-manifest.json`,
-`[paths]` `theorems_root` + `registration_files`, `[collaboration]`,
-`[claims]` (`ttl_hours = 2`, `max_active_claims_per_user = 3`), `[rsi]`
-(`min_compression_gain = 0.15`, `require_cross_branch_bridge = true`,
-`max_human_anchor_distance = 2`, `trivial_identity_policy = "reject"`)
-and the attribution weights summing to 1.0.
+The manifest now carries the v1.1 safety and protocol fields:
 
-## 2. Pair conformance (frontmatter remediation)
+| Section | Value |
+| --- | --- |
+| `schema_version` | `"1.0"` (v1.1 reviewed increment of the same schema) |
+| `[project]` | `name = "openpolymath"`; `joint_attribution = "The OpenPolymath Collaboration"` |
+| `[lean]` | Lean `v4.36.0`; Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
+| `[paths]` | `theorems_root = "theorems"`; `registration_files = ["theorems.lean", "OpenPolymath.lean"]` |
+| `[collaboration]` | protected files include `.lake/**`, `**/*.olean`, `**/*.ilean` (precompiled-cache poisoning rejected) |
+| `[claims]` | `ttl_hours = 2`; `max_active_claims_per_user = 3`; `trusted_claim_bots = ["github-actions[bot]"]` |
+| `[rsi]` | `applies_to_labels = ["type:conjecture-rsi", "type:refactor-compress"]`; `compression_metric = "ast_statement_ratio"`; `min_compression_gain = 0.15`; cross-branch bridge and anchor distance gates |
+| `[attribution]` | weights `0.25 / 0.30 / 0.20 / 0.25`, sum 1.0; `include_joint_attribution = true` |
+
+The RSI gates are now scoped to the two RSI labels, so the three Day-1
+`open_sorry` prove-sorry tasks are not blocked by the compression/bridge gates.
+
+## 2. Pair conformance and score scale
 
 ```text
 $ rosettalean-verify pairs --root . --config rosettalean.toml --json
@@ -45,25 +53,44 @@ $ rosettalean-verify pairs --root . --config rosettalean.toml --json
   "pairs_checked": 4,
   "violations": []
 }
-EXIT=0
+pairs-exit=0
 ```
 
-All four `theorems/seed_inequalities/*.md` pairs now use the standard
-`frontmatter.schema.json` keys: `schema_version: 1`, `id` (branch-qualified
-`openpolymath.<domain>.<name>`), `lean_file`, `status` (`verified` /
-`open_sorry`), `source_ref`, `dependencies`, `contributors` (score-descending),
-`joint_attribution`, and `trajectory_hash`. The verified root's trajectory hash
-matches the committed `trajectories/seed_inequalities/amgm_two.jsonl`; the three
-open pairs carry `trajectory_hash: ""` as required for `open_sorry`.
-The retired keys (`schema`, `theorem_id`, `lean_path`, `branch`,
-`human_anchors`, `proof_dag`, `trajectories`, `authors`, `rosettalean`)
-are gone from theorem frontmatter.
+All four pairs validate against `frontmatter.schema.json`. The verified block
+uses RosettaLean's deterministic **0–100** scale:
 
-## 3. Lean verification (P1-05 fix)
+| Pair | Status | Contributor scores |
+| --- | --- | --- |
+| `openpolymath.seed_inequalities.amgm_two` | `verified` | `60.0 + 40.0 = 100.0` |
+| `openpolymath.seed_inequalities.cauchy_schwarz` | `open_sorry` | provisional `100.0` claim pool |
+| `openpolymath.seed_inequalities.three_sq` | `open_sorry` | provisional `100.0` claim pool |
+| `openpolymath.seed_inequalities.reciprocal_sum` | `open_sorry` | provisional `100.0` claim pool |
 
-All six `.lean` files lost the Lean 4.36 `module` keyword and now use classic
-Mathlib-compatible visibility. Verification was performed on a byte-identical
-copy inside the WSL project to keep `.lake` content out of Git.
+`AUTHORS.md` has `<!-- rosettalean:authors:start -->` / `<!-- rosettalean:authors:end -->`
+anchors around the generated table, so the attribution workflow replaces only
+the table and preserves the policy prose. `trajectories/index.toml` uses
+`# rosettalean:index:start` / `# rosettalean:index:end`. The generated paper is
+`status: draft` and states its progress as **1 verified / 3 open_sorry**.
+
+## 3. Workflow and action interface
+
+| Check | Command/result |
+| --- | --- |
+| Workflow syntax + actionlint | `actionlint -shellcheck= .github/workflows/*.yml` → exit 0 |
+| All GitHub YAML | PyYAML parse → pass (workflows + issue forms) |
+| Action inputs | every workflow `with:` key exists in the current `action/action.yml`; no unknown inputs |
+| Verify | `pull_request` + `push: branches: [main]` cache warm; `mode: verify`, `sandbox: docker`, `allow-local: "false"`; read-only token; `attribution-comment: "true"` (best-effort), `verify-attribution: "true"`; standard outputs consumed |
+| Claim lock | `issue_comment` handles `/claim`, `/renew`, `/release`; `schedule: */30 * * * *` runs `claim-gc`; repository-global `concurrency.group = "claim-lock-global"` with `cancel-in-progress: false` |
+| Attribution sync | only `push` to `main`; `mode: attribution-sync`; stages `AUTHORS.md`, `papers/sbom/` and `trajectories/index.toml`; loop marker `[skip attribution]` |
+
+All workflow files retain `persist-credentials: false` for PR verification;
+only the trusted main-branch attribution job requests `contents: write`.
+
+## 4. Lean verification (unchanged source, re-confirmed)
+
+All six `.lean` files remain free of the Lean 4.36 `module` keyword and use
+classic Mathlib-compatible visibility. Verification is performed on a
+byte-identical WSL copy so `.lake` content stays out of Git.
 
 ```text
 $ lake env lean theorems/seed_inequalities/amgm_two.lean
@@ -82,11 +109,6 @@ $ lake build
 Build completed successfully (18263 jobs).
 ```
 
-The three `sorry` warnings are the intentional claimable tasks; the closed
-`amgm_two` pair has zero. The `import Mathlib` informational note about the
-module system is expected after the audit-mandated removal of `module`; it is
-not an error and does not affect names.
-
 Cross-file visibility was proven with a scratch module (removed after the check):
 
 ```lean
@@ -101,27 +123,28 @@ example (x y : ℝ) : 2 * x * y ≤ x ^ 2 + y ^ 2 :=
 ```
 
 Result: all three declarations resolve across the module boundary after a clean
-`lake build`: `VisibilityCheck.lean` compiled with exit 0.
+`lake build`; the scratch module compiled with exit 0.
 
-## 4. Static checks
+## 5. Static and content checks
 
-| Check | Command | Result |
-| --- | --- | --- |
-| Workflow YAML + actionlint | `actionlint -shellcheck= .github/workflows/*.yml` (v1.7.12) | exit 0, no findings |
-| GitHub YAML parse | PyYAML 6.0.3 over 8 workflow/template files | all pass |
-| Issue Forms and issue-meta blocks | 836-check structural validator + `rosettalean_worker.runner.parse_issue_metadata` | 0 errors; all 6 fixtures parse |
-| TOML parse | Python `tomllib` on manifest, Lake file, SBOM and trajectory index | all pass |
-| SBOM license and resolution | `papers/sbom/mathlib-v4.36.0.toml` | `license = "CC-BY-4.0"`, `resolved_entries = 8`, 8 transitive rows |
-| Text-only hygiene | `git ls-files` after staging | 0 `.olean`, `.ilean`, `.lake` or build paths |
+| Check | Result |
+| --- | --- |
+| TOML parse | `rosettalean.toml`, `lakefile.toml`, `papers/sbom/*.toml`, `trajectories/index.toml` all valid |
+| JSON parse | `lake-manifest.json` valid |
+| Issue Forms | four templates carry `status:open`, `theorem_id`, `lean_file`, `target_theorem` and `rosettalean_meta`; 6 fixtures carry schema-valid metadata blocks |
+| Metric language | no retired proof-line/WHNF metric token remains; RSI docs/templates use `ast_statement_ratio` with `statement_size / (statement_size + proof_size + 1)` |
+| Retired references | no old action name, old CLI subcommands, retired claim-TTL field name, `pull-request-target` trigger or action local-sandbox alias input |
+| Engine/binary hygiene | 0 `.py`, `.js`, `.sh`, `.rs`, `.go` files; 0 `.olean`, `.ilean`, `.lake` or build artifacts tracked |
+| SBOM | `papers/sbom/mathlib-v4.36.0.toml` remains CC-BY-4.0 with 8 resolved transitive entries; v1.1 attribution also emits per-pair infrastructure SBOMs |
 
-## 5. Source hashes
+## 6. Source hashes
 
 | File | SHA-256 |
 | --- | --- |
 | `lean-toolchain` | `582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a` |
 | `lakefile.toml` | `54220587c9bdc142b78b6a30cfdaeff22fb601b4d6044302fd3e0b65da055755` |
 | `lake-manifest.json` | `23fd3a7104dc3bfe1176b4a7467334483db1ffff512f09afdfd3c724936de363` |
-| `rosettalean.toml` | `73e18e34de41cd19be53e8bdd5db0bf1f83a5a946027669345eded12f1fce55c` |
+| `rosettalean.toml` | `0eb1ffac76db9dd8253e6773fb6904a2ea4305591c5c46b9068f3425e6f4141b` |
 | `OpenPolymath.lean` | `0e717384311f9e13629cf1335f61a562a8cbb860577f81b26159f8e2f0ead906` |
 | `theorems.lean` | `538356235212d305f23ffaed9a6e282794ec1bd547caa6c32f0abafd5e830707` |
 | `theorems/seed_inequalities/amgm_two.lean` | `a3b812f3ed6e60cea24fa5e6f13c70a9c8772c5cab133d9c721c7a6813c48172` |
@@ -130,7 +153,7 @@ Result: all three declarations resolve across the module boundary after a clean
 | `theorems/seed_inequalities/reciprocal_sum.lean` | `06c702de97c4309548ba7d7641da0b3c41bb1c45c37b3c248e4a32ff0d3cb30b` |
 | `trajectories/seed_inequalities/amgm_two.jsonl` | `bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85` |
 
-## 6. Reproduce
+## 7. Reproduce
 
 ```bash
 git clone https://github.com/OpenPolymath/OpenPolyMath && cd OpenPolyMath
@@ -141,7 +164,6 @@ lake env lean theorems/seed_inequalities/amgm_two.lean
 lake build
 ```
 
-CI reproduces the manifest and pair checks through the RosettaLean action
-(`rosettalean/rosettalean/action@v1`, Docker sandbox, local sandbox disabled).
-The record above is the bootstrap evidence; subsequent merges are recorded by
-the PR/attribution workflow artifacts.
+CI reproduces the manifest/pair checks and workflow wiring through
+`rosettalean/rosettalean/action@v1`; the action ref must be pinned to an
+immutable 40-character commit SHA before production release.

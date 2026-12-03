@@ -249,7 +249,7 @@ dependencies:
 contributors:
   - name: OpenPolymath Claim Pool
     handle: openpolymath
-    score: 1.0
+    score: 100.0
 joint_attribution: The OpenPolymath Collaboration
 trajectory_hash: ""
 ---

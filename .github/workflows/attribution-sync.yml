@@ -1,15 +1,14 @@
 # OpenPolyMath attribution synchronization.
-# Runs only on the trusted main branch after a merge. RosettaLean Contract v1.0
-# mode "attribution-sync" rewrites verified pair frontmatter, AUTHORS.md and the
-# aggregated SBOM; this workflow publishes those generated artifacts with a
-# loop-suppression marker.
+# Runs only on the trusted main branch after a merge. RosettaLean Contract v1.1
+# mode "attribution-sync" rewrites verified pair frontmatter, anchor-scoped AUTHORS.md,
+# the trajectory index and the aggregated SBOM; this workflow publishes those
+# generated artifacts with a loop-suppression marker.
 name: Attribution Sync
 
 "on":
   push:
     branches:
       - main
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -45,17 +44,6 @@ jobs:
           token: "${{ secrets.GITHUB_TOKEN }}"
           report-dir: ".rosettalean/reports"
 
-      - name: Publish generated SBOM into papers/sbom
-        if: "${{ success() }}"
-        run: |
-          set -euo pipefail
-          if [ -f .rosettalean/reports/sbom.json ]; then
-            mkdir -p papers/sbom
-            cp .rosettalean/reports/sbom.json papers/sbom/attribution-sbom.json
-          else
-            echo "No aggregated SBOM produced; leaving papers/sbom unchanged."
-          fi
-
       - name: Commit and push generated attribution artifacts
         if: "${{ success() }}"
         env:
@@ -70,6 +58,9 @@ jobs:
           fi
           if [ -d papers/sbom ]; then
             git add -A -- papers/sbom
+          fi
+          if [ -f trajectories/index.toml ]; then
+            git add -A -- trajectories/index.toml
           fi
           if [ -d theorems ]; then
             git add -A -- 'theorems/**/*.md'

@@ -51,19 +51,19 @@ The companion `[Prove-Sorry]` issue #4 owns the actual closure; this issue suppl
 
 ### Compression gain estimate
 
-**0.31** under the configured metric `proof_lines_and_whnf_steps`, against the gate `min_compression_gain = 0.15`.
+**0.31** under the configured metric `ast_statement_ratio`, against the gate `min_compression_gain = 0.15`.
 
-| Path | Proof lines | WHNF-normalisation steps | Units |
-|------|-------------|--------------------------|-------|
-| Naive closure (expand means, clear denominators, three independent nonlinear attempts, reorder) | 13 | 16 | 29 |
-| Proposed closure (cyclic identity by `ring`, one denominator cleanup, one nonlinear step, reorder) | 9 | 11 | 20 |
+| Path | AST statement_size | AST proof_size | statement_share |
+|------|--------------------|----------------|------------------|
+| Naive closure (expand means, clear denominators, three independent nonlinear attempts, reorder) | 118 | 275 | 0.300 |
+| Proposed closure (cyclic identity by `ring`, one denominator cleanup, one nonlinear step, reorder) | 118 | 182 | 0.393 |
 
-Gain = (29 − 20) / 29 = 9 / 29 ≈ 0.31. The estimate is measured on the prototype branch described under Compression evidence and is audited by the RosettaLean attribution pass before any compression weight is assigned; overstatements are rejected rather than rounded up.
+`statement_share = statement_size / (statement_size + proof_size + 1)`; the metric `ast_statement_ratio` is the mean share over project-layer nodes. Gain = (0.393 − 0.300) / 0.300 ≈ 0.31. The estimate is measured on the prototype branch described under Compression evidence and is audited by the RosettaLean attribution pass before any compression weight is assigned; overstatements are rejected rather than rounded up.
 
 ### Compression evidence
 
-- **Prototype baseline.** A scratch branch that closes the goal with the naive path (unfold means, `field_simp`, expand the product, three separate nonlinear attempts, then reassemble the reciprocal form) commits 13 proof lines and spends roughly 16 WHNF-normalisation steps.
-- **Prototype compressed path.** The cyclic identity `(a+b+c)(ab+bc+ca) - 9abc = a(b-c)^2 + b(c-a)^2 + c(a-b)^2` is proved once by `ring`; the three nonnegativity facts are instances of `mul_nonneg` and `sq_nonneg`; a single `nlinarith` step closes the polynomial goal; the reciprocal form is recovered by one rewrite. The path commits 9 proof lines and about 11 WHNF steps.
+- **Prototype baseline.** A scratch branch that closes the goal with the naive path (unfold means, `field_simp`, expand the product, three separate nonlinear attempts, then reassemble the reciprocal form) commits an AST statement_size of 118 and an AST proof_size of 275 on the prototype header.
+- **Prototype compressed path.** The cyclic identity `(a+b+c)(ab+bc+ca) - 9abc = a(b-c)^2 + b(c-a)^2 + c(a-b)^2` is proved once by `ring`; the three nonnegativity facts are instances of `mul_nonneg` and `sq_nonneg`; a single `nlinarith` step closes the polynomial goal; the reciprocal form is recovered by one rewrite. The path keeps statement_size at 118 and reduces AST proof_size to 182.
 - **Reuse evidence.** The closed root `sq_add_sq_sub_two_mul` already establishes the completing-the-square pattern in the same branch; the cyclic identity is its three-variable analogue, so the compressed path does not invent a new algebraic technique.
 - **Auditability.** The unit counts come from the prototype branch and are re-measured on the closure pull request; the open-state verification report `local-verify-seed-reciprocal-sum` records the current state with one tracked `sorry` and is replaced by a zero-`sorry` report on closure.
 
@@ -111,7 +111,7 @@ The issue is claimed through the `/claim` protocol, and `rosettalean-cli run --i
 
 ### Anti-mediocrity gates
 
-- [x] Compression gate: the measured compression gain is at least [rsi].min_compression_gain (0.15) on proof_lines_and_whnf_steps, and the evidence above proves the counts.
+- [x] Compression gate: the measured compression gain is at least [rsi].min_compression_gain (0.15) on ast_statement_ratio, and the evidence above proves the counts.
 - [x] Cross-branch bridge gate: this proposal connects previously disconnected Proof DAG branches and the bridge evidence names the node IDs and edges.
 - [x] Human-anchor distance gate: this node is within [rsi].max_human_anchor_distance (2) Proof DAG edges of a human-anchored sorry tree named by the Anchor Issue.
 

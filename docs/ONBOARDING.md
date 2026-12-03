@@ -242,7 +242,7 @@ gates, all read from [`rosettalean.toml`](../rosettalean.toml) `[rsi]`:
 
 | Gate | Threshold | Evidence the issue must contain |
 | --- | --- | --- |
-| Compression | gain ≥ 0.15, measured in proof lines and WHNF steps | before/after counts with the exact paths and the baseline proof |
+| Compression | gain ≥ 0.15 on `ast_statement_ratio` = mean over project-layer nodes of `statement_size / (statement_size + proof_size + 1)` | before/after AST statement and proof sizes with the exact paths and the baseline proof |
 | Bridge | required between previously disconnected Proof DAG regions | source region, target region, node identifiers, and the path analysis showing they were disconnected |
 | Literature-anchor distance | ≤ 2 Proof DAG edges | the anchor node, its paired `source_ref`, and the edge path to the proposed node |
 
@@ -279,14 +279,16 @@ cosmetic rename.
 1. **Read the issue fields.** Target paths, the reused pattern, the proposed abstraction, the
    expected line reduction, the compression estimate, the affected node identifiers, and the
    recheck plan tell you exactly what the maintainers will measure.
-2. **Count the baseline.** Measure proof lines and WHNF steps in the target paths before the
-   change. Record the command you used; the denominator is part of the evidence.
+2. **Count the baseline.** Measure the AST `statement_size` and `proof_size` of the target
+   nodes before the change. The per-node share is
+   `statement_size / (statement_size + proof_size + 1)`; record the counts and command used.
 3. **Introduce the abstraction once.** Put the lemma or structure in the natural shared
    location, prove it once, and replace each duplicated fragment with a use of it. Keep the
    statements of the target theorems unchanged unless the issue explicitly allows a change.
-4. **Measure the gain.** Apply the `proof_lines_and_whnf_steps` metric and check it is
-   at least `0.15`. If it is not, the abstraction is too small or the duplication was
-   not real; say so in the issue instead of forcing the change.
+4. **Measure the gain.** Apply the `ast_statement_ratio` metric (mean per-node
+   `statement_size / (statement_size + proof_size + 1)` over project-layer nodes) and
+   check the relative gain is at least `0.15`. If it is not, the abstraction is too
+   small or the duplication was not real; say so in the issue instead of forcing the change.
 5. **Recheck downstream.** Run `verify-local` over the affected paths and their
    descendants in the recheck plan, and confirm the Proof DAG edges. A compression that breaks
    a child is a regression, not a gain.
@@ -310,39 +312,27 @@ whose later lines are event records, validated against
 
 The JSONL is addressed by sha256 over its raw bytes; that digest is exactly the
 `trajectory_hash` recorded in the paired frontmatter, and it must match when both
-artifacts are present. The policy index `trajectories/index.toml` lists verified
-trajectories using the same field names as the paired frontmatter:
+artifacts are present. The policy index `trajectories/index.toml` is updated by the attribution workflow
+inside `# rosettalean:index:start` / `# rosettalean:index:end` anchors. Its
+generated block uses path/hash fields, with the paired frontmatter remaining the
+authority for citation and contributor scores:
 
 ~~~toml
-schema_version = "1.0"
-generated_by = "rosettalean/rosettalean/action@v1"
-license = "CC-BY-4.0"
+# rosettalean:index:start
+generated_at = "2026-12-02T06:30:00Z"
 
 [[trajectory]]
-id = "openpolymath.seed_inequalities.amgm_two"
-lean_file = "theorems/seed_inequalities/amgm_two.lean"
+theorem_file = "theorems/seed_inequalities/amgm_two.lean"
+path = "trajectories/seed_inequalities/amgm_two.jsonl"
+sha256 = "sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85"
+dag_hash = "sha256:<canonical DAG hash>"
 status = "verified"
-source_ref = "Hardy, Littlewood & Polya, Inequalities, 2nd ed. (1952), Chapter II."
-trajectory_file = "trajectories/seed_inequalities/amgm_two.jsonl"
-trajectory_hash = "sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85"
-joint_attribution = "The OpenPolymath Collaboration"
-verified_at = "2026-12-02T06:30:00Z"
-dependencies = [{ name = "Mathlib", layer = "infrastructure" }]
-summary = "Two-variable AM-GM seed: completing the square closes the root with zero sorry."
-
-[[trajectory.contributors]]
-name = "Day-1 Vertical Slice Contributors"
-handle = "OpenPolymath"
-score = 0.6
-
-[[trajectory.contributors]]
-name = "RosettaLean Verification Maintainers"
-handle = "RosettaLean"
-score = 0.4
+# rosettalean:index:end
 ~~~
 
 Only verified, zero-`sorry` pairs enter the index; open `open_sorry` pairs are pending
-tasks, never trajectories. Hand-editing the index is rejected as drift.
+tasks, never trajectories. The block is generated; policy prose outside the anchors
+is maintained by the project.
 
 See [`trajectories/README.md`](../trajectories/README.md) for the policy and
 [`trajectories/index.toml`](../trajectories/index.toml) for the current Day-1 entry.

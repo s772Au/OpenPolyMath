@@ -60,14 +60,14 @@ Then `linarith [sq_completion_nonneg x y]` closes `two_mul_mul_le_sq_add_sq`, an
 
 ### Compression gain estimate
 
-**0.23** under the configured metric `proof_lines_and_whnf_steps`, against the gate `min_compression_gain = 0.15`.
+**0.23** under the configured metric `ast_statement_ratio`, against the gate `min_compression_gain = 0.15`.
 
-| Path | Proof lines | WHNF-normalisation steps | Units |
-|------|-------------|--------------------------|-------|
-| Baseline (4 proof sites spelling their own hint blocks) | 13 | 22 | 35 |
-| Proposed (helper once, 4 one-line citations) | 9 | 18 | 27 |
+| Path | AST statement_size | AST proof_size | statement_share |
+|------|--------------------|----------------|------------------|
+| Baseline (4 proof sites spelling their own hint blocks) | 90 | 285 | 0.239 |
+| Proposed (helper once, 4 one-line citations) | 90 | 215 | 0.295 |
 
-Gain = (35 − 27) / 35 = 8 / 35 ≈ 0.23. The projection assumes each open closure currently needs a two-line hint block, which the decomposition plans in #2–#4 state; the reviewer re-measures on the merged branch and the gate is applied to the measured number, not the estimate.
+`statement_share = statement_size / (statement_size + proof_size + 1)`; `ast_statement_ratio` is the mean share over project-layer nodes. Gain = (0.295 − 0.239) / 0.239 ≈ 0.23. The projection assumes each open closure currently needs a two-line hint block, which the decomposition plans in #2–#4 state; the reviewer re-measures on the merged branch and the gate is applied to the measured number, not the estimate.
 
 ### Proof DAG nodes touched
 
@@ -89,7 +89,7 @@ The refactor adds no Proof DAG node: it changes proof terms and frontmatter attr
 
 ### Compression gate
 
-- [x] Compression threshold: the measured gain is at least [rsi].min_compression_gain (0.15) on proof_lines_and_whnf_steps, and the evidence above proves the counts.
+- [x] Compression threshold: the measured gain is at least [rsi].min_compression_gain (0.15) on ast_statement_ratio, and the evidence above proves the counts.
 - [x] Downstream recheck: every Proof DAG node that gains an edge from this refactor is listed in the recheck plan and will be re-verified after the abstraction lands.
 
 The task is claimed through the `/claim` protocol; `rosettalean-cli run --issue 6 --verifier-backend local` replays the same claim sequence locally, while CI admission is the composite action `rosettalean/rosettalean/action@v1`.

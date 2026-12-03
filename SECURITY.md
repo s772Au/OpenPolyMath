@@ -149,7 +149,7 @@ admission pipeline from `spec/security.md`:
 
 The composite action is invoked with `config: rosettalean.toml` and the PR
 base/head SHAs. CI repeats `sandbox: docker`; the
-`allow-local-sandbox` input must stay `false` in CI, because the local
+`allow-local` input must stay `false` in CI, because the local
 backend is for development only. Its outputs are the combined `report`,
 the `attribution` report and the `contributor-block`, written under
 `.rosettalean/reports/` and uploaded as an artifact. Lean elaboration is
@@ -300,8 +300,8 @@ configuration, `SECURITY.md`) are reviewed against this checklist:
 - [ ] `actions/checkout` uses `persist-credentials: false` unless the job
   provably needs to push.
 - [ ] Network-denied verification preserved; no build step requires network.
-- [ ] The action invocation keeps `sandbox: docker` and
-  `allow-local-sandbox: false` in CI.
+- [ ] The action invocation keeps `sandbox: docker`, `allow-local: "false"` and the
+  read-only verification token in CI.
 - [ ] No secrets, tokens, or private URLs introduced anywhere.
 - [ ] No binary artifacts, lockfile blobs, or generated caches committed.
 - [ ] Pinned toolchain and Mathlib revision unchanged, or the change is an RFC

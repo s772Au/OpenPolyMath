@@ -180,7 +180,7 @@ score, and becomes a paper result when the attribution workflow regenerates the 
 `[Refactor-Compress]` proposes a reusable abstraction that shrinks existing proofs. Both must
 clear the three hard gates in [`rosettalean.toml`](rosettalean.toml) `[rsi]`:
 
-1. **Compression gain >= 0.15**, measured in proof lines and WHNF steps.
+1. **Compression gain >= 0.15**, measured on `ast_statement_ratio` = mean over project-layer nodes of `statement_size / (statement_size + proof_size + 1)`.
 2. **A genuine bridge between disconnected Proof DAG regions** (configuration key
    `require_cross_branch_bridge = true`).
 3. **Anchor distance <= 2**, measured from a node whose `source_ref` anchor is recorded in its
@@ -298,10 +298,10 @@ repository's attribution workflow on every merge.
 contributors:
   - name: Day-1 Vertical Slice Contributors
     handle: OpenPolymath
-    score: 0.6
+    score: 60.0
   - name: RosettaLean Verification Maintainers
     handle: RosettaLean
-    score: 0.4
+    score: 40.0
 joint_attribution: The OpenPolymath Collaboration
 ~~~
 

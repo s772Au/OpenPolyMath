@@ -2,7 +2,7 @@
 schema_version: 1
 id: openpolymath.papers.seed_inequalities_2026
 title: "Day-1 Vertical Slice: Seed Inequalities"
-status: verified
+status: draft
 source_ref: "Four paired seed files under theorems/seed_inequalities/; each pair carries its own literature citation."
 dependencies:
   - name: Mathlib
@@ -18,21 +18,21 @@ dependencies:
 contributors:
   - name: Day-1 Vertical Slice Contributors
     handle: OpenPolymath
-    score: 0.6
+    score: 60.0
   - name: RosettaLean Verification Maintainers
     handle: RosettaLean
-    score: 0.4
+    score: 40.0
 joint_attribution: The OpenPolymath Collaboration
 trajectory_hash: "sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85"
 ---
 
-> **Generated document — do not edit.** This paper is rendered by the repository attribution workflow, using the RosettaLean composite action `rosettalean/rosettalean/action@v1` for the Proof DAG and attribution stage, at 2026-12-02T06:30:00Z from the paired theorem files, the Proof DAG artifacts, the verification reports and the SBOM. It is overwritten wholesale on the next generation run; corrections belong in the upstream inputs listed in [papers/README.md](README.md). It reports verified state only and introduces no new mathematical claims.
+> **Generated document — do not edit.** This paper is rendered by the repository attribution workflow, using the RosettaLean composite action `rosettalean/rosettalean/action@v1` for the Proof DAG and attribution stage, at 2026-12-02T06:30:00Z from the paired theorem files, the Proof DAG artifacts, the verification reports and the SBOM. It is overwritten wholesale on the next generation run; corrections belong in the upstream inputs listed in [papers/README.md](README.md). It reports the current draft state (1 verified / 3 open_sorry) and introduces no new mathematical claims.
 
 # Day-1 Vertical Slice: Seed Inequalities
 
 ## Abstract
 
-This report records the Day-1 vertical slice of OpenPolymath: one verified seed theorem, the two-variable arithmetic mean–geometric mean inequality (pair `openpolymath.seed_inequalities.amgm_two`, zero `sorry`), together with three deliberately open child tasks that share the same completing-the-square reduction (Cauchy–Schwarz in two dimensions, the three-variable quadratic mean, and a reciprocal-sum inequality). The slice demonstrates the whole protocol path — paired Lean/Markdown artifacts, a Proof DAG, offline sandboxed verification, claim tracking, attribution weights, a pinned SBOM, a verified trajectory and this generated paper — on a minimal, literature-anchored mathematical foundation. The report adds no new mathematics: every mathematical statement it contains is a verbatim restatement of a paired theorem file, and every status claim is drawn from a recorded verification result. The single verified result is `two_mul_mul_le_sq_add_sq`; the three remaining pairs are pending tasks with three tracked `sorry` clauses between them.
+This draft report records the Day-1 vertical slice of OpenPolymath at **1 verified / 3 open_sorry**: one verified seed theorem, the two-variable arithmetic mean–geometric mean inequality (pair `openpolymath.seed_inequalities.amgm_two`, zero `sorry`), together with three deliberately open child tasks that share the same completing-the-square reduction (Cauchy–Schwarz in two dimensions, the three-variable quadratic mean, and a reciprocal-sum inequality). The slice demonstrates the whole protocol path — paired Lean/Markdown artifacts, a Proof DAG, offline sandboxed verification, claim tracking, attribution weights, a pinned SBOM, a verified trajectory and this generated paper — on a minimal, literature-anchored mathematical foundation. The report adds no new mathematics: every mathematical statement it contains is a verbatim restatement of a paired theorem file, and every status claim is drawn from a recorded verification result. The single verified result is `two_mul_mul_le_sq_add_sq`; the three remaining pairs are pending tasks with three tracked `sorry` clauses between them.
 
 ## 1 Introduction
 
@@ -124,7 +124,7 @@ The gates are configured in `rosettalean.toml` and apply to `[Conjecture-RSI]` a
 
 | Gate | Configuration | Effect |
 |------|---------------|--------|
-| Minimum compression gain | `min_compression_gain = 0.15` under metric `proof_lines_and_whnf_steps` | A proposal whose proof compression is below 0.15 is rejected. |
+| Minimum compression gain | `min_compression_gain = 0.15` under metric `ast_statement_ratio` | A proposal whose proof compression is below 0.15 is rejected. |
 | Bridge requirement | `require_cross_branch_bridge = true` | A conjecture must connect Proof DAG regions that were previously disconnected. |
 | Literature-anchor distance | `max_human_anchor_distance = 2` | A conjecture must stay within two hops of a node with a recorded `source_ref`. |
 | Triviality policy | `trivial_identity_policy = "reject"` | Renaming wrappers and trivial identities are rejected. |
@@ -149,8 +149,8 @@ The paper mirrors the verified seed's contributor block, computed from the Proof
 
 | Order | Contributor | GitHub | Score |
 |:-----:|--------|--------|:------:|
-| 1 | Day-1 Vertical Slice Contributors | [OpenPolymath](https://github.com/OpenPolymath) | 0.60 |
-| 2 | RosettaLean Verification Maintainers | [RosettaLean](https://github.com/RosettaLean) | 0.40 |
+| 1 | Day-1 Vertical Slice Contributors | [OpenPolymath](https://github.com/OpenPolymath) | 60.0 |
+| 2 | RosettaLean Verification Maintainers | [RosettaLean](https://github.com/RosettaLean) | 40.0 |
 | 3 | The OpenPolymath Collaboration | [openpolymath](https://github.com/openpolymath) | joint attribution (always last, never numbered) |
 
 Individual scores are descending; the joint attribution is always last. The paper is managed by the repository attribution workflow: its contributor order and scores are recomputed from the Proof DAG, and hand edits are rejected rather than merged. Contributorship of the paper tracks contributorship of the verified formalization and confers no independent claim.
@@ -189,7 +189,7 @@ The verified root pair is recorded in [trajectories/index.toml](../trajectories/
 | Status | verified |
 | Verified at | 2026-12-02T06:30:00Z |
 | Toolchain / Mathlib | `leanprover/lean4:v4.36.0` / `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
-| Contributors | Day-1 Vertical Slice Contributors (0.60); RosettaLean Verification Maintainers (0.40); joint attribution last |
+| Contributors | Day-1 Vertical Slice Contributors (60.0); RosettaLean Verification Maintainers (40.0); joint attribution last |
 | Summary | Two-variable AM-GM seed: completing the square closes the root with zero sorry. |
 
 The trajectory index is a lightweight metadata index: it stores identifiers, repository-relative paths, verification timestamps, hashes and attribution, never tactic traces, build logs, `olean` files or other large artifacts. The verifiable evidence for the trajectory is the Lean source plus the recorded hash.

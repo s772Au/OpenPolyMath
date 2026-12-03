@@ -15,10 +15,10 @@ dependencies:
 contributors:
   - name: "Day-1 Vertical Slice Contributors"
     handle: OpenPolymath
-    score: 0.6
+    score: 60.0
   - name: "RosettaLean Verification Maintainers"
     handle: RosettaLean
-    score: 0.4
+    score: 40.0
 joint_attribution: "The OpenPolymath Collaboration"
 trajectory_hash: "sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85"
 ---
@@ -77,7 +77,7 @@ The identity lemma and the symmetric theorem are intentionally part of the publi
 
 ## Verification
 
-The closed-state gate requires a zero `sorry` count. The recorded verification was produced by the RosettaLean composite action (`rosettalean/rosettalean/action@v1`), which runs Lean inside a network-denied Docker sandbox (`sandbox: "docker"`, `allow-local-sandbox: "false"`).
+The closed-state gate requires a zero `sorry` count. The recorded verification was produced by the RosettaLean composite action (`rosettalean/rosettalean/action@v1`), which runs Lean inside a network-denied Docker sandbox (`sandbox: "docker"`, `allow-local: "false"`).
 
 ```bash
 lake exe cache get
@@ -123,8 +123,8 @@ The node is the root of the Day-1 DAG because it is the only node without parent
 <!-- rosettalean:attribution:begin -->
 | Order | Contributor | Score |
 |:-----:|-------------|------:|
-| 1 | Day-1 Vertical Slice Contributors (@OpenPolymath) | 0.60 |
-| 2 | RosettaLean Verification Maintainers (@RosettaLean) | 0.40 |
+| 1 | Day-1 Vertical Slice Contributors (@OpenPolymath) | 60.0 |
+| 2 | RosettaLean Verification Maintainers (@RosettaLean) | 40.0 |
 | — | **The OpenPolymath Collaboration** (joint attribution, always last) | — |
 
 **Auto-generated block — do not edit.** Individual contributors are emitted in descending score order by RosettaLean's Proof DAG attribution engine; the joint attribution is appended after them from `rosettalean.toml` `[project].joint_attribution`. Hand edits fail admission.

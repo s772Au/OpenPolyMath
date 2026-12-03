@@ -1,5 +1,5 @@
-# OpenPolyMath zero-server claim lock (RosettaLean Contract v1.0 referee).
-# mode "claim" handles /claim and /release issue comments;
+# OpenPolyMath zero-server claim lock (RosettaLean Contract v1.1 referee).
+# mode "claim" handles /claim, /renew and /release issue comments;
 # mode "claim-gc" expires stale leases on the 30-minute schedule.
 name: Claim Lock
 
@@ -17,13 +17,13 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: "claim-lock-${{ (github.event_name == 'issue_comment' && format('issue-{0}', github.event.issue.number)) || 'sweep' }}"
+  group: "claim-lock-global"
   cancel-in-progress: false
 
 jobs:
   claim:
-    name: Referee /claim and /release
-    if: "${{ github.event_name == 'issue_comment' && !github.event.issue.pull_request && (startsWith(github.event.comment.body, '/claim') || startsWith(github.event.comment.body, '/release')) }}"
+    name: Referee /claim, /renew and /release
+    if: "${{ github.event_name == 'issue_comment' && !github.event.issue.pull_request && (startsWith(github.event.comment.body, '/claim') || startsWith(github.event.comment.body, '/renew') || startsWith(github.event.comment.body, '/release')) }}"
     runs-on: "${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}"
     timeout-minutes: 30
     steps:

@@ -44,13 +44,13 @@ artifact and budget policy (§8).
 | **Labels** | GitHub metadata | Encode task type (`task:*`) and claim state (`status:open`, `claimed`, `status:verified`) | Workflows and the claim protocol → label transitions |
 | **Pull requests** | GitHub primitive | Contribution and review surface | Paired `.lean`/`.md` diff + linked issue → reviewable change |
 | **GitHub Actions** | Workflow runtime | Run the protocol on PR, issue-comment, schedule and merge events | Events → reports, labels, generated commits |
-| **RosettaLean action** | `rosettalean/rosettalean/action@v1` composite (implementation `action/action.yml` upstream) | Static admission, Mathlib-cache-aware kernel check, statement pinning, paired-document conformance, Proof DAG extraction and attribution preview | Inputs: `config`, `base-sha`, `head-sha`, `sandbox`, `allow-local-sandbox`, `report-dir`; outputs: `report`, `attribution`, `contributor-block` |
+| **RosettaLean action** | `rosettalean/rosettalean/action@v1` composite (implementation `action/action.yml` upstream) | Static admission, Mathlib-cache-aware kernel check, statement pinning, paired-document conformance, Proof DAG extraction and attribution preview | Inputs include `mode`, `config`, `base-sha`/`head-sha`/`base-ref`/`head-ref`, `sandbox`, `allow-local`, `attribution-comment`, `verify-attribution`, `extractor-backend`; outputs include `report`, `attribution`, `contributor-block`, `verdict`, `checked`, `sorry-count`, `changed-paths` |
 | **rosettalean-cli** | Local client, 0.1.0 | Volunteer edge client: claim, translate, verify locally, publish | `init`, `status`, `run`, `verify-local`, `translate` → API calls and local checks |
 | **`rosettalean.toml`** | Canonical configuration | Pins protocol version, toolchain, Mathlib revision, paths, claim lease limits, RSI gates, attribution weights, verifier and worker defaults | Read by the action, the CLI, and reviewers; drift rejected by static admission |
 | **Pair frontmatter** | YAML in `theorems/<domain>/<name>.md` | Records `id`, `lean_file`, `status`, `source_ref`, `dependencies`, `contributors`, `joint_attribution` and `trajectory_hash` | Generated/validated index for the pair, not free prose |
 | **Proof DAG** | Derived JSON artifact | Declaration graph with nodes, edges, layers and metrics emitted by the RosettaLean engine | Lean sources → `dag/<domain>/<name>.json` (schema `dag.schema.json`) |
-| **Trajectories** | Append-only JSONL + TOML index | Reproducible evidence of how a statement was produced; sha256-addressed | Worker run → `trajectories/<domain>/<name>.jsonl` (schema `trajectory.schema.json`) and `trajectories/index.toml` |
-| **SBOM** | Generated TOML | Machine-readable bill of materials for the Lean toolchain, Mathlib and transitive dependencies | `lake-manifest.json` + manifest pins → `papers/sbom/*.toml` |
+| **Trajectories** | Append-only JSONL + anchor-scoped TOML index | Reproducible evidence of how a statement was produced; sha256-addressed | Worker run → `trajectories/<domain>/<name>.jsonl` (schema `trajectory.schema.json`) and the `rosettalean:index` block of `trajectories/index.toml` |
+| **SBOM** | Generated TOML | Machine-readable bill of materials for the Lean toolchain, Mathlib and transitive dependencies | `lake-manifest.json` + manifest pins → `papers/sbom/*.toml`; attribution-sync also writes per-pair infrastructure SBOMs |
 | **Papers generator** | Attribution workflow step | Emit research reports from verified, merged pairs | Proof DAG + trajectories + SBOM → `papers/*.md` |
 | **Claim protocol** | Timeline convention | Lease-based task lock with TTL and per-user limits, no central server | Slash-comment timeline → derived lock state |
 
@@ -142,7 +142,7 @@ flowchart TD
     CALC --> SORT["Sort by descending score<br/>ties by ascending casefolded name"]
     SORT --> LEDGER["Write contributors blocks<br/>AUTHORS.md<br/>paper contributor lists"]
     LEDGER --> JOINT["Append project joint attribution last"]
-    JOINT --> OUT["Update papers/, papers/sbom/, trajectories/index.toml"]
+    JOINT --> OUT["Update papers/, papers/sbom/, and the anchored trajectories/index block"]
 ~~~
 
 Attribution is a pure function of merged state. Re-running it must produce the same ledger from
@@ -258,7 +258,7 @@ runs-on: ${{{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}
   treated as untrusted for fork-PR execution just like a hosted runner. The label switch does
   not change the permission model.
 - **Isolation:** verification always uses the network-denied sandbox (`sandbox: docker`
-  in CI, `allow-local-sandbox: false`). A self-hosted runner must not be configured to
+  in CI, `allow-local: "false"`). A self-hosted runner must not be configured to
   bypass the sandbox; if it cannot run the sandbox, it cannot run the kernel check.
 
 Each workflow also sets `timeout-minutes: 60`, an explicit `permissions:` block, and a
@@ -298,8 +298,9 @@ The architecture is correct when all of these hold on `main`:
    computation.
 4. No workflow executes fork code with write permissions or secrets; no secret appears in a
    PR-visible path.
-5. `AUTHORS.md`, `papers/`, `papers/sbom/` and `trajectories/index.toml` are
-   reproducible from the committed state; a clean re-run produces no diff beyond timestamps.
+5. `AUTHORS.md` (inside `rosettalean:authors` anchors), `papers/`, `papers/sbom/` and
+   the `rosettalean:index` block of `trajectories/index.toml` are reproducible from the
+   committed state; a clean re-run produces no diff beyond timestamps.
 
 If any invariant fails, the fix is a pull request plus a regenerated ledger — never a manual
 exception.

@@ -165,6 +165,8 @@ Weights (from `[attribution.weights]` in `rosettalean.toml`):
 | `depth` | 0.20 | Project work encapsulated below a declaration in the Proof DAG |
 | `reuse` | 0.25 | How widely a project lemma is reused by other project declarations |
 
+Scores use RosettaLean's deterministic 0–100 percentage scale (`SCORE_SCALE = 100.0`); the individual scores in a generated block sum to 100.0 after budget normalisation.
+
 Additional rules:
 
 - Entries are sorted by **descending score**; ties are broken by ascending
@@ -179,7 +181,7 @@ Additional rules:
   It represents the network as a whole and signs the collective paper.
 - "Attribution pending" is a first-class state. An open seed
   (`status: open_sorry`) carries the placeholder contributor entry
-  `OpenPolymath Claim Pool` with score 1.0 and the joint attribution line until
+  `OpenPolymath Claim Pool` with score 100.0 and the joint attribution line until
   it is closed and verified. No individual is credited in advance.
 
 ### 4.2 What is not authorship
@@ -328,17 +330,23 @@ review. All three are required; failing any one rejects the proposal.
 
 ### 6.1 Gate 1 — compression gain ≥ 0.15
 
-Measured with `compression_metric = "proof_lines_and_whnf_steps"`:
+Measured with `compression_metric = "ast_statement_ratio"`, the deterministic AST
+metric implemented by RosettaLean and scoped by
+`[rsi].applies_to_labels = ["type:conjecture-rsi", "type:refactor-compress"]`:
 
 ~~~text
-gain = 1 - (new_proof_lines + new_whnf_steps) / (old_proof_lines + old_whnf_steps)
+statement_share(node) = statement_size / (statement_size + proof_size + 1)
+ast_statement_ratio    = mean(statement_share(node) for project-layer nodes)
+gain                   = (ratio_after - ratio_before) / ratio_before
 ~~~
 
 The denominator is the baseline path the proposal replaces or generalizes
 (usually the existing proof of the closed node). A gain below
 `min_compression_gain = 0.15` is rejected. Hard-coding a smaller baseline,
 splitting a proof into unmeasured helper files, or counting generated
-`simp`-only proofs is considered evidence fabrication.
+`simp`-only proofs is considered evidence fabrication. These gates apply only
+to tasks labelled `type:conjecture-rsi` or `type:refactor-compress`; ordinary
+`prove-sorry` closure of the Day-1 seed theorems is not blocked by them.
 
 ### 6.2 Gate 2 — a real bridge between disconnected DAG regions
 

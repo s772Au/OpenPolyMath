@@ -1,6 +1,6 @@
 # OpenPolyMath and RosettaLean
 
-**Status:** compatibility note and repository-local policy. This file is `informative`.
+**Status:** compatibility note and repository-local policy (RosettaLean Contract v1.1 reviewed increment). This file is `informative`.
 The **sole normative source of truth** for the protocol is the upstream
 `RosettaLean/spec/` directory:
 
@@ -27,7 +27,8 @@ Python/JS/Shell engine, no verifier, no queue, no database and no server.
 ## 2. Manifest
 
 `rosettalean.toml` is validated by `rosettalean-verify manifest --config rosettalean.toml`
-against `spec/schemas/rosettalean.schema.json`. OpenPolyMath's resolved values:
+against `spec/schemas/rosettalean.schema.json` (v1.1 increment). OpenPolyMath's
+resolved values:
 
 | Section | Values |
 | --- | --- |
@@ -35,10 +36,14 @@ against `spec/schemas/rosettalean.schema.json`. OpenPolyMath's resolved values:
 | `[project]` | `name = "openpolymath"`; `joint_attribution = "The OpenPolymath Collaboration"`; Apache-2.0 project license |
 | `[lean]` | `leanprover/lean4:v4.36.0`; Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`; `lakefile.toml` |
 | `[paths]` | `theorems_root = "theorems"`; registration files `theorems.lean`, `OpenPolymath.lean`; `trajectory_root = "trajectories"`; `dag_root = "dag"` |
-| `[collaboration]` | claim TTL 2 h; labels `claimed`, `status:open`, `status:verified`; protected-file policy on |
-| `[claims]` | `ttl_hours = 2`; `max_active_claims_per_user = 3` |
-| `[rsi]` | `min_compression_gain = 0.15`; `require_cross_branch_bridge = true`; `max_human_anchor_distance = 2`; `trivial_identity_policy = "reject"` |
+| `[collaboration]` | claim TTL 2 h; labels `claimed`, `status:open`, `status:verified`; protected-file policy on, including `.lake/**`, `**/*.olean` and `**/*.ilean` (precompiled-cache poisoning is a protected-file change) |
+| `[claims]` | `ttl_hours = 2`; `max_active_claims_per_user = 3`; `trusted_claim_bots = ["github-actions[bot]"]` (forged `/claimed-by` leases from other accounts are ignored) |
+| `[rsi]` | `applies_to_labels = ["type:conjecture-rsi", "type:refactor-compress"]` (gates bind only RSI/refactor tasks, not ordinary prove-sorry PRs); `compression_metric = "ast_statement_ratio"`; `min_compression_gain = 0.15`; `require_cross_branch_bridge = true`; `max_human_anchor_distance = 2`; `trivial_identity_policy = "reject"` |
 | `[attribution.weights]` | `direct_reference = 0.25`, `compression = 0.30`, `depth = 0.20`, `reuse = 0.25` (sum 1.0) |
+
+The protected-file policy is expressed under `[collaboration].protected_files`
+in the v1.1 schema; there is no separate `[security]` table, and adding one
+would fail manifest validation.
 
 The lowercase project name is deliberate: the frontmatter `id` namespace is
 required by the schema to be lowercase, and the pair checker requires
@@ -64,7 +69,9 @@ fields: `id`, `lean_file`, `status`, `source_ref`, `dependencies`,
 - `source_ref`: the human literature anchor (book/section/arXiv id).
 - `dependencies`: list of `{name, layer}` with `layer` in `infrastructure|project`;
   optional `module`, `kind`.
-- `contributors`: score-descending individual list; `name` and `score` required.
+- `contributors`: score-descending individual list on RosettaLean's deterministic 0–100
+  percentage scale (`SCORE_SCALE = 100.0`); `name` and `score` required. The
+  Day-1 verified block sums to 100.0 (60.0 + 40.0).
 - `joint_attribution`: exactly `project.joint_attribution` from the manifest;
   mounted after all individual contributors.
 - `trajectory_hash`: `sha256:<64 hex>` over `trajectories/<domain>/<name>.jsonl`
@@ -105,11 +112,11 @@ The composite action is referenced as
 
 | Workflow | Trigger | Job |
 | --- | --- | --- |
-| `verify.yml` | `pull_request` (opened, synchronize, reopened, ready_for_review) | checkout at PR head; invoke the RosettaLean action with `mode: "verify"`, `config: rosettalean.toml`, PR base/head SHAs, `sandbox: "docker"` and `allow-local: "false"`; read-only token; fail closed. |
-| `claim-lock.yml` | `issue_comment` (`/claim`) and `schedule` (`*/30 * * * *`) | reconcile the claim label and lease comments according to `spec/claim-protocol.md`; the operation is parameterized as a RosettaLean claim/GC action call. |
-| `attribution-sync.yml` | `push` to `main` | run the Proof DAG/attribution stage on the trusted branch, then guarded commit/push of generated frontmatter, `AUTHORS.md` and `papers/sbom`; loop-suppressed. |
+| `verify.yml` | `pull_request` (opened, synchronize, reopened, ready_for_review) and `push` to `main` (cache warm for fork PRs) | checkout at PR head with `persist-credentials: false`; invoke the RosettaLean action with `mode: "verify"`, `config: rosettalean.toml`, PR base/head SHAs, `sandbox: "docker"`, `allow-local: "false"`; `attribution-comment: "true"`, `verify-attribution: "true"`; contents read, minimal pull-request comment scope; fail closed. The action ref `rosettalean/rosettalean/action@v1` must be pinned to an immutable 40-character commit SHA before production release. |
+| `claim-lock.yml` | `issue_comment` (`/claim`, `/renew`, `/release`) and `schedule` (`*/30 * * * *`) | repo-global serialization (`concurrency.group = "claim-lock-global"`, `cancel-in-progress: false`) so concurrent claims across different issues are validated against `max_active_claims_per_user = 3`; reconcile the claim label and lease comments through RosettaLean mode `claim` / `claim-gc`. |
+| `attribution-sync.yml` | `push` to `main` | run the Proof DAG/attribution stage on the trusted branch, then guarded commit/push of generated frontmatter, anchor-scoped `AUTHORS.md`, `trajectories/index.toml` and `papers/sbom`; loop-suppressed. |
 
-The action is a Contract v1.0 composite action with four fail-closed modes:
+The action is a Contract v1.1 composite action with four fail-closed modes:
 `verify` (default), `claim`, `claim-gc` and `attribution-sync`. It exposes the
 standard outputs `verdict`, `checked`, `sorry-count`, `changed-paths` in addition
 to `report`, `attribution` and `contributor-block`; evidence is written under

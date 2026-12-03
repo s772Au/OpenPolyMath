@@ -12,8 +12,9 @@ body:
         `spec/schemas/issue-meta.schema.json` before submitting.
 
         The compression gate applies: the measured gain must be at least
-        `[rsi].min_compression_gain = 0.15` on
-        `proof_lines_and_whnf_steps`, and every downstream node that gains an
+        `[rsi].min_compression_gain = 0.15` on `ast_statement_ratio`, the mean
+        over project-layer nodes of `statement_size / (statement_size + proof_size + 1)`;
+        every downstream node that gains an
         edge must be rechecked with `rosettalean-cli verify-local` or by the
         `rosettalean/rosettalean/action@v1` pull-request check. Trivial
         identities and renaming wrappers are rejected automatically.
@@ -115,7 +116,7 @@ body:
     id: compression_gain_estimate
     attributes:
       label: "Compression gain estimate"
-      description: "Decimal estimate from proof_lines_and_whnf_steps; the minimum accepted value is 0.15."
+      description: "Decimal estimate from ast_statement_ratio, the mean over project-layer nodes of statement_size / (statement_size + proof_size + 1); the minimum accepted value is 0.15."
       placeholder: "0.21"
     validations:
       required: true
@@ -141,7 +142,7 @@ body:
       label: "Compression gate"
       description: "Both compression statements are mandatory acknowledgements."
       options:
-        - label: "Compression threshold: the measured gain is at least [rsi].min_compression_gain (0.15) on proof_lines_and_whnf_steps, and the evidence above proves the counts."
+        - label: "Compression threshold: the measured ast_statement_ratio gain is at least [rsi].min_compression_gain (0.15); the metric is the mean over project-layer nodes of statement_size / (statement_size + proof_size + 1), and the evidence above proves the counts."
           required: true
         - label: "Downstream recheck: every Proof DAG node that gains an edge from this refactor is listed in the recheck plan and will be re-verified after the abstraction lands."
           required: true

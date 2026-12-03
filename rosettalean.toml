@@ -1,7 +1,7 @@
 # =============================================================================
 # rosettalean.toml — OpenPolymath project manifest
 # =============================================================================
-# Schema: RosettaLean/spec/schemas/rosettalean.schema.json (v1.0).
+# Schema: RosettaLean/spec/schemas/rosettalean.schema.json (Contract v1.1).
 # Validate: rosettalean-verify manifest --config rosettalean.toml
 # =============================================================================
 
@@ -34,6 +34,11 @@ require_maintainer_for_protected_files = true
 maintainer_handles = ["OpenPolymath"]
 protected_files = [
   ".github/**",
+  ".lake/**",
+  "*.olean",
+  "*.ilean",
+  "**/*.olean",
+  "**/*.ilean",
   "lakefile.toml",
   "lakefile.lean",
   "lake-manifest.json",
@@ -47,9 +52,12 @@ protected_files = [
 [claims]
 ttl_hours = 2
 max_active_claims_per_user = 3
+trusted_claim_bots = ["github-actions[bot]"]
 
 [rsi]
 min_compression_gain = 0.15
+compression_metric = "ast_statement_ratio"
+applies_to_labels = ["type:conjecture-rsi", "type:refactor-compress"]
 require_cross_branch_bridge = true
 max_human_anchor_distance = 2
 trivial_identity_policy = "reject"

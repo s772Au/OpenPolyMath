@@ -135,7 +135,7 @@ Read it against the fixture set:
    to be hidden inside a proof; it converts the gap into a task.
 4. **Compression task.** The completing-the-square helper pattern appears in the root and in
    the children. A `[Refactor-Compress]` proposal lifts it into one reusable
-   abstraction, measures the gain in proof lines and WHNF steps, and rechecks the downstream
+   abstraction, measures the gain on the deterministic `ast_statement_ratio` metric, and rechecks the downstream
    nodes. This is the autonomous track returning to the human track with new
    `sorry` subgoals, which then go back to Prove-Sorry.
 
@@ -156,8 +156,8 @@ sources:
 | --- | --- |
 | [`papers/2026_seed-inequalities.md`](../papers/2026_seed-inequalities.md) | Generated research report: one verified result, three pending tasks, the Proof DAG narrative, literature references, reproduction commands, contributor attribution, SBOM appendix |
 | [`papers/sbom/mathlib-v4.36.0.toml`](../papers/sbom/mathlib-v4.36.0.toml) | Machine-readable SBOM: pinned Lean 4.36.0 and Mathlib `fc4f59e...`, their licenses, the 8 transitive packages, and the citation policy |
-| [`trajectories/index.toml`](../trajectories/index.toml) | Verified trajectory entry: pair id, lean file, status, source reference, trajectory hash, toolchain, contributors |
-| [`AUTHORS.md`](../AUTHORS.md) | Generated contribution ledger: Day-1 Vertical Slice Contributors (0.60), RosettaLean Verification Maintainers (0.40), joint attribution last; open seeds pending attribution |
+| [`trajectories/index.toml`](../trajectories/index.toml) | Anchor-scoped generated index: verified lean file, trajectory path/hash, Proof DAG hash and status |
+| [`AUTHORS.md`](../AUTHORS.md) | Generated contribution ledger: Day-1 Vertical Slice Contributors (60.0), RosettaLean Verification Maintainers (40.0), joint attribution last; open seeds pending attribution |
 | [`VERIFICATION.md`](VERIFICATION.md) | Day-1 local verification record: environment, commands, outputs, source hashes, reproduction |
 
 The trajectory policy is in [`trajectories/README.md`](../trajectories/README.md);

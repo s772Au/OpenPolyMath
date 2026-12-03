@@ -19,7 +19,7 @@ dependencies:
 contributors:
   - name: "OpenPolymath Claim Pool"
     handle: openpolymath
-    score: 1.0
+    score: 100.0
 joint_attribution: "The OpenPolymath Collaboration"
 trajectory_hash: ""
 ---
@@ -118,7 +118,7 @@ The node is a frontier child of the closed root. It is a sibling of `node:26ec06
 <!-- rosettalean:attribution:begin -->
 | Order | Contributor | Score |
 |:-----:|-------------|------:|
-| 1 | OpenPolymath Claim Pool (@openpolymath) | 1.00 (provisional) |
+| 1 | OpenPolymath Claim Pool (@openpolymath) | 100.00 (provisional) |
 | — | **The OpenPolymath Collaboration** (joint attribution, always last) | — |
 
 **Auto-generated block — do not edit.** An unverified `open_sorry` pair carries a provisional claim-pool contributor row; on closure the Proof DAG attribution engine replaces it with the descending-score contributor block. The joint attribution is always appended last from `rosettalean.toml` `[project].joint_attribution`.
