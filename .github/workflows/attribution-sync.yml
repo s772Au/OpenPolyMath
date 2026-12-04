@@ -4,9 +4,7 @@
 # the trajectory index and the aggregated SBOM; this workflow publishes those
 # generated artifacts with a loop-suppression marker.
 #
-# SECURITY: after the RosettaLean final commit is pushed to GitHub, replace the
-# mutable tag `rosettalean/rosettalean/action@v1` with its immutable 40-character
-# commit SHA in the action step below.
+# SECURITY: pinned to the immutable 40-character RosettaLean Commit SHA.
 name: Attribution Sync
 
 "on":
@@ -39,8 +37,8 @@ jobs:
 
       - name: Recompute attribution through RosettaLean
         id: rosetta
-        # Replace @v1 with the final immutable 40-character SHA immediately after publish.
-        uses: rosettalean/rosettalean/action@v1
+        # Pinned to immutable RosettaLean Commit SHA (Contract v1.2).
+        uses: s772Au/RosettaLean/action@9dc83e7b18db5c2a37e352486847f5376c43bec9
         with:
           mode: "attribution-sync"
           config: rosettalean.toml

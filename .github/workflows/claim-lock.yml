@@ -2,9 +2,7 @@
 # mode "claim" handles /claim, /renew and /release issue comments;
 # mode "claim-gc" expires stale leases on the 30-minute schedule.
 #
-# SECURITY: after the RosettaLean final commit is pushed to GitHub, replace the
-# mutable tag `rosettalean/rosettalean/action@v1` with its immutable 40-character
-# commit SHA in both action steps below.
+# SECURITY: pinned to the immutable 40-character RosettaLean Commit SHA.
 name: Claim Lock
 
 "on":
@@ -39,8 +37,8 @@ jobs:
 
       - name: Referee the claim protocol through RosettaLean
         id: claim
-        # Replace @v1 with the final immutable 40-character SHA immediately after publish.
-        uses: rosettalean/rosettalean/action@v1
+        # Pinned to immutable RosettaLean Commit SHA (Contract v1.2).
+        uses: s772Au/RosettaLean/action@9dc83e7b18db5c2a37e352486847f5376c43bec9
         with:
           mode: "claim"
           config: rosettalean.toml
@@ -61,8 +59,8 @@ jobs:
 
       - name: Expire stale leases through RosettaLean
         id: claim_gc
-        # Replace @v1 with the final immutable 40-character SHA immediately after publish.
-        uses: rosettalean/rosettalean/action@v1
+        # Pinned to immutable RosettaLean Commit SHA (Contract v1.2).
+        uses: s772Au/RosettaLean/action@9dc83e7b18db5c2a37e352486847f5376c43bec9
         with:
           mode: "claim-gc"
           config: rosettalean.toml
