@@ -1,17 +1,14 @@
 import Mathlib
 
 /-!
-# Open subgoal — two-dimensional Cauchy–Schwarz
+# Two-dimensional Cauchy–Schwarz inequality
 
-Task: `[Prove-Sorry] theorem `OpenPolymath.SeedInequalities.cauchy_schwarz_two``.
-This file is a deliberate Day-1 vertical slice: it compiles with a tracked
-`sorry` and is claimed through a structured GitHub Issue, not merged as a
-closed theorem. RosettaLean (mode: verify) reports `sorry-count = 1`.
+Human anchor: Hardy, Littlewood & Pólya, *Inequalities* (2nd ed., 1952),
+Chapter II (Cauchy–Schwarz; two-variable quadratic form). The markdown pair
+documents the proof idea and the attribution block.
 
-Candidate human anchor: Hardy, Littlewood & Pólya, *Inequalities*, Chapter II.
-The proof is expected to collapse to the same completing-the-square identity as
-the closed seed `amgm_two` after substituting
-`u = a*c + b*d`, `v = a*d - b*c`.
+This file is **closed**: it contains no `sorry` and is verified by
+`lake env lean theorems/seed_inequalities/cauchy_schwarz.lean`.
 -/
 
 namespace OpenPolymath.SeedInequalities
@@ -19,6 +16,8 @@ namespace OpenPolymath.SeedInequalities
 /-- Two-dimensional Cauchy–Schwarz inequality. -/
 theorem cauchy_schwarz_two (a b c d : ℝ) :
     (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) := by
-  sorry
+  have h : (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) - (a * c + b * d) ^ 2 = (a * d - b * c) ^ 2 := by
+    ring
+  linarith [sq_nonneg (a * d - b * c)]
 
 end OpenPolymath.SeedInequalities
