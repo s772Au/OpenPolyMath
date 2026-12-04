@@ -43,8 +43,10 @@ text outside the anchors are hand-maintained and never overwritten.
 <!-- rosettalean:authors:start -->
 | Rank | Contributor | Role / Identity | Cumulative Score | Verified Theorems |
 | ---: | --- | --- | ---: | ---: |
-| 1 | **Day-1 Vertical Slice Contributors** | @OpenPolymath | 360.00 | 4 |
-| 2 | **RosettaLean Verification Maintainers** | @RosettaLean | 40.00 | 1 |
+| 1 | **Day-1 Vertical Slice Contributors** | @OpenPolymath | 260.00 | 3 |
+| 2 | **s772Au** | @s772Au | 60.00 | 1 |
+| 3 | **OpenPolymath Bootstrap** | @bot | 40.00 | 1 |
+| 4 | **RosettaLean Verification Maintainers** | @RosettaLean | 40.00 | 1 |
 
 _Infrastructure (Mathlib/external) material is exported in the SBOM and never attributed._
 
