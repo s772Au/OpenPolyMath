@@ -1,11 +1,11 @@
 ---
 schema_version: 1
 id: openpolymath.seed_inequalities.amgm_two
-title: "Two-variable AM-GM inequality"
+title: Two-variable AM-GM inequality
 domain: seed_inequalities
 lean_file: theorems/seed_inequalities/amgm_two.lean
 status: verified
-source_ref: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952), Chapter II, §2.1."
+source_ref: Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952), Chapter II, §2.1.
 formal_statement: "∀ x y : ℝ, 2 * x * y ≤ x ^ 2 + y ^ 2"
 dependencies:
   - name: Mathlib
@@ -13,14 +13,15 @@ dependencies:
     module: Mathlib
     kind: unknown
 contributors:
-  - name: "Day-1 Vertical Slice Contributors"
-    handle: OpenPolymath
-    score: 60.0
-  - name: "RosettaLean Verification Maintainers"
-    handle: RosettaLean
-    score: 40.0
-joint_attribution: "The OpenPolymath Collaboration"
-trajectory_hash: "sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85"
+  - name: OpenPolymath Bootstrap
+    handle: bot
+    email: bot@openpolymath.local
+    score: 100.0
+    contributions:
+      - declaration: OpenPolymath.SeedInequalities.sq_add_sq_sub_two_mul
+        weight: 100.0
+trajectory_hash: sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85
+joint_attribution: The OpenPolymath Collaboration
 ---
 
 # Two-variable AM-GM inequality
