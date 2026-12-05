@@ -42,9 +42,9 @@ text outside the anchors are hand-maintained and never overwritten.
 <!-- rosettalean:authors:start -->
 | Rank | Contributor | Role / Identity | Cumulative Score | Verified Theorems |
 | ---: | --- | --- | ---: | ---: |
-| 1 | **OpenPolymath Claim Pool** | @openpolymath | 200.00 | 2 |
-| 2 | **OpenPolymath Bootstrap** | @bot | 140.00 | 2 |
-| 3 | **s772Au** | @s772Au | 60.00 | 1 |
+| 1 | **OpenPolymath Bootstrap** | @bot | 184.44 | 3 |
+| 2 | **s772Au** | @s772Au | 115.56 | 2 |
+| 3 | **OpenPolymath Claim Pool** | @openpolymath | 100.00 | 1 |
 
 _Infrastructure (Mathlib/external) material is exported in the SBOM and never attributed._
 

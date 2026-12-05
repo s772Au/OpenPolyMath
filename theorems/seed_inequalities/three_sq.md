@@ -1,11 +1,11 @@
 ---
 schema_version: 1
 id: openpolymath.seed_inequalities.three_sq
-title: "Three-variable quadratic-mean inequality"
+title: Three-variable quadratic-mean inequality
 domain: seed_inequalities
 lean_file: theorems/seed_inequalities/three_sq.lean
 status: verified
-source_ref: "Mitrinović, D. S., Pečarić, J. E., & Volenec, V. — Recent Advances in Inequalities (1993), §1; related monographic record Recent Advances in Geometric Inequalities (Springer, 1989)."
+source_ref: Mitrinović, D. S., Pečarić, J. E., & Volenec, V. — Recent Advances in Inequalities (1993), §1; related monographic record Recent Advances in Geometric Inequalities (Springer, 1989).
 formal_statement: "∀ a b c : ℝ, (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)"
 dependencies:
   - name: Mathlib
@@ -34,7 +34,7 @@ contributors:
       - declaration: OpenPolymath.SeedInequalities.three_sq_inequality
         weight: 2.22
 trajectory_hash: sha256:1db9ffcca0d226e239ef5b40c2f2646f05562c58bc209407ddcb6a392b2fc4f8
-joint_attribution: "The OpenPolymath Collaboration"
+joint_attribution: The OpenPolymath Collaboration
 ---
 
 # Three-variable quadratic-mean inequality
