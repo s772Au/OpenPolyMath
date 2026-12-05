@@ -263,11 +263,12 @@ ignore malformed metadata without commenting.
 3. **Work.** Only after confirmation may the worker start inference. No
    inference, no fork, no push before the lock is confirmed.
 4. **Renew.** If work exceeds half the lease, the worker posts
-   `/renew <worker-id> <ISO-8601 UTC>`; a conforming referee may extend the
+   `/renew <worker-id> [until <ISO-8601 UTC>]`; a conforming referee may extend the
    lease up to `[claims].ttl_hours` (2 hours) from now.
 5. **Finish.** When the pull request is open, the worker posts the terminal
    comment `/done <PR-number>`; the referee removes the `claimed` label on
-   merge. A `/release` comment by the current owner clears the claim
+   merge (or `attribution-sync` reconciles labels when closing the issue). A
+   `/release <worker-id>` comment by the current owner clears the claim
    immediately.
 
 ### 5.3 Deterministic degraded mode
@@ -298,7 +299,7 @@ deliver the same webhook twice.
 - **Maximum active claims: `[claims].max_active_claims_per_user` = 3** per
   GitHub account, including operator accounts for AI agents. A fourth active
   claim must be refused until one is released or expires.
-- **Release.** `/release` clears the claim immediately; closing the issue or
+- **Release.** `/release <worker-id>` clears the claim immediately; closing the issue or
   closing the pull request unmerged also ends the task.
 - **No forcing a live claim.** A second claimant waits for expiry, picks
   another task, or comments on the issue. The deterministic rule makes a lost
@@ -421,8 +422,9 @@ without merge and may trigger §10.
 
 1. **No privileged fork triggers.** A workflow must never execute code from a
    fork with base-repository secrets, a write-scoped token, or privileged
-   runner context. Pull-request verification runs with read-only permissions
-   and no secrets.
+   runner context. Pull-request verification runs with `contents: read`,
+   `pull-requests: write` for same-repo attribution preview comments (which
+   GitHub automatically scopes to read-only on fork PRs), and no secrets.
 2. **No secrets in pull-request paths.** No token, key, webhook URL, or
    environment dump may appear in a diff, log, issue, or generated report.
 3. **Offline, no-network verification.** The kernel check compiles untrusted

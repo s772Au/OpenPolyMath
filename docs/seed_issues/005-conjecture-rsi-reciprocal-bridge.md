@@ -107,7 +107,7 @@ have h1 : 0 ≤ a * (b - c) ^ 2 := mul_nonneg ha.le (sq_nonneg (b - c))
 -- cyclic analogues for h2 and h3 follow the same pattern
 ```
 
-The issue is claimed through the `/claim` protocol, and `rosettalean-cli run --issue 5 --verifier-backend local` replays the same claim sequence locally; a local admission replay is `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/reciprocal_sum.lean --verifier-backend local --allow-local-sandbox`, while CI admission is the composite action `rosettalean/rosettalean/action@v1`.
+The issue is claimed through the `/claim` protocol, and `rosettalean-cli run --issue 5 --verifier-backend local` replays the same claim sequence locally; a local admission replay is `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/reciprocal_sum.lean --verifier-backend local --allow-local-sandbox`, while CI admission is the SHA-pinned composite action `s772Au/RosettaLean/action`.
 
 ### Anti-mediocrity gates
 

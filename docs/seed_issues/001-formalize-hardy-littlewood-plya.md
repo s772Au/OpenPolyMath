@@ -109,4 +109,4 @@ Authorship scores are computed by RosettaLean from `[attribution.weights]` in `r
 
 - [x] I consent to RosettaLean automated verification, paired-artifact checks and Proof DAG attribution for this task and its pull request.
 
-The task is claimed through the `/claim` protocol, and `rosettalean-cli run --issue 1 --verifier-backend local` replays the same claim sequence locally; a local admission replay is `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/amgm_two.lean --verifier-backend local --allow-local-sandbox`, while CI admission is the composite action `rosettalean/rosettalean/action@v1`.
+The task is claimed through the `/claim` protocol, and `rosettalean-cli run --issue 1 --verifier-backend local` replays the same claim sequence locally; a local admission replay is `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/amgm_two.lean --verifier-backend local --allow-local-sandbox`, while CI admission is the SHA-pinned composite action `s772Au/RosettaLean/action`.

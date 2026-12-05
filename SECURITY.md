@@ -9,7 +9,7 @@ problem privately.
 **Do not report a vulnerability in a public issue, pull request, or discussion.**
 Use GitHub Security Advisories:
 
-> https://github.com/OpenPolymath/OpenPolyMath/security/advisories/new
+> https://github.com/s772Au/OpenPolyMath/security/advisories/new
 
 The form delivers the report privately to the maintainers who triage security
 work. If the repository is renamed or transferred, the equivalent
@@ -26,7 +26,7 @@ current protocol line only.
 | --- | --- | --- |
 | Repository content and workflows | `main` branch | Yes — fixes land on `main` |
 | RosettaLean protocol contract | protocol v1 (`schema_version = "1.0"`) | Yes |
-| RosettaLean composite action | `rosettalean/rosettalean/action@v1` (implementation `action/action.yml`) | Yes |
+| RosettaLean composite action | `s772Au/RosettaLean/action` (SHA-pinned `action/action.yml`) | Yes |
 | RosettaLean worker client | `rosettalean-cli` 0.1.0 (init, run, verify-local, translate, status) | Yes |
 | Paired theorem and paper artifacts | current `main` snapshot | Yes, as generated |
 | Any older tag, branch, or action ref | — | No |
@@ -95,10 +95,14 @@ auditable.
 - **Explicit permissions.** Every workflow declares a `permissions:` block;
   repository-default write access is never relied upon.
   `attribution-sync.yml` is the only workflow with `contents: write`, and
-  it runs on trusted `main`/merge context to regenerate ledgers.
-  Verification and claim reconciliation run read-only on repository content;
-  claim processing has only `issues: write` (to post confirmation
-  comments) and never repository-content write.
+  it runs on trusted `main` after merge to regenerate ledgers and reconcile
+  labels on closed task issues (`issues: write`). `verify.yml` runs with
+  `contents: read` and `pull-requests: write` so same-repo PRs can receive
+  attribution preview comments (`attribution-comment: "true"`); GitHub
+  automatically downgrades fork PR `GITHUB_TOKEN`s to read-only, which
+  `attribution-comment-mode: "best-effort"` handles gracefully. `claim-lock.yml`
+  has `contents: read` and `issues: write` (to post lease comments and update
+  the `claimed` label) and never repository-content write.
 - **No privileged fork execution.** No workflow trigger may execute code from
   a fork with base-repository secrets, a write-scoped token, or an elevated
   runner. Fork pull requests are verified read-only, secretless, and offline.
@@ -108,11 +112,11 @@ auditable.
 - **No checkout credentials left behind.** `actions/checkout` runs with
   `persist-credentials: false`, except the attribution workflow that
   must push generated changes.
-- **Pinned toolchain, pinned Mathlib, versioned action.** Lean is pinned to
+- **Pinned toolchain, pinned Mathlib, SHA-pinned action.** Lean is pinned to
   `leanprover/lean4:v4.36.0`, Mathlib to commit
-  `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, and the verifier to
-  `rosettalean/rosettalean/action@v1`. Toolchain drift is checked by static
-  admission; unexplained drift is a review blocker.
+  `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, and the verifier to an immutable
+  40-character commit SHA of `s772Au/RosettaLean/action`. Toolchain drift is
+  checked by static admission; unexplained drift is a review blocker.
 - **Timeouts and concurrency.** Every workflow has `timeout-minutes: 60` and
   a concurrency group so a stuck or duplicated run cannot hold a runner
   forever.
@@ -124,7 +128,7 @@ auditable.
   approvals.
 
 The runner selector is deliberately boring: workflows resolve
-`${{{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}`. The default is a
+`${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}`. The default is a
 GitHub-hosted runner. A maintainer may set the repository variable to a
 self-hosted runner label for offline or heavy builds; that is a trust decision,
 documented in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and it does not
@@ -158,14 +162,19 @@ compiled code. That is why the sandbox has no network and no secrets, and why
 reviewers explicitly look for trusted-code shortcuts. The action checks the
 kernel; reviewers check the intent.
 
-The kernel check runs in a container with:
+The kernel check (and in-sandbox `#rosettalean_type` / `#rosettalean_dag` /
+`#rosettalean_tree` extraction) runs in a `DockerSandbox` container
+(`rosettalean/verifier:<12-char-toolchain-hash>` with `RosettaLeanMeta` baked in
+at `/opt/rosettalean_meta`) with:
 
 - `--network=none` (no DNS, no egress);
-- the repository mounted **read-only**; the build copy lives in a tmpfs;
+- the repository mounted **read-only** at `/src`; `.lake/packages` and `.lake/build`
+  mounted read-only (`chmod -R a+rX .lake` so UID 1000 can read cached `.olean`s);
+  the build copy lives in a writable tmpfs (`/work`);
 - `--memory`, `--cpus`, `--pids-limit` and a wall-clock timeout;
 - `--read-only` root filesystem, `--cap-drop=ALL` and
   `--security-opt=no-new-privileges`;
-- a non-root user;
+- a non-root user (`1000:1000`);
 - no host secret mounted, no token in the environment.
 
 Only the changed modules and their transitive in-repo imports are elaborated.
@@ -300,8 +309,9 @@ configuration, `SECURITY.md`) are reviewed against this checklist:
 - [ ] `actions/checkout` uses `persist-credentials: false` unless the job
   provably needs to push.
 - [ ] Network-denied verification preserved; no build step requires network.
-- [ ] The action invocation keeps `sandbox: docker`, `allow-local: "false"` and the
-  read-only verification token in CI.
+- [ ] The action invocation keeps `sandbox: docker`, `allow-local: "false"`,
+  `contents: read` on PR verification (with `pull-requests: write` scoped
+  read-only by GitHub on fork PRs), and SHA-pinned `s772Au/RosettaLean/action`.
 - [ ] No secrets, tokens, or private URLs introduced anywhere.
 - [ ] No binary artifacts, lockfile blobs, or generated caches committed.
 - [ ] Pinned toolchain and Mathlib revision unchanged, or the change is an RFC

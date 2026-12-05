@@ -7,6 +7,11 @@ demo_issue: 2
 documentation_only: true
 -->
 
+> **Live tracker status (post-Issue #2):** This Day-1 fixture was filed as live Issue `#2`
+> on `s772Au/OpenPolyMath` and **closed / verified** in PR `#3` (`69202e8`, attribution-synced
+> in `703751a`). `theorems/seed_inequalities/cauchy_schwarz.lean` is now `status: verified`
+> with zero `sorry`. The fixture text below is preserved as the Day-1 issue-form rendering.
+
 ### Theorem id
 
 `openpolymath.seed_inequalities.cauchy_schwarz` — the stable paired-file id, equal to the `id` value in the paired Markdown frontmatter.
@@ -66,7 +71,7 @@ One to two focused hours plus about thirty minutes of review. The likely one-lin
 - [x] I will open a pull request that links this issue within `[claims].ttl_hours = 2` and posts `/done <PR-number> <worker-id>` when it is open.
 - [x] I will not add binary artifacts, engine code or unrelated changes to this task.
 
-The volunteer client path is `rosettalean-cli run --issue 2 --verifier-backend local`; it performs the same `/claim` sequence automatically. Local admission is `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/cauchy_schwarz.lean --verifier-backend local --allow-local-sandbox`, and CI admission is the composite action `rosettalean/rosettalean/action@v1`. At most `[claims].max_active_claims_per_user = 3` claims may be active per contributor, and a released or expired claim is re-established with a fresh `/claim <worker-id>`.
+The volunteer client path is `rosettalean-cli run --issue 2 --verifier-backend local`; it performs the same `/claim` sequence automatically. Local admission is `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/cauchy_schwarz.lean --verifier-backend local --allow-local-sandbox`, and CI admission is the SHA-pinned composite action `s772Au/RosettaLean/action`. At most `[claims].max_active_claims_per_user = 3` claims may be active per contributor, and a released or expired claim is re-established with a fresh `/claim <worker-id>`.
 
 ### Contributor license acknowledgement
 

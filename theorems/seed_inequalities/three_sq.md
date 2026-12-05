@@ -43,7 +43,7 @@ theorem three_sq_inequality (a b c : ℝ) :
     (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)
 ```
 
-The declaration lives at line 20 of the module, in the namespace `OpenPolymath.SeedInequalities`, and its proof body is the single `sorry` at line 22. The companion markdown is this file; RosettaLean mode `pair-sync` requires both to exist with the same stem.
+The declaration lives at line 20 of the module, in the namespace `OpenPolymath.SeedInequalities`, and its proof body is the single `sorry` at line 22. The companion markdown is this file; RosettaLean's paired-document check (`rosettalean-verify pairs` / action `mode: "verify"`) requires both to exist with the same stem.
 
 ## Why this node is open
 
@@ -73,7 +73,7 @@ which rearranges to `(a+b+c)^2 \le 3(a^2+b^2+c^2)`.
 ## Claiming this task
 
 1. Comment `/claim <worker-id>` on the issue. The worker waits for the referee lease `/claimed-by @<login> until <ISO-8601 UTC>` before starting; the deterministic first-come fallback applies when no referee bot exists.
-2. The supported CLI path is `rosettalean-cli run --issue 3 --verifier-backend local` (demo numbering; substitute the live issue number). A lease lasts `[claims].ttl_hours = 2` hours and is renewed with `/renew`; `/release` returns it to the pool.
+2. The supported CLI path is `rosettalean-cli run --issue 3 --verifier-backend local` (demo numbering; substitute the live issue number). A lease lasts `[claims].ttl_hours = 2` hours and is renewed with `/renew <worker-id> [until <ISO-8601 UTC>]`; `/release <worker-id>` returns it to the pool.
 3. At most `[claims].max_active_claims_per_user = 3` active claims per contributor. The lease comment's `until` value is authoritative.
 4. Open a proof pull request referencing the issue. The closure must keep the `.lean`/`.md` pairing, valid frontmatter per the upstream schema, and must not introduce `sorry`, `axiom`, `unsafe` or `native_decide`.
 5. Closure changes `status` from `open_sorry` to `verified` and records the trajectory hash; `attribution-sync` then recomputes the contributor block and the paper/SBOM bundle.
@@ -126,4 +126,4 @@ The node is a frontier child of the closed root. It is a sibling of `node:26ec06
 
 ## License
 
-The narrative in this file is licensed under [CC BY 4.0](../../LICENSE-DOCS). The paired Lean source is licensed under the [Apache License 2.0](../../LICENSE-CODE). The document is part of [OpenPolymath](https://github.com/OpenPolymath/OpenPolymath) and is attributed to The OpenPolymath Collaboration.
+The narrative in this file is licensed under [CC BY 4.0](../../LICENSE-DOCS). The paired Lean source is licensed under the [Apache License 2.0](../../LICENSE-CODE). The document is part of [OpenPolymath](https://github.com/s772Au/OpenPolyMath) and is attributed to The OpenPolymath Collaboration.

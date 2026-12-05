@@ -59,7 +59,7 @@ the field headings in the issue form.
 Every task issue body must contain exactly one `<!-- rosettalean:meta ... -->` block
 as the value of the form field labelled **RosettaLean metadata block**. The block is
 YAML validated against the upstream
-[`issue-meta.schema.json`](https://github.com/rosettalean/rosettalean/blob/main/spec/schemas/issue-meta.schema.json):
+[`issue-meta.schema.json`](https://github.com/s772Au/RosettaLean/blob/main/spec/schemas/issue-meta.schema.json):
 `theorem_id`, `lean_file`, `statement` and `source_ref` are required, while
 `lean_name`, `title`, `domain`, `dependencies`, `priority` and `claim_timeout_hours`
 are optional. `rosettalean-cli` lists candidate issues by the `status:open` label and
@@ -139,7 +139,7 @@ retired commands must not be reintroduced into these fixtures or into the issue 
 - Local admission check:
   `rosettalean-cli verify-local --repo . --files theorems/<branch>/<name>.lean
   --verifier-backend local --allow-local-sandbox`.
-- CI admission: the composite action `rosettalean/rosettalean/action@v1`.
+- CI admission: the composite action `s772Au/RosettaLean/action` (SHA-pinned in `.github/workflows/`).
 - Paired frontmatter uses the current field names: required `id`, `lean_file`,
   `status`, `source_ref`, `dependencies`, `contributors`, `joint_attribution` and
   `trajectory_hash`; optional `schema_version: 1`, `title`, `domain` and
@@ -148,9 +148,10 @@ retired commands must not be reintroduced into these fixtures or into the issue 
 
 ## The Day-1 content map
 
-The three `[Prove-Sorry]` fixtures correspond one-to-one with the three open Lean
-modules ([cauchy_schwarz.lean](../../theorems/seed_inequalities/cauchy_schwarz.lean),
-[three_sq.lean](../../theorems/seed_inequalities/three_sq.lean),
+The three `[Prove-Sorry]` fixtures correspond one-to-one with the three Day-1 child
+Lean modules ([cauchy_schwarz.lean](../../theorems/seed_inequalities/cauchy_schwarz.lean) —
+now **closed and verified** via live Issue `#2` / PR `#3` (`69202e8`) — plus the two
+remaining open tasks [three_sq.lean](../../theorems/seed_inequalities/three_sq.lean) and
 [reciprocal_sum.lean](../../theorems/seed_inequalities/reciprocal_sum.lean)); the
 `[Conjecture-RSI]` fixture corresponds to the reciprocal-sum node, which it proposes
 as a bridge; and the `[Refactor-Compress]` fixture proposes lifting the
@@ -171,7 +172,7 @@ fixture; every `### ` heading equal to a field label from the matching form; no
 unfilled placeholders or example identifiers; and no retired command names. The
 `rosettalean-cli` parser is the reference implementation for the metadata block, so
 a fixture block should also be run through PyYAML plus the upstream
-[`issue-meta.schema.json`](https://github.com/rosettalean/rosettalean/blob/main/spec/schemas/issue-meta.schema.json).
+[`issue-meta.schema.json`](https://github.com/s772Au/RosettaLean/blob/main/spec/schemas/issue-meta.schema.json).
 
 ## License
 

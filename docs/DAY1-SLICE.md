@@ -1,11 +1,13 @@
 # Day-1 Vertical Slice
 
-**Status:** demonstration slice, 2026-12-02. **Scope:** documentation of the seed state,
-not a claim of new mathematics.
+**Status:** demonstration slice (2026-12-02 Day-1 baseline; updated post-Issue `#2`).
+**Scope:** documentation of the seed slice, not a claim of new mathematics.
 
 The Day-1 vertical slice is the smallest complete run of the OpenPolymath protocol: four
-paired seed theorems, one verified and three deliberately open, a connected seed Proof DAG,
-six task fixtures, and the generated accounting artifacts that make the state auditable. It
+paired seed theorems — initially one verified and three open (`2026-12-02`), now **two
+verified** (`amgm_two`, plus `cauchy_schwarz` closed in Issue `#2` / PR `#3` / `69202e8` and
+attribution-synced in `703751a`) and **two deliberately open** (`three_sq`, `reciprocal_sum`) —
+together with six task fixtures and the accounting artifacts that make the state auditable. It
 exists to prove that the whole loop works end to end before the repository scales to larger
 domains.
 
@@ -25,11 +27,11 @@ contract is normatively defined by `spec/paired-files.md`.
 | Pair id | Lean declarations | Status | `sorry` | Lean file |
 | --- | --- | --- | ---: | --- |
 | `openpolymath.seed_inequalities.amgm_two` | `sq_add_sq_sub_two_mul` (lemma), `two_mul_mul_le_sq_add_sq` (theorem), `sq_add_sq_ge_two_mul_mul` (theorem) | **verified** | 0 | [`amgm_two.lean`](../theorems/seed_inequalities/amgm_two.lean) |
-| `openpolymath.seed_inequalities.cauchy_schwarz` | `cauchy_schwarz_two` (theorem, open target) | `open_sorry` | 1 | [`cauchy_schwarz.lean`](../theorems/seed_inequalities/cauchy_schwarz.lean) |
+| `openpolymath.seed_inequalities.cauchy_schwarz` | `cauchy_schwarz_two` (theorem) | **verified** (Issue `#2`) | 0 | [`cauchy_schwarz.lean`](../theorems/seed_inequalities/cauchy_schwarz.lean) |
 | `openpolymath.seed_inequalities.three_sq` | `three_sq_inequality` (theorem, open target) | `open_sorry` | 1 | [`three_sq.lean`](../theorems/seed_inequalities/three_sq.lean) |
 | `openpolymath.seed_inequalities.reciprocal_sum` | `reciprocal_sum_three` (theorem, open target) | `open_sorry` | 1 | [`reciprocal_sum.lean`](../theorems/seed_inequalities/reciprocal_sum.lean) |
 
-The verified pair is the only verified result in the slice. Its theorem is the two-variable
+Initially, `amgm_two` was the sole verified root in the slice. Its theorem is the two-variable
 AM–GM inequality in polynomial form:
 
 ~~~lean
@@ -39,45 +41,50 @@ theorem two_mul_mul_le_sq_add_sq (x y : ℝ) :
 
 proved by a completing-the-square step (`nlinarith [sq_nonneg (x - y)]`), with the
 identity `x^2 + y^2 - 2*x*y = (x-y)^2` exposed as a reusable `ring` lemma and
-the symmetric orientation exposed as a second theorem. The three open targets are the
-two-dimensional Cauchy–Schwarz inequality, the three-variable quadratic-mean inequality, and
-the positive-real reciprocal-sum inequality.
+the symmetric orientation exposed as a second theorem. In PR `#3` (`69202e8`,
+Issue `#2`), `cauchy_schwarz_two` was proved and verified with zero `sorry` via
+`(a^2+b^2)(c^2+d^2) - (ac+bd)^2 = (ad-bc)^2`; the two remaining open targets
+are the three-variable quadratic-mean inequality and the positive-real
+reciprocal-sum inequality.
 
 Every pair carries the required frontmatter fields `id`, `lean_file`,
 `status`, `source_ref`, `dependencies`, `contributors`,
-`joint_attribution` and `trajectory_hash`. Only the verified pair carries a
-`sha256:...` trajectory hash; the `open_sorry` pairs carry
-`trajectory_hash: ""`. The exact local verification commands, environment, and
-reproduction steps are recorded in [`VERIFICATION.md`](VERIFICATION.md).
+`joint_attribution` and `trajectory_hash`. The two verified pairs (`amgm_two`
+and `cauchy_schwarz`) carry `sha256:...` trajectory hashes; the `open_sorry`
+pairs carry `trajectory_hash: ""`. The exact local verification commands,
+environment, and reproduction steps are recorded in
+[`VERIFICATION.md`](VERIFICATION.md).
 
 ---
 
 ## 2. The seed pair graph
 
-The seed pairs form one connected component with a root and three children. Edge direction
-follows the `dependencies` frontmatter: the root has only the Mathlib infrastructure
-dependency, and each open pair lists the verified root theorem as a **project** dependency.
+On Day 1, the seed pairs formed a root and three open children; after Issue `#2` closed
+`cauchy_schwarz_two` directly via `(ad-bc)^2`, `cauchy_schwarz` is now a verified standalone
+root over Mathlib infrastructure while the two remaining open pairs list `amgm_two` as their
+project dependency:
 
 ~~~text
 openpolymath.seed_inequalities.amgm_two            verified, 0 sorry
-├── openpolymath.seed_inequalities.cauchy_schwarz  open_sorry, 1 sorry
 ├── openpolymath.seed_inequalities.three_sq        open_sorry, 1 sorry
 └── openpolymath.seed_inequalities.reciprocal_sum  open_sorry, 1 sorry
+
+openpolymath.seed_inequalities.cauchy_schwarz      verified, 0 sorry (closed in Issue #2 / PR #3)
 ~~~
 
-| Edge | Parent pair | Child pair | Why the dependency exists |
+| Edge / Node | Parent pair | Child pair | Notes |
 | --- | --- | --- | --- |
-| 1 | `amgm_two` | `cauchy_schwarz` | Cauchy–Schwarz reduces to the root identity after substituting `u = ac + bd`, `v = ad - bc` |
+| 1 (closed) | `Mathlib` (infrastructure) | `cauchy_schwarz` | Closed directly via `(a^2+b^2)(c^2+d^2) - (ac+bd)^2 = (ad-bc)^2`, mirroring the completing-the-square family |
 | 2 | `amgm_two` | `three_sq` | The quadratic-mean inequality sums pairwise instances of the root inequality |
 | 3 | `amgm_two` | `reciprocal_sum` | The reciprocal-sum proof uses the same cyclic completing-the-square style |
 
-The generated Proof DAG artifact for each pair is `dag/<domain>/<name>.json`, validated
-against `spec/schemas/dag.schema.json`; the attribution engine walks those edges
-rather than the prose. The root is the root because it has no project dependency, it is the
-only verified pair, and all three children list its theorem as their project dependency. The
-frontier is the three open children. Closing any one of them adds a verified node, but it does
-not create a new cross-region bridge; that is why the Day-1 `[Conjecture-RSI]` fixture
-targets a bridge proposal rather than a generic missing lemma.
+Locally, `rosettalean-cli run` writes a module Proof DAG to `dag/<domain>/<name>.json`,
+validated against `spec/schemas/dag.schema.json`; in CI, `verify` and `attribution-sync`
+extract the Proof DAG into `.rosettalean/reports/dag.json` using `Lean.Environment` inside
+`DockerSandbox` and update frontmatter/SBOM artifacts from those edges rather than the prose.
+The frontier is now the two open children (`three_sq` and `reciprocal_sum`). Closing either
+adds a verified node, while the Day-1 `[Conjecture-RSI]` fixture targets a cross-branch bridge
+rather than a generic missing lemma.
 
 ---
 
@@ -94,7 +101,7 @@ validated by `spec/schemas/issue-meta.schema.json` and is claimable under the
 | Fixture | Title prefix | Task label | Role in the slice |
 | --- | --- | --- | --- |
 | [`001-formalize-hardy-littlewood-plya.md`](seed_issues/001-formalize-hardy-littlewood-plya.md) | `[Formalize]` | `task:formalize` | Adds the literature-anchored Hardy–Littlewood–Pólya AM–GM pair and its `sorry` decomposition; the origin task of the verified root |
-| [`002-prove-sorry-cauchy-schwarz.md`](seed_issues/002-prove-sorry-cauchy-schwarz.md) | `[Prove-Sorry]` | `task:prove-sorry` | Closes `cauchy_schwarz_two`; includes the statement, context, source reference and expected effort |
+| [`002-prove-sorry-cauchy-schwarz.md`](seed_issues/002-prove-sorry-cauchy-schwarz.md) | `[Prove-Sorry]` | `task:prove-sorry` | Closed `cauchy_schwarz_two` (filed and closed as live Issue `#2` / PR `#3`) |
 | [`003-prove-sorry-three-sq.md`](seed_issues/003-prove-sorry-three-sq.md) | `[Prove-Sorry]` | `task:prove-sorry` | Closes `three_sq_inequality`; same envelope shape as 002 |
 | [`004-prove-sorry-reciprocal-sum.md`](seed_issues/004-prove-sorry-reciprocal-sum.md) | `[Prove-Sorry]` | `task:prove-sorry` | Closes `reciprocal_sum_three` on positive arguments |
 | [`005-conjecture-rsi-reciprocal-bridge.md`](seed_issues/005-conjecture-rsi-reciprocal-bridge.md) | `[Conjecture-RSI]` | `task:conjecture-rsi` | Proposes a bridge connecting the reciprocal node to the rest of the seed graph, with compression and bridge evidence |
@@ -154,11 +161,11 @@ sources:
 
 | Artifact | What it records |
 | --- | --- |
-| [`papers/2026_seed-inequalities.md`](../papers/2026_seed-inequalities.md) | Generated research report: one verified result, three pending tasks, the Proof DAG narrative, literature references, reproduction commands, contributor attribution, SBOM appendix |
-| [`papers/sbom/mathlib-v4.36.0.toml`](../papers/sbom/mathlib-v4.36.0.toml) | Machine-readable SBOM: pinned Lean 4.36.0 and Mathlib `fc4f59e...`, their licenses, the 8 transitive packages, and the citation policy |
-| [`trajectories/index.toml`](../trajectories/index.toml) | Anchor-scoped generated index: verified lean file, trajectory path/hash, Proof DAG hash and status |
-| [`AUTHORS.md`](../AUTHORS.md) | Generated contribution ledger: Day-1 Vertical Slice Contributors (60.0), RosettaLean Verification Maintainers (40.0), joint attribution last; open seeds pending attribution |
-| [`VERIFICATION.md`](VERIFICATION.md) | Day-1 local verification record: environment, commands, outputs, source hashes, reproduction |
+| [`papers/2026_seed-inequalities.md`](../papers/2026_seed-inequalities.md) | Slice research report: two verified results (`amgm_two`, `cauchy_schwarz`), two pending tasks (`three_sq`, `reciprocal_sum`), Proof DAG narrative, literature references, reproduction commands, attribution, SBOM appendix |
+| [`papers/sbom/mathlib-v4.36.0.toml`](../papers/sbom/mathlib-v4.36.0.toml) | Baseline SBOM + per-pair `papers/sbom/<domain>__<stem>.toml`: pinned Lean 4.36.0 and Mathlib `fc4f59e...`, licenses, the 8 transitive packages, and per-pair infrastructure nodes |
+| [`trajectories/index.toml`](../trajectories/index.toml) | Anchor-scoped generated index: verified lean files (`amgm_two` and `cauchy_schwarz`), trajectory paths/hashes, Proof DAG hashes and status |
+| [`AUTHORS.md`](../AUTHORS.md) | Generated contribution ledger inside anchors: aggregated scores across verified pairs and pending placeholders, joint attribution last |
+| [`VERIFICATION.md`](VERIFICATION.md) | Verification record: environment, commands, outputs, source hashes, reproduction |
 
 The trajectory policy is in [`trajectories/README.md`](../trajectories/README.md);
 the paper generation policy is in [`papers/README.md`](../papers/README.md). Open
@@ -172,7 +179,7 @@ links.
 Requirements: `elan`, a terminal, and disk for the Mathlib cache.
 
 ~~~bash
-git clone https://github.com/OpenPolymath/OpenPolyMath
+git clone https://github.com/s772Au/OpenPolyMath
 cd OpenPolyMath
 lake exe cache get
 lake env lean theorems/seed_inequalities/amgm_two.lean
@@ -182,21 +189,25 @@ lake env lean theorems/seed_inequalities/reciprocal_sum.lean
 lake build
 ~~~
 
-Expected result: the verified seed exits 0 with no diagnostics; each open seed exits 0 with
+Expected result: the two verified seeds (`amgm_two.lean` and `cauchy_schwarz.lean`) exit 0
+with no diagnostics; each open seed (`three_sq.lean` and `reciprocal_sum.lean`) exits 0 with
 exactly one `declaration uses 'sorry'` warning; `lake build` succeeds with
-warnings only for the three intentional `sorry` skeletons. The recorded outputs are in
-[`VERIFICATION.md`](VERIFICATION.md).
+warnings only for the two remaining intentional `sorry` skeletons. The recorded baseline
+outputs are in [`VERIFICATION.md`](VERIFICATION.md).
 
-The same admission pipeline can be run locally with the worker:
+The same static/pair and local admission checks can be run using the CLI installed from
+`s772Au/RosettaLean`:
 
 ~~~bash
+rosettalean-verify manifest --config rosettalean.toml
+rosettalean-verify pairs --root . --config rosettalean.toml
 rosettalean-cli init --token "$GH_TOKEN" --login <your-login> \
-    --owner OpenPolymath --repo OpenPolyMath --verifier-backend local
+    --owner s772Au --repo OpenPolyMath --verifier-backend local
 rosettalean-cli status --limit 5
 rosettalean-cli verify-local --repo . \
     --files theorems/seed_inequalities/amgm_two.lean \
     --verifier-backend local --allow-local-sandbox
-rosettalean-cli run --issue 2 --verifier-backend local --dry-run
+rosettalean-cli run --issue 3 --verifier-backend local --dry-run
 ~~~
 
 See [`ONBOARDING.md`](ONBOARDING.md) for the full volunteer path and the
@@ -232,7 +243,7 @@ repository-local protocol note
   `[Conjecture-RSI]` fixture is a proposal for future work, not an accepted bridge.
 - A complete mathematical library. The slice is one vertical, deliberately tiny demonstration.
 
-The next real step is for a volunteer to claim one of the three open `[Prove-Sorry]`
-tasks and replace its `sorry` with a kernel-checked proof. When that merges, the
-attribution workflow will recompute the ledger and add the contributor above the joint
-attribution line — and the flywheel will have turned once more.
+The next real step is for a volunteer to claim one of the two remaining open `[Prove-Sorry]`
+tasks (`three_sq` or `reciprocal_sum`) and replace its `sorry` with a kernel-checked proof.
+When that merges, `attribution-sync` will extract the Proof DAG in `DockerSandbox`, recompute
+the ledger, and add the contributor — spinning the flywheel once more.

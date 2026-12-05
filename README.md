@@ -3,7 +3,7 @@
 **Formalize human mathematical literature into paired Lean 4 + natural-language
 knowledge — as a zero-server, GitHub-native, human-AI research network.**
 
-[![Verify](https://github.com/OpenPolymath/OpenPolyMath/actions/workflows/verify.yml/badge.svg)](https://github.com/OpenPolymath/OpenPolyMath/actions/workflows/verify.yml)
+[![Verify](https://github.com/s772Au/OpenPolyMath/actions/workflows/verify.yml/badge.svg)](https://github.com/s772Au/OpenPolyMath/actions/workflows/verify.yml)
 [![Protocol: RosettaLean v1](https://img.shields.io/badge/protocol-RosettaLean%20v1-4b5563)](docs/ROSETTALEAN-PROTOCOL.md)
 [![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)](LICENSE-CODE)
 [![Docs: CC-BY-4.0](https://img.shields.io/badge/docs-CC--BY--4.0-orange)](LICENSE-DOCS)
@@ -14,9 +14,10 @@ mathematics from the literature, pair each result with a kernel-checked Lean 4 p
 natural-language exposition, and publish it with machine-computed attribution. Everything runs
 on GitHub Issues, pull requests, and Actions: there is no database, no daemon, no private server.
 
-> **Day-1 status (2026-12-02).** The vertical slice is live: one closed seed theorem with zero
-> `sorry` (`amgm_two`) and three open, claimable `[Prove-Sorry]` seeds (`cauchy_schwarz`,
-> `three_sq`, `reciprocal_sum`). Read [`docs/DAY1-SLICE.md`](docs/DAY1-SLICE.md) and the
+> **Current slice status (post-Issue #2).** Two seed theorems are closed and verified with zero
+> `sorry` (`amgm_two` and `cauchy_schwarz`, closed in Issue `#2` / PR `#3`), and two open,
+> claimable `[Prove-Sorry]` seeds remain (`three_sq`, `reciprocal_sum`). Read
+> [`docs/DAY1-SLICE.md`](docs/DAY1-SLICE.md) and the
 > [verification record](docs/VERIFICATION.md).
 
 ---
@@ -105,14 +106,15 @@ There are **no databases, no daemons, no queues, and no project-operated web ser
 repository contains only text: Lean sources, Markdown pairs, TOML/YAML configuration, issue
 forms, workflow YAML, governance prose, generated TOML SBOMs, and trajectory indexes. There is
 no Python/Rust/JS engine code in the repository: the automation invokes the RosettaLean
-composite action [`rosettalean/rosettalean/action@v1`](https://github.com/rosettalean/rosettalean/tree/main/action)
-(implementation at `action/action.yml` upstream), and the project commits no compiled binary or
+composite action [`s772Au/RosettaLean/action`](https://github.com/s772Au/RosettaLean/tree/main/action)
+(pinned by immutable 40-character commit SHA in `.github/workflows/`, implementation at
+`action/action.yml` in `s772Au/RosettaLean`), and the project commits no compiled binary or
 `.olean`.
 
 **Runners.** Every workflow runs on GitHub-hosted `ubuntu-latest` by default:
 
 ~~~text
-runs-on: ${{{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}
+runs-on: ${{ vars.ROSETTALEAN_RUNNER || 'ubuntu-latest' }}
 ~~~
 
 A maintainer who needs a self-hosted runner for heavier or offline jobs sets the repository
@@ -127,8 +129,9 @@ Why zero-server matters:
    Git history; security work protects workflow trust, not a database.
 3. **No operating cost to fail.** Public repositories get free hosted runners, the Mathlib cache
    is restored per job, and reports are small, so the network runs at near-zero marginal cost.
-4. **Reproducibility.** A clone plus `lake exe cache get` recreates the verification
-   environment; the protocol is a file, not a deployment.
+4. **Reproducibility.** A clone plus `lake exe cache get` restores the Mathlib cache for local
+   builds, while CI verification builds the network-denied `DockerSandbox` image from
+   `s772Au/RosettaLean`; the protocol is a file, not a deployment.
 
 Tradeoffs are documented in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): fork-PR security,
 runner outages, cache misses, claim races, and action version drift.
@@ -204,9 +207,13 @@ You need a GitHub account, Git, and a terminal. Full setup and troubleshooting a
 
 ### Step 1 — Configure the worker and find a task
 
+Install the RosettaLean CLI tools from [`s772Au/RosettaLean`](https://github.com/s772Au/RosettaLean)
+(e.g., `pip install -e ../RosettaLean` in a sibling checkout), then configure the worker against
+`s772Au/OpenPolyMath`:
+
 ~~~bash
 rosettalean-cli init --token "$GH_TOKEN" --login <your-login> \
-    --owner OpenPolymath --repo OpenPolyMath --verifier-backend local
+    --owner s772Au --repo OpenPolyMath --verifier-backend local
 rosettalean-cli status --limit 5
 ~~~
 
@@ -229,11 +236,12 @@ Comment on the issue with a stable worker id:
 Wait until the referee (or the deterministic first-come fallback in
 `spec/claim-protocol.md`) answers with `/claimed-by @<your-login> until <ISO-8601 UTC>`. Only
 then start inference or edits. Leases last **2 hours**; a worker may hold at most **3 active
-claims**. Post `/renew <worker-id> <ISO-8601 UTC>` when work runs long and `/release` if you
-stop. The CLI performs the same sequence end to end:
+claims**. Post `/renew <worker-id> [until <ISO-8601 UTC>]` when work runs long and
+`/release <worker-id>` if you stop. The automated worker performs the same sequence end to end
+(when configured with a translator model):
 
 ~~~bash
-rosettalean-cli run --issue 42 --verifier-backend local --dry-run
+rosettalean-cli run --issue 3 --verifier-backend local --dry-run
 ~~~
 
 `run` claims the issue, translates the statement, verifies it locally, and opens the pull
@@ -242,25 +250,25 @@ claim when the PR is open.
 
 ### Step 3 — Verify and submit
 
+For local proof development (host `LocalSandbox`, `network_enforced: false`):
+
 ~~~bash
 rosettalean-cli verify-local --repo . \
-    --files theorems/seed_inequalities/cauchy_schwarz.lean \
+    --files theorems/seed_inequalities/three_sq.lean \
     --verifier-backend local --allow-local-sandbox
+rosettalean-verify pairs --root . --config rosettalean.toml
 ~~~
 
-`verify-local` runs the admission pipeline on your checkout with the pinned toolchain and
-Mathlib revision. Then:
-
-~~~bash
-rosettalean-cli run --issue 42 --verifier-backend local
-~~~
-
-`run` opens the pull request once the local pipeline is green. Local verification without the
-CLI:
+If Docker and the `rosettalean/verifier:0.1.0` image (built from `s772Au/RosettaLean`'s
+`verifier/Dockerfile`) are available locally, drop `--allow-local-sandbox` and pass
+`--verifier-backend docker` (after `chmod -R a+rX .lake` so UID 1000 inside the container can
+read cached `.olean`s) to mirror CI's network-denied `DockerSandbox` check. Then open a pull
+request from your fork (or via `rosettalean-cli run --issue 3 --verifier-backend local` when using
+the translator worker). Local Lean compilation without the CLI:
 
 ~~~bash
 lake exe cache get
-lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+lake env lean theorems/seed_inequalities/three_sq.lean
 ~~~
 
 A closed task exits 0 with no `sorry` warning. Before submitting, run
@@ -285,14 +293,17 @@ accountable contributor for licensing, disclosure and conduct.
 Authorship is a function of the Proof DAG and a published weight table, recomputed by the
 repository's attribution workflow on every merge.
 
-- **Proof DAG.** The attribution engine emits a Proof DAG per module at
-  `dag/<domain>/<name>.json` (schema `dag.schema.json`), and the paired Markdown frontmatter
+- **Proof DAG.** `rosettalean-cli run` emits a Proof DAG per module at
+  `dag/<domain>/<name>.json` (schema `dag.schema.json`), while CI's `verify` and
+  `attribution-sync` workflows extract the Proof DAG into `.rosettalean/reports/dag.json` using
+  the `Lean.Environment` extractor inside `DockerSandbox`. The paired Markdown frontmatter
   records the source reference, layered dependencies and generated `contributors`.
 - **Scores.** The engine scores each contributor from the DAG and the git history using the
   weights in [`rosettalean.toml`](rosettalean.toml) `[attribution.weights]`:
   `direct_reference = 0.25`, `compression = 0.30`, `depth = 0.20`, `reuse = 0.25` (sum 1.0).
 - **Ordering.** Contributors are sorted by **descending score**, ties by ascending casefolded
-  name for determinism; the project joint attribution is mounted after them:
+  name for determinism; the project joint attribution is mounted after them (e.g., the Day-1
+  `amgm_two` block):
 
 ~~~yaml
 contributors:
@@ -306,10 +317,10 @@ joint_attribution: The OpenPolymath Collaboration
 ~~~
 
 - **Upstream authors stay upstream.** Mathlib and Lean authors are cited in the SBOM appendix,
-  never in a `contributors` block. Mathlib is the SBOM baseline and the SBOM is generated.
-- **Papers.** Generated reports under `papers/` are signed by the ordered contributor list plus
-  the joint attribution and list only verified closed results; open `sorry`s appear as pending
-  tasks.
+  never in a `contributors` block. Mathlib is the SBOM baseline and per-pair SBOMs are
+  generated by `attribution-sync` under `papers/sbom/`.
+- **Papers.** Generated/curated reports under `papers/` list verified closed results with the
+  ordered contributor list plus joint attribution; open `sorry`s appear as pending tasks.
 - **No honorary authorship.** No gift, guest, funding, or thank-you authorship, and none for
   opening an issue or clicking merge. See [`GOVERNANCE.md`](GOVERNANCE.md) §4.
 
@@ -367,24 +378,26 @@ artifacts stay stable across operating systems.
 
 ---
 
-## 9. The Day-1 vertical slice
+## 9. The vertical slice
 
-The slice is a deliberate **demonstration**, not a claim of new mathematics: one completed pair
-proves the protocol end-to-end, and three open pairs make the wheel claimable.
+The slice is a deliberate **demonstration**, not a claim of new mathematics: two completed pairs
+(`amgm_two` from Day 1 and `cauchy_schwarz` closed in Issue `#2` / PR `#3`) prove the protocol
+end-to-end, and two open pairs remain claimable.
 
 | Pair id | Lean declaration | Status | Lean file |
 | --- | --- | --- | --- |
 | `openpolymath.seed_inequalities.amgm_two` | `OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq` | **verified**, zero `sorry` | [`amgm_two.lean`](theorems/seed_inequalities/amgm_two.lean) |
-| `openpolymath.seed_inequalities.cauchy_schwarz` | `OpenPolymath.SeedInequalities.cauchy_schwarz_two` | `open_sorry`, one `sorry` | [`cauchy_schwarz.lean`](theorems/seed_inequalities/cauchy_schwarz.lean) |
+| `openpolymath.seed_inequalities.cauchy_schwarz` | `OpenPolymath.SeedInequalities.cauchy_schwarz_two` | **verified**, zero `sorry` (Issue `#2`) | [`cauchy_schwarz.lean`](theorems/seed_inequalities/cauchy_schwarz.lean) |
 | `openpolymath.seed_inequalities.three_sq` | `OpenPolymath.SeedInequalities.three_sq_inequality` | `open_sorry`, one `sorry` | [`three_sq.lean`](theorems/seed_inequalities/three_sq.lean) |
 | `openpolymath.seed_inequalities.reciprocal_sum` | `OpenPolymath.SeedInequalities.reciprocal_sum_three` | `open_sorry`, one `sorry` | [`reciprocal_sum.lean`](theorems/seed_inequalities/reciprocal_sum.lean) |
 
 - The six task fixtures — a `[Formalize]`, three `[Prove-Sorry]`, a `[Conjecture-RSI]`, and a
-  `[Refactor-Compress]` — live in [`docs/seed_issues/`](docs/seed_issues/README.md).
-- Generated outputs: [`papers/2026_seed-inequalities.md`](papers/2026_seed-inequalities.md) with
-  the SBOM at [`papers/sbom/mathlib-v4.36.0.toml`](papers/sbom/mathlib-v4.36.0.toml); the
-  verified trajectory record is in
-  [`trajectories/index.toml`](trajectories/index.toml).
+  `[Refactor-Compress]` — live in [`docs/seed_issues/`](docs/seed_issues/README.md) (`002`
+  corresponds to closed live Issue `#2`).
+- Slice report & SBOMs: [`papers/2026_seed-inequalities.md`](papers/2026_seed-inequalities.md),
+  baseline SBOM [`papers/sbom/mathlib-v4.36.0.toml`](papers/sbom/mathlib-v4.36.0.toml), and
+  per-pair infrastructure SBOMs under [`papers/sbom/`](papers/sbom/README.md); verified
+  trajectories are indexed in [`trajectories/index.toml`](trajectories/index.toml).
 
 Read [`docs/DAY1-SLICE.md`](docs/DAY1-SLICE.md) for the full narrative: how the four theorems
 form the seed Proof DAG, how the six fixtures map to the flywheel, and what the slice
@@ -400,8 +413,13 @@ machine speed, and prose that can hide a fake proof.
 - **Offline, sandboxed verification.** The RosettaLean action runs the kernel check in a
   network-denied container (`sandbox: docker` in CI) and rejects a `verified` pair whose
   `sorry` count is not zero.
-- **Least privilege.** Explicit `permissions:` on every workflow, no privileged execution of
-  fork code, no secrets in PR paths, `persist-credentials: false` by default.
+- **Least privilege.** Explicit `permissions:` on every workflow: `verify.yml` runs with
+  `contents: read` and `pull-requests: write` (for same-repo attribution preview comments;
+  GitHub automatically scopes fork PR `GITHUB_TOKEN`s to read-only, which
+  `attribution-comment-mode: "best-effort"` handles gracefully); `claim-lock.yml` uses
+  `issues: write`; `attribution-sync.yml` runs only on trusted `main` with `contents: write`
+  and `issues: write`. No privileged execution of fork code, no secrets in PR paths,
+  `persist-credentials: false` by default.
 - **Text-only repository.** No binaries, no engine code, no committed caches or oleans; the
   static admission stage catches unsafe patterns and drift.
 - **Protected `main`.** Every change arrives by PR with green checks and human review;

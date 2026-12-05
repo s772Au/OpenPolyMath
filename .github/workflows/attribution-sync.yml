@@ -1,8 +1,9 @@
 # OpenPolyMath attribution synchronization.
 # Runs only on the trusted main branch after a merge. RosettaLean Contract v1.2
-# mode "attribution-sync" rewrites verified pair frontmatter, anchor-scoped AUTHORS.md,
-# the trajectory index and the aggregated SBOM; this workflow publishes those
-# generated artifacts with a loop-suppression marker.
+# mode "attribution-sync" runs Lean-backed Proof DAG extraction inside Docker,
+# rewrites verified pair frontmatter, anchor-scoped AUTHORS.md, the trajectory
+# index and per-pair Mathlib SBOMs, and reconciles closed task issue labels;
+# this workflow publishes generated repository artifacts with a loop-suppression marker.
 #
 # SECURITY: pinned to the immutable 40-character RosettaLean Commit SHA.
 name: Attribution Sync
@@ -14,7 +15,9 @@ name: Attribution Sync
 
 permissions:
   contents: write
-  issues: read
+  # issues: write allows post-merge attribution-sync to remove status:open/claimed
+  # and apply status:verified on closed task issues.
+  issues: write
   pull-requests: read
 
 concurrency:
@@ -44,6 +47,12 @@ jobs:
           config: rosettalean.toml
           base-ref: "${{ github.event.before }}"
           head-ref: "${{ github.sha }}"
+          sandbox: "docker"
+          allow-local: "false"
+          mathlib-cache: "true"
+          setup-toolchain: "true"
+          build-image: "true"
+          extractor-backend: "lean"
           token: "${{ secrets.GITHUB_TOKEN }}"
           report-dir: ".rosettalean/reports"
 

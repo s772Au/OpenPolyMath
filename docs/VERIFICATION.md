@@ -17,8 +17,8 @@ and (4) reproducible Lean compilation with cross-file theorem visibility.
 | Lean | `leanprover/lean4:v4.36.0` |
 | Lake | 5.0.0-src+611c117 |
 | Mathlib | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (v4.36.0 tag) |
-| RosettaLean checkout | `C:/Users/13656/Desktop/RosettaLean` (editable install of verifier 0.1.0) |
-| RosettaLean action | `rosettalean/rosettalean/action@v1`, modes `verify` / `claim` / `claim-gc` / `attribution-sync`; immutable 40-character SHA pin to be applied before production release |
+| RosettaLean checkout | sibling `RosettaLean` checkout (`s772Au/RosettaLean`, editable install of verifier 0.1.0) |
+| RosettaLean action | `s772Au/RosettaLean/action@<sha>`, modes `verify` / `claim` / `claim-gc` / `attribution-sync`; pinned to immutable 40-character SHA |
 
 ## 1. Manifest conformance (v1.2)
 
@@ -57,21 +57,26 @@ $ rosettalean-verify pairs --root . --config rosettalean.toml --json
 pairs-exit=0
 ```
 
-All four pairs validate against `frontmatter.schema.json`. The verified block
-uses RosettaLean's deterministic **0–100** scale:
+All four pairs validate against `frontmatter.schema.json`. As of the 2026-12-03
+Day-1 v1.2 baseline (1 verified / 3 `open_sorry`), contributor blocks used
+RosettaLean's deterministic **0–100** scale; after Issue `#2` (`cauchy_schwarz_two`)
+closed in PR `#3` (`69202e8`) and synced in `703751a`, the repository stands at
+**2 verified / 2 `open_sorry`** (`pairs_checked: 4, violations: []`):
 
-| Pair | Status | Contributor scores |
+| Pair | Status (post-Issue `#2`) | Contributor scores |
 | --- | --- | --- |
 | `openpolymath.seed_inequalities.amgm_two` | `verified` | `60.0 + 40.0 = 100.0` |
-| `openpolymath.seed_inequalities.cauchy_schwarz` | `open_sorry` | provisional `100.0` claim pool |
+| `openpolymath.seed_inequalities.cauchy_schwarz` | `verified` (closed in Issue `#2` / PR `#3`) | `60.0 + 40.0 = 100.0` |
 | `openpolymath.seed_inequalities.three_sq` | `open_sorry` | provisional `100.0` claim pool |
 | `openpolymath.seed_inequalities.reciprocal_sum` | `open_sorry` | provisional `100.0` claim pool |
 
 `AUTHORS.md` has `<!-- rosettalean:authors:start -->` / `<!-- rosettalean:authors:end -->`
 anchors around the generated table, so the attribution workflow replaces only
 the table and preserves the policy prose. `trajectories/index.toml` uses
-`# rosettalean:index:start` / `# rosettalean:index:end`. The generated paper is
-`status: draft` and states its progress as **1 verified / 3 open_sorry**.
+`# rosettalean:index:start` / `# rosettalean:index:end` and indexes both
+verified pairs (`amgm_two` and `cauchy_schwarz`). The slice report
+[`papers/2026_seed-inequalities.md`](../papers/2026_seed-inequalities.md) is
+`status: draft` at **2 verified / 2 `open_sorry`**.
 
 ## 3. Workflow and action interface
 
@@ -80,21 +85,25 @@ the table and preserves the policy prose. `trajectories/index.toml` uses
 | Workflow syntax + actionlint | `actionlint -shellcheck= .github/workflows/*.yml` → exit 0 |
 | All GitHub YAML | PyYAML parse → pass (workflows + issue forms) |
 | Action inputs | every workflow `with:` key exists in the current `action/action.yml`; no unknown inputs |
-| Verify | `pull_request` + `push: branches: [main]` cache warm; `mode: verify`, `sandbox: docker`, `allow-local: "false"`; read-only token; `attribution-comment: "true"` (best-effort preview), `verify-attribution: "false"` (contributors are authored by the post-merge attribution-sync, so PRs are not blocked on manually pre-filled scores); standard outputs consumed |
-| Claim lock | `issue_comment` handles `/claim`, `/renew`, `/release`; `schedule: */30 * * * *` runs `claim-gc`; repository-global `concurrency.group = "claim-lock-global"` with `cancel-in-progress: false` |
-| Attribution sync | only `push` to `main`; `mode: attribution-sync`; stages `AUTHORS.md`, `papers/sbom/` and `trajectories/index.toml`; loop marker `[skip attribution]` |
+| Verify | `pull_request` + `push: branches: [main]` cache warm; `mode: verify`, `sandbox: docker`, `allow-local: "false"`; `contents: read`, `pull-requests: write` (same-repo PR preview comments; GitHub scopes fork `GITHUB_TOKEN`s read-only, handled by `attribution-comment-mode: "best-effort"`); `verify-attribution: "false"`; safe `printf` step summary; standard outputs consumed |
+| Claim lock | `issue_comment` handles `/claim`, `/renew`, `/release`; `schedule: */30 * * * *` runs `claim-gc`; repository-global `concurrency.group = "claim-lock-global"` with `cancel-in-progress: false`; `issues: write` |
+| Attribution sync | only `push` to `main`; `contents: write`, `issues: write` (reconcile labels on closed task issues), `pull-requests: read`; `mode: attribution-sync` with `sandbox: "docker"`, `allow-local: "false"`, `mathlib-cache: "true"`, `setup-toolchain: "true"`, `build-image: "true"`, `extractor-backend: "lean"`; stages `'theorems/**/*.md'`, `AUTHORS.md`, `papers/sbom/` and `trajectories/index.toml`; loop marker `[skip attribution]` |
 
-All workflow files retain `persist-credentials: false` for PR verification;
-only the trusted main-branch attribution job requests `contents: write`. Each
-of the three workflows carries a security note next to its action reference:
-once the RosettaLean final commit is published, replace `@v1` with that
-immutable 40-character SHA.
+Only the trusted main-branch attribution job requests `contents: write`; PR
+verification retains `persist-credentials: false`. All four workflow action call
+sites reference `s772Au/RosettaLean/action@<sha>` pinned to an immutable
+40-character commit SHA.
 
 ## 4. Lean verification (unchanged source, re-confirmed)
 
 All six `.lean` files remain free of the Lean 4.36 `module` keyword and use
 classic Mathlib-compatible visibility. Verification is performed on a
 byte-identical WSL copy so `.lake` content stays out of Git.
+
+**Historical note (2026-12-03 Day-1 baseline):** The hashes and `cauchy_schwarz.lean`
+`sorry` warning below reflect the initial 2026-12-03 v1.2 baseline prior to
+Issue `#2` (`69202e8`). Since PR `#3`, `cauchy_schwarz.lean` compiles with zero
+`sorry` and `pairs_checked: 4` passes with 2 verified / 2 `open_sorry`.
 
 ```text
 $ lake env lean theorems/seed_inequalities/amgm_two.lean
@@ -143,6 +152,10 @@ Result: all three declarations resolve across the module boundary after a clean
 
 ## 6. Source hashes
 
+**Historical note (2026-12-03 Day-1 baseline):** Source hashes below record the
+2026-12-03 Day-1 snapshot prior to Issue `#2` (`69202e8`) and the live E2E
+workflow alignment.
+
 | File | SHA-256 |
 | --- | --- |
 | `lean-toolchain` | `582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a` |
@@ -160,14 +173,14 @@ Result: all three declarations resolve across the module boundary after a clean
 ## 7. Reproduce
 
 ```bash
-git clone https://github.com/OpenPolymath/OpenPolyMath && cd OpenPolyMath
+git clone https://github.com/s772Au/OpenPolyMath && cd OpenPolyMath
 lake exe cache get
 rosettalean-verify manifest --config rosettalean.toml
 rosettalean-verify pairs --root . --config rosettalean.toml
 lake env lean theorems/seed_inequalities/amgm_two.lean
+lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
 lake build
 ```
 
-CI reproduces the manifest/pair checks and workflow wiring through
-`rosettalean/rosettalean/action@v1`; the action ref must be pinned to an
-immutable 40-character commit SHA before production release.
+CI reproduces verification and attribution through `s772Au/RosettaLean/action@<sha>`
+pinned to an immutable 40-character commit SHA in `.github/workflows/`.

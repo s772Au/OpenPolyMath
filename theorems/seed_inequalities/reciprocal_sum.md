@@ -43,7 +43,7 @@ theorem reciprocal_sum_three (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c
     (a + b + c) * (1 / a + 1 / b + 1 / c) ≥ 9
 ```
 
-The declaration lives at line 21 of the module, in the namespace `OpenPolymath.SeedInequalities`, and its proof body is the single `sorry` at line 23. The companion markdown is this file; RosettaLean mode `pair-sync` requires both to exist with the same stem.
+The declaration lives at line 21 of the module, in the namespace `OpenPolymath.SeedInequalities`, and its proof body is the single `sorry` at line 23. The companion markdown is this file; RosettaLean's paired-document check (`rosettalean-verify pairs` / action `mode: "verify"`) requires both to exist with the same stem.
 
 ## Why this node is open
 
@@ -79,7 +79,7 @@ Each term is a positive coefficient times a square, hence nonnegative: `0 < a`, 
 ## Claiming this task
 
 1. Comment `/claim <worker-id>`; the worker waits for the referee lease `/claimed-by @<login> until <ISO-8601 UTC>`, with the deterministic first-come fallback when no referee bot exists.
-2. The supported CLI path is `rosettalean-cli run --issue 4 --verifier-backend local` (demo numbering; substitute the live issue number). A lease lasts `[claims].ttl_hours = 2` hours and is renewed with `/renew`; `/release` returns it to the pool.
+2. The supported CLI path is `rosettalean-cli run --issue 4 --verifier-backend local` (demo numbering; substitute the live issue number). A lease lasts `[claims].ttl_hours = 2` hours and is renewed with `/renew <worker-id> [until <ISO-8601 UTC>]`; `/release <worker-id>` returns it to the pool.
 3. At most `[claims].max_active_claims_per_user = 3` active claims per contributor; the lease comment's `until` value is authoritative.
 4. Open a proof pull request referencing the issue. The closure must keep the `.lean`/`.md` pairing, valid upstream-schema frontmatter, and must not add `sorry`, `axiom`, `unsafe` or `native_decide`.
 5. The conjecture fixture issue #5 is the companion proposal: read it before claiming so that the bridge and compression evidence are part of the closure narrative.
@@ -132,4 +132,4 @@ The node is the third frontier child of the closed root, a sibling of `node:26ec
 
 ## License
 
-The narrative in this file is licensed under [CC BY 4.0](../../LICENSE-DOCS). The paired Lean source is licensed under the [Apache License 2.0](../../LICENSE-CODE). The document is part of [OpenPolymath](https://github.com/OpenPolymath/OpenPolymath) and is attributed to The OpenPolymath Collaboration.
+The narrative in this file is licensed under [CC BY 4.0](../../LICENSE-DOCS). The paired Lean source is licensed under the [Apache License 2.0](../../LICENSE-CODE). The document is part of [OpenPolymath](https://github.com/s772Au/OpenPolyMath) and is attributed to The OpenPolymath Collaboration.

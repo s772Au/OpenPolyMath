@@ -34,9 +34,14 @@ specifies.
 
 ## Step 1 — Configure the worker and choose a task
 
+Install the RosettaLean CLI tools from [`s772Au/RosettaLean`](https://github.com/s772Au/RosettaLean)
+(e.g., `pip install -e ../RosettaLean` in a sibling checkout, or
+`pip install git+https://github.com/s772Au/RosettaLean.git`), then initialize
+your local worker config against `s772Au/OpenPolyMath`:
+
 ~~~bash
 rosettalean-cli init --token "$GH_TOKEN" --login <your-login> \
-    --owner OpenPolymath --repo OpenPolyMath --verifier-backend local
+    --owner s772Au --repo OpenPolyMath --verifier-backend local
 rosettalean-cli status --limit 5
 ~~~
 
@@ -52,10 +57,10 @@ contains exactly one metadata block:
 
 ~~~html
 <!-- rosettalean:meta
-theorem_id: openpolymath.seed_inequalities.cauchy_schwarz
-lean_file: theorems/seed_inequalities/cauchy_schwarz.lean
-statement: "∀ a b c d : ℝ, (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)"
-source_ref: "Hardy, Littlewood & Pólya, Inequalities, 2nd ed. (1952), Chapter II."
+theorem_id: openpolymath.seed_inequalities.three_sq
+lean_file: theorems/seed_inequalities/three_sq.lean
+statement: "∀ a b c : ℝ, (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)"
+source_ref: "Mitrinović, D. S., Pečarić, J. E., & Volenec, V. — Recent Advances in Inequalities (1993), §1."
 -->
 ~~~
 
@@ -96,9 +101,9 @@ Only after confirmation may you start inference, fork, or push. Claim etiquette:
 - **Two hours is a lease, not a deadline for the whole project.** Work in small sessions and
   re-claim after expiry if the task is still available.
 - **Renew before you run out.** If work exceeds half the lease, post
-  `/renew <worker-id> <ISO-8601 UTC>`; a conforming referee may extend the lease up
+  `/renew <worker-id> [until <ISO-8601 UTC>]`; a conforming referee may extend the lease up
   to 2 hours from now.
-- **Release early** if you cannot finish: post `/release`; the claim clears
+- **Release early** if you cannot finish: post `/release <worker-id>`; the claim clears
   immediately and the task is a gift to the next volunteer, not an embarrassment.
 - **Do not hold claims you are not working on.** Three active claims are a hard limit.
 - **A linked PR does not own the issue.** The protocol lock, not the pull request, is what
@@ -106,10 +111,11 @@ Only after confirmation may you start inference, fork, or push. Claim etiquette:
 - **A lost lease means no PR.** Exit cleanly, delete the local branch, and let the winner land
   the change.
 
-Alternatively, the CLI performs the whole claim sequence for you:
+Alternatively, the CLI performs the whole claim-and-translate sequence for you
+(when configured with a translator model):
 
 ~~~bash
-rosettalean-cli run --issue 42 --verifier-backend local --dry-run
+rosettalean-cli run --issue 3 --verifier-backend local --dry-run
 ~~~
 
 `run` claims the issue, translates the statement, verifies it locally, and would publish
@@ -122,7 +128,7 @@ the branch and pull request; `--dry-run` stops before publishing. Run it without
 The repository pins Lean and Mathlib so that local and CI verification agree.
 
 ~~~bash
-git clone https://github.com/OpenPolymath/OpenPolyMath
+git clone https://github.com/s772Au/OpenPolyMath
 cd OpenPolyMath
 lake exe cache get
 lake build
@@ -142,7 +148,7 @@ restores prebuilt oleans, which is the difference between minutes and hours.
 The loop you will actually use:
 
 ~~~bash
-lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+lake env lean theorems/seed_inequalities/three_sq.lean
 ~~~
 
 An `open_sorry` file with one tracked `sorry` compiles with exactly one
@@ -172,29 +178,41 @@ warning and exit 0.
 5. **Run the local check.**
 
    ~~~bash
+   rosettalean-verify pairs --root . --config rosettalean.toml
    rosettalean-cli verify-local --repo . \
-       --files theorems/seed_inequalities/cauchy_schwarz.lean \
+       --files theorems/seed_inequalities/three_sq.lean \
        --verifier-backend local --allow-local-sandbox
-   lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+   lake env lean theorems/seed_inequalities/three_sq.lean
    ~~~
 
-   `verify-local` runs the admission pipeline locally: pinned toolchain, paired-file
-   checks, offline kernel check, exact `sorry` count.
+   `verify-local --verifier-backend local --allow-local-sandbox` runs the static,
+   paired-file, and non-isolated host `LocalSandbox` (`network_enforced: false`)
+   checks (skipping the container-only `#rosettalean_type` kernel type audit). To
+   mirror CI's network-denied `DockerSandbox` locally, build the
+   `rosettalean/verifier:0.1.0` image from `s772Au/RosettaLean`'s
+   `verifier/Dockerfile`, run `chmod -R a+rX .lake` so UID 1000 can read cached
+   `.olean` files, and run `verify-local --verifier-backend docker` without
+   `--allow-local-sandbox`.
 6. **Update the pair.** Delete the `sorry`, set `status: verified`, fill
-   `trajectory_hash` with the `sha256:<hex>` of the trajectory JSONL,
-   and keep `contributors` and `joint_attribution` as generated. Replace
-   the `## Decomposition plan` and `## Verification expectations` sections with
+   `trajectory_hash` with the `sha256:<hex>` of the trajectory JSONL (when
+   committed), and keep `joint_attribution` equal to
+   `The OpenPolymath Collaboration`. Post-merge `attribution-sync` on `main`
+   authoritatively recomputes `contributors` from the `Lean.Environment` Proof
+   DAG (PR `verify.yml` runs with `verify-attribution: "false"` and posts a
+   best-effort preview comment on same-repo PRs). Replace the
+   `## Decomposition plan` and `## Verification expectations` sections with
    `## Proof idea` and `## Verification` describing the proof you actually
    used. The `.lean` and `.md` must change in the same commit.
 7. **Submit.**
 
    ~~~bash
-   rosettalean-cli run --issue 42 --verifier-backend local
+   rosettalean-cli run --issue 3 --verifier-backend local
    ~~~
 
    `run` claims, translates, verifies locally, and publishes the branch and PR with
-   `Closes #42`. If you prefer the browser, use the same flow manually and attach the
-   checklist from [`CONTRIBUTING.md`](../CONTRIBUTING.md) §7.
+   `Closes #3`. If you prefer to write the proof manually and submit via the
+   browser or `gh`, push your fork branch and open the PR with the checklist from
+   [`CONTRIBUTING.md`](../CONTRIBUTING.md) §7.
 
 ---
 
@@ -335,7 +353,8 @@ tasks, never trajectories. The block is generated; policy prose outside the anch
 is maintained by the project.
 
 See [`trajectories/README.md`](../trajectories/README.md) for the policy and
-[`trajectories/index.toml`](../trajectories/index.toml) for the current Day-1 entry.
+[`trajectories/index.toml`](../trajectories/index.toml) for the current entries
+(`amgm_two` and `cauchy_schwarz`).
 
 ---
 
@@ -352,8 +371,11 @@ The PR body should make review possible without opening four tools. Paste:
    proof that replaced it.
 5. **Compression/gate numbers** for RSI and Refactor-Compress tasks, with the metric command
    and the before/after counts.
-6. **Derived artifacts.** The trajectory file, its hash, and the Proof DAG artifact that the
-   attribution engine regenerates for the pair.
+6. **Derived artifacts.** The trajectory file and its hash (when supplied);
+   `attribution-sync` extracts the Proof DAG into `.rosettalean/reports/dag.json`
+   and regenerates pair contributors, `AUTHORS.md`, `trajectories/index.toml`,
+   and per-pair `papers/sbom/<domain>__<stem>.toml` post-merge (while
+   `rosettalean-cli run` also emits `dag/<domain>/<name>.json` locally).
 7. **AI disclosure.** The agent and the accountable human operator, if any.
 8. **Pairing.** Confirmation that the `.md` was updated in the same commit and the required
    frontmatter fields are present.

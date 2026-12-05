@@ -2,7 +2,7 @@
 
 **Status:** compatibility note and repository-local policy (RosettaLean Contract v1.2 reviewed increment). This file is `informative`.
 The **sole normative source of truth** for the protocol is the upstream
-`RosettaLean/spec/` directory:
+[`s772Au/RosettaLean`](https://github.com/s772Au/RosettaLean) `spec/` directory:
 
 - `spec/schemas/rosettalean.schema.json` — `rosettalean.toml` manifest;
 - `spec/schemas/frontmatter.schema.json` — paired Markdown frontmatter;
@@ -80,7 +80,9 @@ fields: `id`, `lean_file`, `status`, `source_ref`, `dependencies`,
 `schema_version: 1` is the canonical integer form. The story/narrative lives in
 the body; the frontmatter is a generated/validated index, not free prose.
 The four Day-1 seed pairs use the frozen slice ids
-`openpolymath.seed_inequalities.{amgm_two,cauchy_schwarz,three_sq,reciprocal_sum}`.
+`openpolymath.seed_inequalities.{amgm_two,cauchy_schwarz,three_sq,reciprocal_sum}`
+(currently `amgm_two` and `cauchy_schwarz` are `verified` after Issue `#2` / PR `#3`;
+`three_sq` and `reciprocal_sum` remain `open_sorry`).
 
 ## 4. Tasks and claims
 
@@ -101,20 +103,22 @@ claims by commenting `/claim <worker-id>`; a referee (or the deterministic
 first-come fallback in `spec/claim-protocol.md`) confirms with
 `/claimed-by @<login> until <ISO-8601 UTC>`. Leases last `[claims].ttl_hours`
 (2 hours), no contributor may hold more than `[claims].max_active_claims_per_user`
-(3), and `/renew`, `/release`, and `/done <PR>` behave exactly as specified
-upstream. The worker CLI implements this end to end.
+(3), and `/renew <worker-id> [until <ISO-8601 UTC>]`, `/release <worker-id>`, and
+`/done <PR>` behave as specified upstream (`claim.py` requires `<worker-id>` on
+`/claim`, `/renew`, and `/release`). The worker CLI implements this end to end.
 
 ## 5. Verification and CI
 
-The composite action is referenced as
-`rosettalean/rosettalean/action@v1` (implementation:
-`RosettaLean/action/action.yml`). OpenPolyMath wiring:
+The composite action is referenced from
+[`s772Au/RosettaLean/action`](https://github.com/s772Au/RosettaLean/tree/main/action)
+pinned to an immutable 40-character commit SHA in every workflow (`action/action.yml`
+upstream). OpenPolyMath wiring:
 
 | Workflow | Trigger | Job |
 | --- | --- | --- |
-| `verify.yml` | `pull_request` (opened, synchronize, reopened, ready_for_review) and `push` to `main` (cache warm for fork PRs) | checkout at PR head with `persist-credentials: false`; invoke the RosettaLean action with `mode: "verify"`, `config: rosettalean.toml`, PR base/head SHAs, `sandbox: "docker"`, `allow-local: "false"`; `attribution-comment: "true"` (real-time DAG/attribution preview) and `verify-attribution: "false"` (the post-merge `attribution-sync` is authoritative; PR authors are not forced to pre-fill contributors); contents read, minimal pull-request comment scope; fail closed. The action ref `rosettalean/rosettalean/action@v1` must be pinned to an immutable 40-character commit SHA before production release, and each workflow carries that security note next to the action step. |
-| `claim-lock.yml` | `issue_comment` (`/claim`, `/renew`, `/release`) and `schedule` (`*/30 * * * *`) | repo-global serialization (`concurrency.group = "claim-lock-global"`, `cancel-in-progress: false`) so concurrent claims across different issues are validated against `max_active_claims_per_user = 3`; reconcile the claim label and lease comments through RosettaLean mode `claim` / `claim-gc`. |
-| `attribution-sync.yml` | `push` to `main` | run the Proof DAG/attribution stage on the trusted branch, then guarded commit/push of generated frontmatter, anchor-scoped `AUTHORS.md`, `trajectories/index.toml` and `papers/sbom`; loop-suppressed. |
+| `verify.yml` | `pull_request` (opened, synchronize, reopened, ready_for_review) and `push` to `main` (cache warm for fork PRs) | checkout at PR head with `persist-credentials: false`; invoke `s772Au/RosettaLean/action@<sha>` with `mode: "verify"`, `config: rosettalean.toml`, PR base/head SHAs, `sandbox: "docker"`, `allow-local: "false"`, `extractor-backend: "auto"`, `attribution-comment: "true"` (real-time DAG/attribution preview), `attribution-comment-mode: "best-effort"`, and `verify-attribution: "false"` (post-merge `attribution-sync` is authoritative); `contents: read` and `pull-requests: write` (same-repo PR comments; GitHub scopes fork `GITHUB_TOKEN`s to read-only, handled gracefully by `best-effort`); summary uses safe single-quoted `printf` (no bash backtick execution); fail closed. |
+| `claim-lock.yml` | `issue_comment` (`/claim`, `/renew`, `/release`) and `schedule` (`*/30 * * * *`) | repo-global serialization (`concurrency.group = "claim-lock-global"`, `cancel-in-progress: false`) so concurrent claims across different issues are validated against `max_active_claims_per_user = 3`; `contents: read`, `issues: write`, `pull-requests: read`; reconcile the claim label and lease comments through `s772Au/RosettaLean/action@<sha>` mode `claim` / `claim-gc`. |
+| `attribution-sync.yml` | `push` to `main` | `contents: write`, `issues: write`, `pull-requests: read`; invoke `s772Au/RosettaLean/action@<sha>` with `mode: "attribution-sync"`, `sandbox: "docker"`, `allow-local: "false"`, `mathlib-cache: "true"`, `setup-toolchain: "true"`, `build-image: "true"`, `extractor-backend: "lean"` so Proof DAGs and Mathlib SBOMs come from `Lean.Environment` inside `DockerSandbox` rather than `source` fallback, and closed-issue labels (`status:open`/`claimed` -> `status:verified`) can be reconciled; then guarded commit/push of `'theorems/**/*.md'`, anchor-scoped `AUTHORS.md`, anchor-scoped `trajectories/index.toml` and `papers/sbom`; loop-suppressed (`[skip attribution]`). |
 
 The action is a Contract v1.2 composite action with four fail-closed modes:
 `verify` (default), `claim`, `claim-gc` and `attribution-sync`. It exposes the
@@ -128,17 +132,21 @@ the corresponding mode and lets the action fail closed.
 
 ```bash
 rosettalean-cli init   --token "$GH_TOKEN" --login <login> \
-                       --owner OpenPolymath --repo OpenPolyMath
+                       --owner s772Au --repo OpenPolyMath
 rosettalean-cli status --limit 5
-rosettalean-cli run    --issue 2 --verifier-backend local
-rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/cauchy_schwarz.lean
+rosettalean-cli run    --issue 3 --verifier-backend local
+rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/three_sq.lean \
+                       --verifier-backend local --allow-local-sandbox
 rosettalean-cli translate --lean-file theorems/<domain>/<name>.lean \
                        --lean-name <FQN> --theorem-id openpolymath.<domain>.<name> \
                        --statement "..." --context "..."
 ```
 
-`rosettalean-cli` is the only volunteer client; the repo does not vendor it.
-The worker config it writes contains the local secrets and is never committed.
+`rosettalean-cli` is the only volunteer client (installed from `s772Au/RosettaLean`);
+the repo does not vendor it. Use `--verifier-backend docker` (after building the
+`rosettalean/verifier:0.1.0` image from `s772Au/RosettaLean` and running
+`chmod -R a+rX .lake`) to mirror CI's network-denied `DockerSandbox` locally.
+The worker config it writes contains local secrets and is never committed.
 
 ## 7. Licenses and generated SBOM
 
@@ -168,4 +176,5 @@ rosettalean-verify pairs --root . --config rosettalean.toml
 
 `pairs` treats an `open_sorry` skeleton's placeholder as task state and validates
 its frontmatter against the schema; a `verified` module with a `sorry` is a hard
-failure. The repository currently reports `pairs_checked: 4, violations: []`.
+failure. The repository currently reports `pairs_checked: 4, violations: []`
+(2 `verified`, 2 `open_sorry`).

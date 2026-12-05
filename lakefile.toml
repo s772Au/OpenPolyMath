@@ -9,7 +9,7 @@
 #   theorems.lean      -> library aggregator for the lowercase theorems/ tree
 #   theorems/...       -> paired .lean/.md knowledge modules
 #   OpenPolymath.lean  -> public library entry point
-# Pairing itself is enforced by RosettaLean (mode: pair-sync), not by Lake.
+# Pairing itself is enforced by RosettaLean (mode: verify / rosettalean-verify pairs), not by Lake.
 
 name = "openpolymath"
 defaultTargets = ["theorems", "OpenPolymath"]

@@ -77,7 +77,7 @@ The identity lemma and the symmetric theorem are intentionally part of the publi
 
 ## Verification
 
-The closed-state gate requires a zero `sorry` count. The recorded verification was produced by the RosettaLean composite action (`rosettalean/rosettalean/action@v1`), which runs Lean inside a network-denied Docker sandbox (`sandbox: "docker"`, `allow-local: "false"`).
+The closed-state gate requires a zero `sorry` count. The recorded verification was produced by the RosettaLean composite action (`s772Au/RosettaLean/action`, SHA-pinned in `.github/workflows/`), which runs Lean inside a network-denied Docker sandbox (`sandbox: "docker"`, `allow-local: "false"`).
 
 ```bash
 lake exe cache get
@@ -91,7 +91,7 @@ lake build
 | Mathlib revision | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (Mathlib v4.36.0 tag) |
 | Compilation | exit status 0, no errors, no warnings attributed to unfinished proofs |
 | `sorry` count | 0 (closed gate satisfied) |
-| Verifier | `rosettalean/rosettalean/action@v1` |
+| Verifier | `s772Au/RosettaLean/action` |
 | Report id | `local-verify-seed-amgm-two` (outputs: `verdict`, `checked`, `sorry-count`, `report`) |
 | Verified at | 2026-12-02T06:30:00Z |
 | Network during verification | none; the action restores the Lake/Mathlib cache before running the Docker-sandboxed kernel check |
@@ -116,7 +116,7 @@ Reports are written under `.rosettalean/reports` and are not committed to this r
 | Children | `node:26ec064b9a4e` (Cauchy–Schwarz), `node:ab0b60eab175` (three-variable quadratic mean), `node:becc8b0d1301` (reciprocal sum) |
 | `sorry_subgoals` | empty |
 
-The node is the root of the Day-1 DAG because it is the only node without parents, the only node whose proof is closed, and the shared reduction target of all three children: each child reduces to the completing-the-square pattern proved here. Edge direction follows consumption: a child node depends on its parents, so `node:bb504201ea31` → `node:26ec064b9a4e` means that the Cauchy–Schwarz task is expected to consume this module. The current DAG frontier is the three open children, each with one tracked `sorry` and its own paired markdown file.
+The node is the root of the Day-1 DAG because it is the only node without parents on Day 1, and its completing-the-square reduction is referenced by the remaining open children: `node:26ec064b9a4e` (Cauchy–Schwarz) has since closed with zero `sorry` in Issue `#2` / PR `#3`, while `node:ab0b60eab175` and `node:becc8b0d1301` remain open frontier tasks with one tracked `sorry` each.
 
 ## Attribution
 
@@ -132,4 +132,4 @@ The node is the root of the Day-1 DAG because it is the only node without parent
 
 ## License
 
-The narrative in this file is licensed under [CC BY 4.0](../../LICENSE-DOCS). The paired Lean source is licensed under the [Apache License 2.0](../../LICENSE-CODE). The document is part of [OpenPolymath](https://github.com/OpenPolymath/OpenPolymath) and is attributed to The OpenPolymath Collaboration.
+The narrative in this file is licensed under [CC BY 4.0](../../LICENSE-DOCS). The paired Lean source is licensed under the [Apache License 2.0](../../LICENSE-CODE). The document is part of [OpenPolymath](https://github.com/s772Au/OpenPolyMath) and is attributed to The OpenPolymath Collaboration.

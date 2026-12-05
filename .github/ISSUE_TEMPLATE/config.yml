@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: "RosettaLean protocol repository"
-    url: "https://github.com/rosettalean/rosettalean"
-    about: "Normative upstream protocol, the composite action consumed here as rosettalean/rosettalean/action@v1, and the rosettalean-cli volunteer client. Read it before proposing a protocol change."
+    url: "https://github.com/s772Au/RosettaLean"
+    about: "Normative upstream protocol, the composite action consumed here from s772Au/RosettaLean/action (SHA-pinned in .github/workflows/), and the rosettalean-cli volunteer client. Read it before proposing a protocol change."
   - name: "OpenPolymath security advisory"
-    url: "https://github.com/OpenPolymath/OpenPolyMath/security/advisories/new"
+    url: "https://github.com/s772Au/OpenPolyMath/security/advisories/new"
     about: "Report vulnerabilities privately to the maintainers. Do not open a public issue for a security report."

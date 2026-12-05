@@ -25,7 +25,7 @@ request changes.
 - [ ] The linked issue body carries exactly one `<!-- rosettalean:meta ... -->` block whose `theorem_id`, `lean_file`, `statement` and `source_ref` match this change; the block validates against `spec/schemas/issue-meta.schema.json`.
 - [ ] Every changed `theorems/*/*.lean` file has a same-stem `theorems/*/*.md` pair whose frontmatter uses the current field names: required `id`, `lean_file`, `status`, `source_ref`, `dependencies`, `contributors`, `joint_attribution` and `trajectory_hash`; optional `schema_version: 1`, `title`, `domain` and `formal_statement`.
 - [ ] The paired frontmatter `status` is exactly `verified` or `open_sorry`; a `verified` pair contains zero `sorry` and zero `admit`, and an `open_sorry` pair declares its single tracked `sorry` and is not presented as verified.
-- [ ] The verification ran through `rosettalean/rosettalean/action@v1` in CI, and the local check `rosettalean-cli verify-local --repo . --files <changed Lean files> --verifier-backend local --allow-local-sandbox` was run with its output pasted below.
+- [ ] The verification ran through `s772Au/RosettaLean/action` (SHA-pinned in `.github/workflows/verify.yml`) in CI, and the local check `rosettalean-cli verify-local --repo . --files <changed Lean files> --verifier-backend local --allow-local-sandbox` (or `--verifier-backend docker` when Docker + verifier image are available) was run with its output pasted below.
 - [ ] If the issue was claimed through the volunteer client, the claim used `rosettalean-cli run --issue <issue-number> --verifier-backend local` (or the equivalent `/claim` comments) and did not bypass the confirmed lease.
 - [ ] The change introduces no admission violation from the upstream `spec/security.md`: no new `axiom`, no `native_decide`, no compile-time execution and no proof placeholders inside a `verified` pair.
 - [ ] The change is text only: no binary artifacts, no compiled Lean output, no engine code and no vendored protocol tools; ordinary contributor pull requests do not modify the protected protocol files.
@@ -43,7 +43,7 @@ form is:
 rosettalean-cli verify-local --repo . --files <changed Lean files> --verifier-backend local --allow-local-sandbox
 ```
 
-CI runs the same admission pipeline through `rosettalean/rosettalean/action@v1`.
+CI runs the full network-denied `DockerSandbox` admission pipeline through `s772Au/RosettaLean/action` (SHA-pinned in `.github/workflows/verify.yml`).
 
 ## AI-contribution disclosure
 

@@ -16,7 +16,7 @@ body:
         over project-layer nodes of `statement_size / (statement_size + proof_size + 1)`;
         every downstream node that gains an
         edge must be rechecked with `rosettalean-cli verify-local` or by the
-        `rosettalean/rosettalean/action@v1` pull-request check. Trivial
+        `s772Au/RosettaLean/action` pull-request check (SHA-pinned in `.github/workflows/`). Trivial
         identities and renaming wrappers are rejected automatically.
 
         `rosettalean-cli` lists candidate issues by the `status:open` label and

@@ -39,7 +39,7 @@ List open work with the CLI:
 
 ~~~bash
 rosettalean-cli status --limit 5
-rosettalean-cli run --issue 42 --verifier-backend local --dry-run
+rosettalean-cli run --issue 3 --verifier-backend local --dry-run
 ~~~
 
 `status` prints your redacted worker configuration and the candidate issues; `run`
@@ -53,10 +53,10 @@ contains exactly one machine-readable block:
 
 ~~~html
 <!-- rosettalean:meta
-theorem_id: openpolymath.seed_inequalities.cauchy_schwarz
-lean_file: theorems/seed_inequalities/cauchy_schwarz.lean
-statement: "∀ a b c d : ℝ, (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)"
-source_ref: "Hardy, Littlewood & Pólya, Inequalities, 2nd ed. (1952), Chapter II."
+theorem_id: openpolymath.seed_inequalities.three_sq
+lean_file: theorems/seed_inequalities/three_sq.lean
+statement: "∀ a b c : ℝ, (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)"
+source_ref: "Mitrinović, D. S., Pečarić, J. E., & Volenec, V. — Recent Advances in Inequalities (1993), §1."
 -->
 ~~~
 
@@ -95,15 +95,15 @@ Only after confirmation may you start inference, fork, or push. If work exceeds
 half the lease, post:
 
 ~~~text
-/renew <worker-id> <ISO-8601 UTC>
+/renew <worker-id> [until <ISO-8601 UTC>]
 ~~~
 
-If you stop, post `/release` to clear your claim immediately. When the pull request
-is open, post the terminal comment `/done <PR-number>` and let the referee remove the
-`claimed` label on merge. The CLI performs the same sequence:
+If you stop, post `/release <worker-id>` to clear your claim immediately. When the pull request
+is open, post the terminal comment `/done <PR-number>` and let the maintainer/attribution workflow
+update issue labels on merge. The automated worker performs the same sequence (when configured with a translator model):
 
 ~~~bash
-rosettalean-cli run --issue 42 --verifier-backend local
+rosettalean-cli run --issue 3 --verifier-backend local
 ~~~
 
 Claim rules that you are agreeing to:
@@ -114,7 +114,7 @@ Claim rules that you are agreeing to:
 - **At most 3 active claims per user**, from
   `[claims].max_active_claims_per_user`. The fourth claim is refused until one is
   released or expires.
-- **Release the claim** if you change your mind. `/release` clears it immediately; a
+- **Release the claim** if you change your mind. `/release <worker-id>` clears it immediately; a
   referee bot also removes the label on expiry.
 - **Do not force a live claim.** Wait for expiry, pick another task, or comment
   on the issue. The deterministic first-come rule means a lost race is visible,
@@ -152,7 +152,7 @@ patience on the first download.
    compilation:
 
    ~~~bash
-   git clone https://github.com/OpenPolymath/OpenPolyMath
+   git clone https://github.com/s772Au/OpenPolyMath
    cd OpenPolyMath
    lake exe cache get
    lake build
@@ -162,28 +162,37 @@ patience on the first download.
    in:
 
    ~~~bash
-   lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+   lake env lean theorems/seed_inequalities/three_sq.lean
    ~~~
 
    When the file has no `sorry`, it must exit 0 with no warnings about
    `declaration uses 'sorry'`. When it is an open task, exactly one such
    warning is expected.
 
-4. **Optionally install the worker CLI** (`rosettalean-cli`, the RosettaLean
-   volunteer client). The configuration is local-only and redacted when printed:
+4. **Optionally install the RosettaLean CLI tools** (`rosettalean-cli` and
+   `rosettalean-verify`) from [`s772Au/RosettaLean`](https://github.com/s772Au/RosettaLean)
+   (e.g., `pip install -e ../RosettaLean` from a sibling checkout, or
+   `pip install git+https://github.com/s772Au/RosettaLean.git`). The worker
+   configuration is local-only and redacted when printed:
 
    ~~~bash
    rosettalean-cli init --token "$GH_TOKEN" --login <your-login> \
-       --owner OpenPolymath --repo OpenPolyMath --verifier-backend local
+       --owner s772Au --repo OpenPolyMath --verifier-backend local
    rosettalean-cli status --limit 5
    rosettalean-cli verify-local --repo . \
-       --files theorems/seed_inequalities/cauchy_schwarz.lean \
+       --files theorems/seed_inequalities/three_sq.lean \
        --verifier-backend local --allow-local-sandbox
    ~~~
 
-   `verify-local` runs the admission pipeline locally; it is the same check
-   the pull-request workflow runs. If the CLI is unavailable, the browser flow
-   works exactly the same: claim in the issue, then open a pull request.
+   `verify-local` with `--verifier-backend local --allow-local-sandbox` runs the
+   static, pair, and host `LocalSandbox` (`network_enforced: false`) checks as a
+   fast local feedback loop (skipping the container-only `#rosettalean_type`
+   audit). To mirror CI's network-denied `DockerSandbox` locally, build the
+   `rosettalean/verifier:0.1.0` image from `s772Au/RosettaLean`'s
+   `verifier/Dockerfile`, run `chmod -R a+rX .lake` so UID 1000 can read cached
+   `.olean` files, and invoke `verify-local --verifier-backend docker` without
+   `--allow-local-sandbox`. If the CLI is unavailable, the browser flow works
+   too: claim in the issue, then open a pull request from your fork.
 
 **Offline note.** CI verifies with a network-denied sandbox. Your local compile
 may download the cache once, but the proof itself must not depend on network
@@ -233,13 +242,13 @@ A realistic open-task frontmatter block:
 ~~~yaml
 ---
 schema_version: 1
-id: openpolymath.seed_inequalities.cauchy_schwarz
-title: Two-dimensional Cauchy-Schwarz inequality
+id: openpolymath.seed_inequalities.three_sq
+title: Three-variable quadratic-mean inequality
 domain: seed_inequalities
-lean_file: theorems/seed_inequalities/cauchy_schwarz.lean
+lean_file: theorems/seed_inequalities/three_sq.lean
 status: open_sorry
-source_ref: "Hardy, Littlewood & Pólya, Inequalities, 2nd ed. (1952), Chapter II."
-formal_statement: "∀ a b c d : ℝ, (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)"
+source_ref: "Mitrinović, D. S., Pečarić, J. E., & Volenec, V. — Recent Advances in Inequalities (1993), §1."
+formal_statement: "∀ a b c : ℝ, (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)"
 dependencies:
   - name: Mathlib
     layer: infrastructure
@@ -311,7 +320,7 @@ exactly the wheel the protocol is designed to spin.
 1. **Branch** from the latest `main`:
 
    ~~~bash
-   git switch -c prove-sorry/42-cauchy-schwarz
+   git switch -c prove-sorry/3-three-sq
    ~~~
 
    Use `prove-sorry/<issue>-<topic>`, `formalize/<topic>`,
@@ -324,29 +333,31 @@ exactly the wheel the protocol is designed to spin.
 3. **Verify locally:**
 
    ~~~bash
-   lake env lean theorems/seed_inequalities/cauchy_schwarz.lean
+   lake env lean theorems/seed_inequalities/three_sq.lean
+   rosettalean-verify pairs --root . --config rosettalean.toml
    rosettalean-cli verify-local --repo . \
-       --files theorems/seed_inequalities/cauchy_schwarz.lean \
+       --files theorems/seed_inequalities/three_sq.lean \
        --verifier-backend local --allow-local-sandbox
    ~~~
 
-   A clean local verification is not a substitute for CI, but it saves review
-   time.
+   A clean local verification (`LocalSandbox`) is a fast preflight check, not a
+   substitute for CI's network-denied `DockerSandbox` check (or pass
+   `--verifier-backend docker` locally if you have built the verifier image).
 
 4. **Commit with a sign-off** (see §8):
 
    ~~~bash
-   git commit -s -m "prove: close cauchy_schwarz_two (issue #42)"
+   git commit -s -m "prove: close three_sq_inequality (issue #3)"
    ~~~
 
 5. **Open the pull request** and fill the checklist in §7. Link the issue with
-   `Closes #42`. Describe the proof idea, the exact theorem names, the axioms
+   `Closes #3`. Describe the proof idea, the exact theorem names, the axioms
    output, and any AI assistance.
 
 6. **Submit with the worker (optional):**
 
    ~~~bash
-   rosettalean-cli run --issue 42 --verifier-backend local
+   rosettalean-cli run --issue 3 --verifier-backend local
    ~~~
 
    `run` claims, translates, verifies locally and opens the pull request. Do

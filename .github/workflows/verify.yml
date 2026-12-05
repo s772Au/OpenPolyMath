@@ -20,7 +20,10 @@ name: Verify
 
 permissions:
   contents: read
-  pull-requests: read
+  # pull-requests: write lets same-repo PRs receive RosettaLean's attribution
+  # preview comment; GitHub automatically scopes fork PR GITHUB_TOKENs to
+  # read-only, which attribution-comment-mode: "best-effort" handles gracefully.
+  pull-requests: write
 
 concurrency:
   group: "verify-${{ github.event.pull_request.number || github.sha }}"
@@ -72,11 +75,11 @@ jobs:
             echo ""
             echo "| Standard output | Value |"
             echo "| --- | --- |"
-            echo "| verdict | `${VERDICT:-not-run}` |"
-            echo "| checked | `${CHECKED:-not-run}` |"
-            echo "| sorry-count | `${SORRY_COUNT:-not-run}` |"
-            echo "| changed-paths | `${CHANGED_PATHS:-not-run}` |"
-            echo "| report | `${REPORT:-not-run}` |"
+            printf '| verdict | `%s` |\n' "${VERDICT:-not-run}"
+            printf '| checked | `%s` |\n' "${CHECKED:-not-run}"
+            printf '| sorry-count | `%s` |\n' "${SORRY_COUNT:-not-run}"
+            printf '| changed-paths | `%s` |\n' "${CHANGED_PATHS:-not-run}"
+            printf '| report | `%s` |\n' "${REPORT:-not-run}"
             echo ""
             echo "The RosettaLean verdict is the enforcing signal; this table is presentational."
           } >> "${GITHUB_STEP_SUMMARY}"

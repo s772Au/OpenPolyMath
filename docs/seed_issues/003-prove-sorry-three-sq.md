@@ -66,7 +66,7 @@ One to three focused hours plus about thirty minutes of review. The direct closu
 - [x] I will open a pull request that links this issue within `[claims].ttl_hours = 2` and posts `/done <PR-number> <worker-id>` when it is open.
 - [x] I will not add binary artifacts, engine code or unrelated changes to this task.
 
-The volunteer client path is `rosettalean-cli run --issue 3 --verifier-backend local`; it performs the same `/claim` sequence automatically. Local admission is `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/three_sq.lean --verifier-backend local --allow-local-sandbox`, and CI admission is the composite action `rosettalean/rosettalean/action@v1`. At most `[claims].max_active_claims_per_user = 3` claims may be active per contributor, and a released or expired claim is re-established with a fresh `/claim <worker-id>`. Coordinate with issue #6 before rewriting the proof script in a way that changes the hint pattern.
+The volunteer client path is `rosettalean-cli run --issue 3 --verifier-backend local`; it performs the same `/claim` sequence automatically. Local admission is `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/three_sq.lean --verifier-backend local --allow-local-sandbox`, and CI admission is the SHA-pinned composite action `s772Au/RosettaLean/action`. At most `[claims].max_active_claims_per_user = 3` claims may be active per contributor, and a released or expired claim is re-established with a fresh `/claim <worker-id>`. Coordinate with issue #6 before rewriting the proof script in a way that changes the hint pattern.
 
 ### Contributor license acknowledgement
 

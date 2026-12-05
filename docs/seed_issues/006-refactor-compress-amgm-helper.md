@@ -36,7 +36,7 @@ dependencies:
 
 ### Target Lean files
 
-`theorems/seed_inequalities/amgm_two.lean` (the closed root: add the helper and rewire the closed proof). After the closures of #2, #3 and #4, the same helper is consumed by `theorems/seed_inequalities/cauchy_schwarz.lean`, `theorems/seed_inequalities/three_sq.lean` and `theorems/seed_inequalities/reciprocal_sum.lean`. The refactor lands in two steps: the root rewrite can be proposed immediately, while the three downstream rewrites are blocked until their `[Prove-Sorry]` closures merge.
+`theorems/seed_inequalities/amgm_two.lean` (the closed root: add the helper and rewire the closed proof). After the closures of #2 (already merged and verified in PR `#3`), #3 and #4, the same helper is consumed by `theorems/seed_inequalities/cauchy_schwarz.lean`, `theorems/seed_inequalities/three_sq.lean` and `theorems/seed_inequalities/reciprocal_sum.lean`. The refactor lands in two steps: the root rewrite can be proposed immediately, while the downstream rewrites for #3 and #4 wait until their `[Prove-Sorry]` closures merge.
 
 ### Repeated proof pattern
 
@@ -80,11 +80,11 @@ The refactor adds no Proof DAG node: it changes proof terms and frontmatter attr
 
 ### Downstream recheck plan
 
-1. Wait for #2, #3 and #4 to merge; the refactor pull request is opened only against a branch where all four pairs compile with zero `sorry`.
+1. Wait for #2 (already closed in PR `#3`), #3 and #4 to merge; the refactor pull request is opened only against a branch where all four pairs compile with zero `sorry`.
 2. Restore the pinned cache (`lake exe cache get`) and compile each changed file with `lake env lean`; then run `rosettalean-cli verify-local --repo . --files theorems/seed_inequalities/amgm_two.lean --verifier-backend local --allow-local-sandbox` and confirm a fresh zero-`sorry` report for the changed paths.
 3. Confirm the four `.lean`/`.md` pairs and their canonical frontmatter (`id`, `lean_file`, `status`, `source_ref`, `dependencies`, `contributors`, `joint_attribution`, `trajectory_hash`) are consistent, and update the `.md` `status` fields in the same pull request.
 4. Re-measure the compression report against the 0.23 estimate; if the measured gain falls below 0.15 the task is rejected by the gate and the pull request is closed rather than merged.
-5. Run `lake build` and confirm no binary artifacts are committed; then let the attribution pass of `rosettalean/rosettalean/action@v1` regenerate contributors, papers and the SBOM from the new proof terms. Never hand-edit those generated artifacts.
+5. Run `lake build` and confirm no binary artifacts are committed; then let the attribution pass of `s772Au/RosettaLean/action` regenerate contributors, `AUTHORS.md`, `trajectories/index.toml` and per-pair SBOMs from the new proof terms. Never hand-edit generated anchor blocks.
 6. Confirm the full run stays inside the 60-minute workflow timeout and that no workflow or configuration file was touched by the refactor.
 
 ### Compression gate
@@ -92,7 +92,7 @@ The refactor adds no Proof DAG node: it changes proof terms and frontmatter attr
 - [x] Compression threshold: the measured gain is at least [rsi].min_compression_gain (0.15) on ast_statement_ratio, and the evidence above proves the counts.
 - [x] Downstream recheck: every Proof DAG node that gains an edge from this refactor is listed in the recheck plan and will be re-verified after the abstraction lands.
 
-The task is claimed through the `/claim` protocol; `rosettalean-cli run --issue 6 --verifier-backend local` replays the same claim sequence locally, while CI admission is the composite action `rosettalean/rosettalean/action@v1`.
+The task is claimed through the `/claim` protocol; `rosettalean-cli run --issue 6 --verifier-backend local` replays the same claim sequence locally, while CI admission is the SHA-pinned composite action `s772Au/RosettaLean/action`.
 
 ### Contributor license acknowledgement
 
