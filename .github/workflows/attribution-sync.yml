@@ -41,7 +41,7 @@ jobs:
       - name: Recompute attribution through RosettaLean
         id: rosetta
         # Pinned to immutable RosettaLean Commit SHA (Contract v1.2).
-        uses: s772Au/RosettaLean/action@9dc83e7b18db5c2a37e352486847f5376c43bec9
+        uses: s772Au/RosettaLean/action@306f94b1f67351c7cbcaf09e442f9d50012c24a1
         with:
           mode: "attribution-sync"
           config: rosettalean.toml
