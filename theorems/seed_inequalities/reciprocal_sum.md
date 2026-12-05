@@ -1,11 +1,11 @@
 ---
 schema_version: 1
 id: openpolymath.seed_inequalities.reciprocal_sum
-title: "Reciprocal-sum inequality for three positive reals"
+title: Reciprocal-sum inequality for three positive reals
 domain: seed_inequalities
 lean_file: theorems/seed_inequalities/reciprocal_sum.lean
 status: verified
-source_ref: "Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952), Chapter II, §2.4 (harmonic-geometric-arithmetic mean chain)."
+source_ref: Hardy, G. H., Littlewood, J. E., & Pólya, G. — Inequalities, 2nd edition (Cambridge University Press, 1952), Chapter II, §2.4 (harmonic-geometric-arithmetic mean chain).
 formal_statement: "∀ a b c : ℝ, 0 < a → 0 < b → 0 < c → (a + b + c) * (1 / a + 1 / b + 1 / c) ≥ 9"
 dependencies:
   - name: Mathlib
@@ -17,24 +17,24 @@ dependencies:
     module: theorems.seed_inequalities.amgm_two
     kind: theorem
 contributors:
-- name: s772Au
-  handle: s772Au
-  email: s772Au@users.noreply.github.com
-  score: 59.88
-  contributions:
-  - declaration: OpenPolymath.SeedInequalities.reciprocal_sum_three
-    weight: 90.91
-- name: OpenPolymath Bootstrap
-  handle: bot
-  email: bot@openpolymath.local
-  score: 40.12
-  contributions:
-  - declaration: OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq
-    weight: 60.0
-  - declaration: OpenPolymath.SeedInequalities.reciprocal_sum_three
-    weight: 0.91
+  - name: s772Au
+    handle: s772Au
+    email: s772Au@users.noreply.github.com
+    score: 59.88
+    contributions:
+      - declaration: OpenPolymath.SeedInequalities.reciprocal_sum_three
+        weight: 90.91
+  - name: OpenPolymath Bootstrap
+    handle: bot
+    email: bot@openpolymath.local
+    score: 40.12
+    contributions:
+      - declaration: OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq
+        weight: 60.0
+      - declaration: OpenPolymath.SeedInequalities.reciprocal_sum_three
+        weight: 0.91
 trajectory_hash: sha256:0a7ba3a70b325a96dd9fbdef0817d51e49e7a19d41979852061a7ddea41ccf77
-joint_attribution: "The OpenPolymath Collaboration"
+joint_attribution: The OpenPolymath Collaboration
 ---
 
 # Reciprocal-sum inequality for three positive reals
