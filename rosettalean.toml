@@ -1,7 +1,7 @@
 # =============================================================================
 # rosettalean.toml — OpenPolymath project manifest
 # =============================================================================
-# Schema: RosettaLean/spec/schemas/rosettalean.schema.json (Contract v1.2).
+# Schema: RosettaLean/spec/schemas/rosettalean.schema.json (Contract v1.1).
 # Validate: rosettalean-verify manifest --config rosettalean.toml
 # =============================================================================
 
@@ -11,7 +11,7 @@ schema_version = "1.0"
 name = "openpolymath"
 description = "OpenPolymath: a zero-server, GitHub-native mathematical research network built on paired Lean 4 and natural-language artifacts."
 joint_attribution = "The OpenPolymath Collaboration"
-homepage = "https://github.com/OpenPolymath/OpenPolyMath"
+homepage = "https://github.com/s772Au/OpenPolyMath"
 license = "Apache-2.0"
 
 [lean]
@@ -31,7 +31,7 @@ claim_label = "claimed"
 open_label = "status:open"
 verified_label = "status:verified"
 require_maintainer_for_protected_files = true
-maintainer_handles = ["OpenPolymath"]
+maintainer_handles = ["s772Au"]
 protected_files = [
   ".github/**",
   ".lake/**",

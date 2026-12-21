@@ -14,9 +14,11 @@ mathematics from the literature, pair each result with a kernel-checked Lean 4 p
 natural-language exposition, and publish it with machine-computed attribution. Everything runs
 on GitHub Issues, pull requests, and Actions: there is no database, no daemon, no private server.
 
-> **Current slice status (post-Issue #2).** Two seed theorems are closed and verified with zero
-> `sorry` (`amgm_two` and `cauchy_schwarz`, closed in Issue `#2` / PR `#3`), and two open,
-> claimable `[Prove-Sorry]` seeds remain (`three_sq`, `reciprocal_sum`). Read
+> **Current slice status (post-Issue #4 and #6).** All four seed theorems are closed and
+> verified with zero `sorry`: the slice is **four verified / 0 `open_sorry`**. `amgm_two` was the seed in Issue `#1`.
+> `cauchy_schwarz` closed in Issue `#2` / PR `#3`; `three_sq` in Issue `#4` / PR `#5`; and
+> `reciprocal_sum` in Issue `#6` / PR `#7`. Import `OpenPolymath` to use all six declarations.
+> The RSI and compression examples are proposals. See [open issues](https://github.com/s772Au/OpenPolyMath/issues) for live tasks. Read
 > [`docs/DAY1-SLICE.md`](docs/DAY1-SLICE.md) and the
 > [verification record](docs/VERIFICATION.md).
 
@@ -307,12 +309,9 @@ repository's attribution workflow on every merge.
 
 ~~~yaml
 contributors:
-  - name: Day-1 Vertical Slice Contributors
-    handle: OpenPolymath
-    score: 60.0
-  - name: RosettaLean Verification Maintainers
-    handle: RosettaLean
-    score: 40.0
+  - name: OpenPolymath Bootstrap
+    handle: bot
+    score: 100.0
 joint_attribution: The OpenPolymath Collaboration
 ~~~
 
@@ -380,16 +379,17 @@ artifacts stay stable across operating systems.
 
 ## 9. The vertical slice
 
-The slice is a deliberate **demonstration**, not a claim of new mathematics: two completed pairs
-(`amgm_two` from Day 1 and `cauchy_schwarz` closed in Issue `#2` / PR `#3`) prove the protocol
-end-to-end, and two open pairs remain claimable.
+The slice is a deliberate **demonstration**, not a claim of new mathematics: all four seed pairs
+(`amgm_two` from Day 1; `cauchy_schwarz` closed in Issue `#2` / PR `#3`; `three_sq` in Issue `#4`
+/ PR `#5`; `reciprocal_sum` in Issue `#6` / PR `#7`) prove the protocol end-to-end with zero
+`sorry`, and no open pair remains claimable.
 
 | Pair id | Lean declaration | Status | Lean file |
 | --- | --- | --- | --- |
 | `openpolymath.seed_inequalities.amgm_two` | `OpenPolymath.SeedInequalities.two_mul_mul_le_sq_add_sq` | **verified**, zero `sorry` | [`amgm_two.lean`](theorems/seed_inequalities/amgm_two.lean) |
 | `openpolymath.seed_inequalities.cauchy_schwarz` | `OpenPolymath.SeedInequalities.cauchy_schwarz_two` | **verified**, zero `sorry` (Issue `#2`) | [`cauchy_schwarz.lean`](theorems/seed_inequalities/cauchy_schwarz.lean) |
-| `openpolymath.seed_inequalities.three_sq` | `OpenPolymath.SeedInequalities.three_sq_inequality` | `open_sorry`, one `sorry` | [`three_sq.lean`](theorems/seed_inequalities/three_sq.lean) |
-| `openpolymath.seed_inequalities.reciprocal_sum` | `OpenPolymath.SeedInequalities.reciprocal_sum_three` | `open_sorry`, one `sorry` | [`reciprocal_sum.lean`](theorems/seed_inequalities/reciprocal_sum.lean) |
+| `openpolymath.seed_inequalities.three_sq` | `OpenPolymath.SeedInequalities.three_sq_inequality` | **verified**, zero `sorry` (Issue `#4`) | [`three_sq.lean`](theorems/seed_inequalities/three_sq.lean) |
+| `openpolymath.seed_inequalities.reciprocal_sum` | `OpenPolymath.SeedInequalities.reciprocal_sum_three` | **verified**, zero `sorry` (Issue `#6`) | [`reciprocal_sum.lean`](theorems/seed_inequalities/reciprocal_sum.lean) |
 
 - The six task fixtures — a `[Formalize]`, three `[Prove-Sorry]`, a `[Conjecture-RSI]`, and a
   `[Refactor-Compress]` — live in [`docs/seed_issues/`](docs/seed_issues/README.md) (`002`
@@ -484,5 +484,6 @@ clone with free-tier CI.
 - [`docs/seed_issues/README.md`](docs/seed_issues/README.md) — six seed task fixtures;
   [`LICENSE-CODE`](LICENSE-CODE) and [`LICENSE-DOCS`](LICENSE-DOCS) — license texts.
 
-**Start here if you want to contribute:** claim one `[Prove-Sorry]` issue, close one `sorry`,
-and let the pipeline do the rest. The network is the product; the repository is the record.
+**Getting started** · Check the [issue queue](https://github.com/s772Au/OpenPolyMath/issues)
+for an unclaimed task. If the queue is empty, propose a literature-backed theorem
+with the [Formalize form](https://github.com/s772Au/OpenPolyMath/issues/new?template=01-formalize.yml).

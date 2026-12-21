@@ -149,10 +149,11 @@ retired commands must not be reintroduced into these fixtures or into the issue 
 ## The Day-1 content map
 
 The three `[Prove-Sorry]` fixtures correspond one-to-one with the three Day-1 child
-Lean modules ([cauchy_schwarz.lean](../../theorems/seed_inequalities/cauchy_schwarz.lean) —
-now **closed and verified** via live Issue `#2` / PR `#3` (`69202e8`) — plus the two
-remaining open tasks [three_sq.lean](../../theorems/seed_inequalities/three_sq.lean) and
-[reciprocal_sum.lean](../../theorems/seed_inequalities/reciprocal_sum.lean)); the
+Lean modules: [cauchy_schwarz.lean](../../theorems/seed_inequalities/cauchy_schwarz.lean)
+closed via Issue `#2` / PR `#3` (`69202e8`), [three_sq.lean](../../theorems/seed_inequalities/three_sq.lean)
+closed via Issue `#4` / PR `#5` (`7ca55d5`), and
+[reciprocal_sum.lean](../../theorems/seed_inequalities/reciprocal_sum.lean) closed via
+Issue `#6` / PR `#7` (`b32b841`), all with zero `sorry`; the
 `[Conjecture-RSI]` fixture corresponds to the reciprocal-sum node, which it proposes
 as a bridge; and the `[Refactor-Compress]` fixture proposes lifting the
 completing-the-square helper out of

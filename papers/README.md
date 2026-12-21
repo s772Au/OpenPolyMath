@@ -7,7 +7,7 @@ This directory holds the generated research reports of OpenPolymath and the mach
 - **Written from repository state only.** Every `.md` in this directory except this README and `sbom/README.md` is a slice report rendered from theorem frontmatter, the Proof DAG artifacts, the verification reports, the trajectory index and the SBOM. The Proof DAG and attribution stage is provided by the RosettaLean composite action `s772Au/RosettaLean/action` (SHA-pinned in `.github/workflows/`), which automatically regenerates paired `.md` frontmatter, `AUTHORS.md`, `trajectories/index.toml`, and per-pair `papers/sbom/<domain>__<stem>.toml` artifacts; slice reports like `2026_seed-inequalities.md` summarize that verified state.
 - **Never hand-edit generated files.** Edits to generated SBOMs (`papers/sbom/<domain>__<stem>.toml`) or `trajectories/index.toml` inside anchors are overwritten on the next run. Pull requests that tamper with generated artifacts are closed rather than merged.
 - **Corrections go upstream.** To change a paper, change its inputs: the paired theorem Markdown frontmatter under `theorems/`, the verification report inputs, `rosettalean.toml`, or `trajectories/index.toml`. The paper is a pure function of those inputs.
-- **Reports, not claims.** A paper records what the repository has verified at a timestamp; it never announces a result that is not already `status: verified` in a paired file. A `draft` paper may also enumerate open `open_sorry` tasks as pending work, never as results.
+- **Reports, not claims.** A paper records what the repository has verified at a timestamp; it never announces a result that is not already `status: verified` in a paired file. A `draft` paper may also enumerate open tasks as pending work, never as results.
 - **Slice report naming.** One paper summarizes a domain, named `YYYY_<domain-slug>.md`. The current slice report is [`2026_seed-inequalities.md`](2026_seed-inequalities.md).
 
 ## Paper frontmatter
@@ -19,7 +19,7 @@ Each generated paper begins with YAML frontmatter. It is repository-generated me
 | `schema_version` | integer | `1` (canonical integer form). |
 | `id` | string | Stable lowercase identifier, e.g. `openpolymath.papers.seed_inequalities_2026`. |
 | `title` | string | Human-readable paper title. |
-| `status` | string | `draft` for a slice with open pairs, `verified` once every pair it reports is verified; this slice report is `draft` at 2 verified / 2 `open_sorry`. |
+| `status` | string | `draft` for a slice with open pairs, `verified` once every pair it reports is verified; this slice report is `verified` at 4 verified / 0 `open_sorry`. |
 | `source_ref` | string | Where the reported results come from, e.g. the paired seed files under `theorems/seed_inequalities/`. |
 | `dependencies` | list | `{name, layer}` entries with `layer` in `infrastructure` or `project`. |
 | `contributors` | list | Score-descending individuals with `name` and `score`; the generated block mirrors the verified result. |
@@ -31,7 +31,7 @@ The YAML block must parse with a standard YAML 1.1/1.2 loader; the collector par
 ## Contributorship
 
 - The contributor block is computed from the Proof DAG and the weights in `rosettalean.toml` `[attribution.weights]`. Individual entries are ordered by descending score; the joint attribution line **The OpenPolymath Collaboration** is always last and never carries a numeric score.
-- A paper mirrors the contributor block of the verified node it reports on. For the Day-1 slice that is the closed seed block: Day-1 Vertical Slice Contributors (60.0), RosettaLean Verification Maintainers (40.0), then the joint attribution.
+- For a single result, copy its verified contributor scores. For the four-pair seed report, give each pair equal weight and divide each contributor’s total by four. This yields OpenPolymath Bootstrap (56.14) and s772Au (43.86), followed by the joint attribution.
 - The paper itself grants no additional attribution. Contributorship of the paper follows contributorship of the verified formalization.
 - Mathlib authors are cited in the SBOM as a software dependency only. They are not contributors of this paper or of any OpenPolymath theorem artifact.
 

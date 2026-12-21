@@ -28,7 +28,7 @@ joint_attribution: The OpenPolymath Collaboration
 
 > **Status:** closed · **Branch:** `seed_inequalities` · **Proof DAG node:** `node:bb504201ea31` · **Verification report:** `local-verify-seed-amgm-two`
 >
-> This file is the human-readable pair of the Lean module `theorems/seed_inequalities/amgm_two.lean`. The module is verified with zero `sorry` clauses and is the root of the Day-1 Proof DAG; the generated slice report is [Day-1 Vertical Slice: Seed Inequalities](../../papers/2026_seed-inequalities.md).
+> This file is the human-readable pair of the Lean module `theorems/seed_inequalities/amgm_two.lean`. The module is verified with zero `sorry` clauses and is the parent of the three-square and reciprocal-sum results; the generated slice report is [Day-1 Vertical Slice: Seed Inequalities](../../papers/2026_seed-inequalities.md).
 
 ## Statement
 
@@ -71,7 +71,7 @@ The module contains exactly three declarations. All three are in `OpenPolymath.S
 | Declaration | Kind | Statement | Proof terminator | Role |
 |-------------|------|-----------|------------------|------|
 | `sq_add_sq_sub_two_mul` | lemma | `x ^ 2 + y ^ 2 - 2 * x * y = (x - y) ^ 2` | `ring` | Canonical completing-the-square identity; kept as the reusable rewrite for downstream reductions. It is not a proof dependency of the two corollaries below, which close directly from `sq_nonneg`. |
-| `two_mul_mul_le_sq_add_sq` | theorem | `2 * x * y ≤ x ^ 2 + y ^ 2` | `nlinarith [sq_nonneg (x - y)]` | Primary statement and the payload consumed by the three child nodes of the Proof DAG. |
+| `two_mul_mul_le_sq_add_sq` | theorem | `2 * x * y ≤ x ^ 2 + y ^ 2` | `nlinarith [sq_nonneg (x - y)]` | Primary statement and the payload consumed by the two project-dependency children (`three_sq` and `reciprocal_sum`). |
 | `sq_add_sq_ge_two_mul_mul` | theorem | `x ^ 2 + y ^ 2 ≥ 2 * x * y` | `linarith [two_mul_mul_le_sq_add_sq x y]` | Symmetric orientation of the same inequality, for consumers that read the sum of squares on the left-hand side. |
 
 The identity lemma and the symmetric theorem are intentionally part of the public surface even though the Day-1 slice does not need them: they let later nodes state their reductions in the orientation that matches the human anchor, without re-deriving either direction.
@@ -114,18 +114,17 @@ Reports are written under `.rosettalean/reports` and are not committed to this r
 |-------|-------|
 | Node | `node:bb504201ea31` |
 | Parents | none |
-| Children | `node:26ec064b9a4e` (Cauchy–Schwarz), `node:ab0b60eab175` (three-variable quadratic mean), `node:becc8b0d1301` (reciprocal sum) |
+| Project dependents | `node:ab0b60eab175` (`three_sq`), `node:becc8b0d1301` (`reciprocal_sum`) |
 | `sorry_subgoals` | empty |
 
-The node is the root of the Day-1 DAG because it is the only node without parents on Day 1, and its completing-the-square reduction is referenced by the remaining open children: `node:26ec064b9a4e` (Cauchy–Schwarz) has since closed with zero `sorry` in Issue `#2` / PR `#3`, while `node:ab0b60eab175` and `node:becc8b0d1301` remain open frontier tasks with one tracked `sorry` each.
+The node is the root of the project-dependency subgraph because it has no project parents. Its pairwise inequality is consumed by `node:ab0b60eab175` (`three_sq`, Issue `#4` / PR `#5`) and `node:becc8b0d1301` (`reciprocal_sum`, Issue `#6` / PR `#7`). The third Day-1 variant, `node:26ec064b9a4e` (Cauchy–Schwarz), closed with zero `sorry` as a standalone node over Mathlib in Issue `#2` / PR `#3` and is not a project-dependent child of this node.
 
 ## Attribution
 
 <!-- rosettalean:attribution:begin -->
 | Order | Contributor | Score |
 |:-----:|-------------|------:|
-| 1 | Day-1 Vertical Slice Contributors (@OpenPolymath) | 60.0 |
-| 2 | RosettaLean Verification Maintainers (@RosettaLean) | 40.0 |
+| 1 | OpenPolymath Bootstrap (@bot) | 100.0 |
 | — | **The OpenPolymath Collaboration** (joint attribution, always last) | — |
 
 **Auto-generated block — do not edit.** Individual contributors are emitted in descending score order by RosettaLean's Proof DAG attribution engine; the joint attribution is appended after them from `rosettalean.toml` `[project].joint_attribution`. Hand edits fail admission.

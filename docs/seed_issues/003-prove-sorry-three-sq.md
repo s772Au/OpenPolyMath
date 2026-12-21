@@ -7,6 +7,10 @@ demo_issue: 3
 documentation_only: true
 -->
 
+> **Fixture note:** this body is the original Day-1 task text for the issue form. The
+> task closed in Issue `#4` / PR `#5` (`7ca55d5`) with zero `sorry`; it is retained as
+> a documentation rendering, not an open claim.
+
 ### Theorem id
 
 `openpolymath.seed_inequalities.three_sq` — the stable paired-file id, equal to the `id` value in the paired Markdown frontmatter.

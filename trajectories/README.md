@@ -5,7 +5,7 @@ This directory holds the machine-readable record of verified proof trajectories.
 ## Inclusion policy
 
 - **Verified closed proofs only.** A pair may enter `trajectories/index.toml` only when its frontmatter says `status: verified`, its kernel check recorded zero `sorry`, and its trajectory file is present and hash-matching. Trajectories are appended by the repository attribution workflow; they are never created by hand.
-- **Pending items are issues, not trajectories.** Open pairs with tracked `sorry` clauses are backlog tasks: they live in their paired Markdown files, in GitHub issues filed from the `[Prove-Sorry]` form, and in the paper's pending table. The two remaining open children (`three_sq` and `reciprocal_sum`) are therefore **not** in the index.
+- **Pending items are issues, not trajectories.** An open pair with a tracked `sorry` clause is a backlog task: it lives in its paired Markdown file, in the GitHub issue filed from the `[Prove-Sorry]` form, and in the paper's pending table. Since Issues `#2`, `#4` and `#6` closed, no seed child is open and all four are indexed.
 - **No large logs.** The index stores identifiers, repository-relative paths, hashes, timestamps, scores and a single-line summary. It must never contain tactic traces, `.olean` / `.ilean` artifacts, build logs, verification dumps or copied report bodies. The verifiable evidence for an entry is the Lean source plus the trajectory hash.
 - **Regenerated inside anchors.** `index.toml` carries `# rosettalean:index:start` / `# rosettalean:index:end`; the attribution workflow replaces only the block between them and never touches the surrounding policy header. Hand-editing the anchored block is drift.
 
@@ -19,7 +19,7 @@ A trajectory file lives at `trajectories/<domain>/<name>.jsonl`. Its first line 
 
 Every later line is an event record with `kind`, `seq`, `ts`, `event` and `data`. Trajectories are addressed by **sha256 over the raw file bytes**; the paired frontmatter `trajectory_hash` records that digest, and a `verified` pair whose hash does not match the committed bytes fails the pair check.
 
-## Index entry fields (v1.2 generated block)
+## Index entry fields (v1.1 generated block)
 
 | Field | Meaning |
 |-------|---------|
@@ -33,7 +33,7 @@ The paired frontmatter remains the authority for `id`, `source_ref`, `dependenci
 
 ## Current contents
 
-`index.toml` currently indexes two verified trajectories inside its `# rosettalean:index:start` / `# rosettalean:index:end` block: `amgm_two` (the Day-1 root, [amgm_two.md](../theorems/seed_inequalities/amgm_two.md) and [amgm_two.lean](../theorems/seed_inequalities/amgm_two.lean)) and `cauchy_schwarz` (closed in Issue `#2` / PR `#3`, [cauchy_schwarz.md](../theorems/seed_inequalities/cauchy_schwarz.md) and [cauchy_schwarz.lean](../theorems/seed_inequalities/cauchy_schwarz.lean)). The paired frontmatter remains the authority for `id`, `source_ref`, `dependencies` and contributor scores; `index.toml` is a compact path/hash index cited in Appendix B of [papers/2026_seed-inequalities.md](../papers/2026_seed-inequalities.md).
+`index.toml` currently indexes four verified trajectories inside its `# rosettalean:index:start` / `# rosettalean:index:end` block: `amgm_two` (the Day-1 root), `cauchy_schwarz` (closed in Issue `#2` / PR `#3`), `three_sq` (Issue `#4` / PR `#5`) and `reciprocal_sum` (Issue `#6` / PR `#7`). The paired frontmatter remains the authority for `id`, `source_ref`, `dependencies` and contributor scores; `index.toml` is a compact path/hash index cited in Appendix B of [papers/2026_seed-inequalities.md](../papers/2026_seed-inequalities.md).
 
 ## Validation
 

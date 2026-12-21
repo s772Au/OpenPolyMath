@@ -7,6 +7,10 @@ demo_issue: 4
 documentation_only: true
 -->
 
+> **Fixture note:** this body is the original Day-1 task text for the issue form. The
+> task closed in Issue `#6` / PR `#7` (`b32b841`) with zero `sorry`; it is retained as
+> a documentation rendering, not an open claim.
+
 ### Theorem id
 
 `openpolymath.seed_inequalities.reciprocal_sum` — the stable paired-file id, equal to the `id` value in the paired Markdown frontmatter.

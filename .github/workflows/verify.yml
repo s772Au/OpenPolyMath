@@ -1,5 +1,5 @@
 # OpenPolyMath pull-request verification and main-branch cache warm.
-# RosettaLean Contract v1.2 action, mode "verify": static admission, Mathlib-cache
+# RosettaLean Contract v1.1 action, mode "verify": static admission, Mathlib-cache
 # aware kernel check in the Docker sandbox, Statement pinning and attribution preview.
 # The push event only warms the Mathlib cache for fork PRs; verification evidence
 # is produced on pull_request events.
@@ -41,10 +41,10 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Run RosettaLean Contract v1.2 verification
+      - name: Run RosettaLean Contract v1.1 verification
         id: rosetta
-        # Pinned to immutable RosettaLean Commit SHA (Contract v1.2).
-        uses: s772Au/RosettaLean/action@306f94b1f67351c7cbcaf09e442f9d50012c24a1
+        # Pinned to immutable RosettaLean Commit SHA (Contract v1.1).
+        uses: s772Au/RosettaLean/action@52ef07ef10a336a466d809f202c5cf3dd0a5738b
         with:
           mode: "verify"
           config: rosettalean.toml

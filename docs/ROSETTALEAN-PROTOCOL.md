@@ -1,6 +1,6 @@
 # OpenPolyMath and RosettaLean
 
-**Status:** compatibility note and repository-local policy (RosettaLean Contract v1.2 reviewed increment). This file is `informative`.
+**Status:** compatibility note and repository-local policy (RosettaLean Contract v1.1 reviewed increment). This file is `informative`.
 The **sole normative source of truth** for the protocol is the upstream
 [`s772Au/RosettaLean`](https://github.com/s772Au/RosettaLean) `spec/` directory:
 
@@ -27,7 +27,7 @@ Python/JS/Shell engine, no verifier, no queue, no database and no server.
 ## 2. Manifest
 
 `rosettalean.toml` is validated by `rosettalean-verify manifest --config rosettalean.toml`
-against `spec/schemas/rosettalean.schema.json` (v1.2 increment). OpenPolyMath's
+against `spec/schemas/rosettalean.schema.json` (v1.1 increment). OpenPolyMath's
 resolved values:
 
 | Section | Values |
@@ -42,7 +42,7 @@ resolved values:
 | `[attribution.weights]` | `direct_reference = 0.25`, `compression = 0.30`, `depth = 0.20`, `reuse = 0.25` (sum 1.0) |
 
 The protected-file policy is expressed under `[collaboration].protected_files`
-in the v1.2 schema; there is no separate `[security]` table, and adding one
+in the v1.1 schema; there is no separate `[security]` table, and adding one
 would fail manifest validation.
 
 The lowercase project name is deliberate: the frontmatter `id` namespace is
@@ -81,8 +81,8 @@ fields: `id`, `lean_file`, `status`, `source_ref`, `dependencies`,
 the body; the frontmatter is a generated/validated index, not free prose.
 The four Day-1 seed pairs use the frozen slice ids
 `openpolymath.seed_inequalities.{amgm_two,cauchy_schwarz,three_sq,reciprocal_sum}`
-(currently `amgm_two` and `cauchy_schwarz` are `verified` after Issue `#2` / PR `#3`;
-`three_sq` and `reciprocal_sum` remain `open_sorry`).
+(all four are `verified` after Issues `#2`, `#4` and `#6`; `three_sq` closed in
+PR `#5` and `reciprocal_sum` in PR `#7`).
 
 ## 4. Tasks and claims
 
@@ -120,7 +120,7 @@ upstream). OpenPolyMath wiring:
 | `claim-lock.yml` | `issue_comment` (`/claim`, `/renew`, `/release`) and `schedule` (`*/30 * * * *`) | repo-global serialization (`concurrency.group = "claim-lock-global"`, `cancel-in-progress: false`) so concurrent claims across different issues are validated against `max_active_claims_per_user = 3`; `contents: read`, `issues: write`, `pull-requests: read`; reconcile the claim label and lease comments through `s772Au/RosettaLean/action@<sha>` mode `claim` / `claim-gc`. |
 | `attribution-sync.yml` | `push` to `main` | `contents: write`, `issues: write`, `pull-requests: read`; invoke `s772Au/RosettaLean/action@<sha>` with `mode: "attribution-sync"`, `sandbox: "docker"`, `allow-local: "false"`, `mathlib-cache: "true"`, `setup-toolchain: "true"`, `build-image: "true"`, `extractor-backend: "lean"` so Proof DAGs and Mathlib SBOMs come from `Lean.Environment` inside `DockerSandbox` rather than `source` fallback, and closed-issue labels (`status:open`/`claimed` -> `status:verified`) can be reconciled; then guarded commit/push of `'theorems/**/*.md'`, anchor-scoped `AUTHORS.md`, anchor-scoped `trajectories/index.toml` and `papers/sbom`; loop-suppressed (`[skip attribution]`). |
 
-The action is a Contract v1.2 composite action with four fail-closed modes:
+The action is a Contract v1.1 composite action with four fail-closed modes:
 `verify` (default), `claim`, `claim-gc` and `attribution-sync`. It exposes the
 standard outputs `verdict`, `checked`, `sorry-count`, `changed-paths` in addition
 to `report`, `attribution` and `contributor-block`; evidence is written under
@@ -177,4 +177,4 @@ rosettalean-verify pairs --root . --config rosettalean.toml
 `pairs` treats an `open_sorry` skeleton's placeholder as task state and validates
 its frontmatter against the schema; a `verified` module with a `sorry` is a hard
 failure. The repository currently reports `pairs_checked: 4, violations: []`
-(2 `verified`, 2 `open_sorry`).
+(4 `verified`, 0 `open_sorry`).

@@ -1,13 +1,13 @@
 import theorems.seed_inequalities.amgm_two
 import theorems.seed_inequalities.cauchy_schwarz
+import theorems.seed_inequalities.three_sq
+import theorems.seed_inequalities.reciprocal_sum
 
 /-!
 # OpenPolymath
 
-Public library entry point. It imports the verified, closed theorem modules only;
-open sorry skeletons stay in the `theorems` library so `lake build` still
-compiles them for task tracking but the public surface never exposes a theorem
-that depends on `sorry`.
+Import `OpenPolymath` to use all four verified seed modules. The `theorems`
+library covers the full knowledge tree, including any future unfinished modules.
 
 Every paired formalization lives under `theorems/` as a `.lean`/`.md` pair.
 Verification, pairing and attribution are delegated to RosettaLean; see
