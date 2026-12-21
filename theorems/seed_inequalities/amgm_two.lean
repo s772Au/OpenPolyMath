@@ -5,8 +5,8 @@ import Mathlib
 
 Human anchor: Hardy, Littlewood & Pólya, *Inequalities* (2nd ed., 1952),
 Chapter II, §2.1 (the arithmetic mean–geometric mean inequality for two
-nonnegative reals). The markdown pair documents the proof idea and the
-attribution block.
+nonnegative reals). The squared form below holds for all real inputs.
+The three-square and reciprocal-sum proofs use the pairwise inequality.
 
 This file is **closed**: it contains no `sorry` and is verified by
 `lake env lean theorems/seed_inequalities/amgm_two.lean`.

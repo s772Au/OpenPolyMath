@@ -2,7 +2,7 @@
 schema_version: 1
 id: openpolymath.papers.seed_inequalities_2026
 title: "Day-1 Vertical Slice: Seed Inequalities"
-status: draft
+status: verified
 source_ref: "Four paired seed files under theorems/seed_inequalities/; each pair carries its own literature citation."
 dependencies:
   - name: Mathlib
@@ -16,76 +16,71 @@ dependencies:
   - name: openpolymath.seed_inequalities.reciprocal_sum
     layer: project
 contributors:
-  - name: Day-1 Vertical Slice Contributors
-    handle: OpenPolymath
-    score: 30.0
-  - name: s772Au
-    handle: s772Au
-    score: 30.0
   - name: OpenPolymath Bootstrap
     handle: bot
-    score: 20.0
-  - name: RosettaLean Verification Maintainers
-    handle: RosettaLean
-    score: 20.0
+    score: 56.14
+  - name: s772Au
+    handle: s772Au
+    score: 43.86
 joint_attribution: The OpenPolymath Collaboration
 trajectory_hash: "sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85"
 ---
 
-> **Slice report (updated post-Issue #2).** This report summarizes the `seed_inequalities` vertical slice using the RosettaLean composite action `s772Au/RosettaLean/action` (SHA-pinned in `.github/workflows/`) from the paired theorem files, the verification reports, the trajectory index and the SBOM. Corrections belong in the upstream inputs listed in [papers/README.md](README.md). It reports the current draft state (**2 verified / 2 `open_sorry`**) and introduces no new mathematical claims.
+> **Slice report (updated post-Issue #6).** This report summarizes the `seed_inequalities` vertical slice using the RosettaLean composite action `s772Au/RosettaLean/action` (SHA-pinned in `.github/workflows/`) from the paired theorem files, the verification reports, the trajectory index and the SBOM. Corrections belong in the upstream inputs listed in [papers/README.md](README.md). It reports the current state (**four verified / 0 `open_sorry`**) and introduces no new mathematical claims.
 
 # Day-1 Vertical Slice: Seed Inequalities
 
 ## Abstract
 
-This draft report records the `seed_inequalities` vertical slice of OpenPolymath at **2 verified / 2 `open_sorry`**: two verified seed theorems — the two-variable arithmetic mean–geometric mean inequality (`openpolymath.seed_inequalities.amgm_two`, zero `sorry`) and the two-dimensional Cauchy–Schwarz inequality (`openpolymath.seed_inequalities.cauchy_schwarz`, closed with zero `sorry` in Issue `#2` / PR `#3`) — together with two remaining open child tasks (the three-variable quadratic mean and a reciprocal-sum inequality). The slice demonstrates the whole protocol path — paired Lean/Markdown artifacts, Proof DAG extraction, offline `DockerSandbox` verification, claim tracking, attribution weights, a pinned SBOM, verified trajectories and this slice report — on a minimal, literature-anchored mathematical foundation. The report adds no new mathematics: every mathematical statement it contains is a verbatim restatement of a paired theorem file, and every status claim is drawn from a recorded verification result. The verified results are `two_mul_mul_le_sq_add_sq` and `cauchy_schwarz_two`; the two remaining pairs are pending tasks with two tracked `sorry` clauses between them.
+This report records the `seed_inequalities` vertical slice of OpenPolymath at **four verified / 0 `open_sorry`**: the two-variable arithmetic mean–geometric mean inequality (`openpolymath.seed_inequalities.amgm_two`, zero `sorry`), the two-dimensional Cauchy–Schwarz inequality (`openpolymath.seed_inequalities.cauchy_schwarz`, closed with zero `sorry` in Issue `#2` / PR `#3`), the three-variable quadratic-mean inequality (`openpolymath.seed_inequalities.three_sq`, Issue `#4` / PR `#5`) and the reciprocal-sum inequality (`openpolymath.seed_inequalities.reciprocal_sum`, Issue `#6` / PR `#7`). The slice demonstrates the whole protocol path — paired Lean/Markdown artifacts, Proof DAG extraction, offline `DockerSandbox` verification, claim tracking, attribution weights, a pinned SBOM, verified trajectories and this slice report — on a minimal, literature-anchored mathematical foundation. The report adds no new mathematics: every mathematical statement it contains is a verbatim restatement of a paired theorem file, and every status claim is drawn from a recorded verification result. The verified results are `two_mul_mul_le_sq_add_sq`, `cauchy_schwarz_two`, `three_sq_inequality` and `reciprocal_sum_three`; no pair carries a tracked `sorry`.
 
 ## 1 Introduction
 
 OpenPolymath is a pure-text repository for machine-verified mathematics: every theorem is a paired `.lean`/`.md` artifact, every dependency is an edge in a Proof DAG, and every status change is mediated by a GitHub issue, a time-boxed claim lease and an offline verification action. The Day-1 vertical slice exists to prove that the entire loop works end to end before the repository scales to larger domains. Rather than starting with a spectacular theorem, the slice starts with the smallest literature-anchored inequalities that can carry the full machinery: the two-variable AM–GM seed and its Cauchy–Schwarz sibling, proved via completing the square.
 
-The slice has three parts. First, two verified pairs (`amgm_two` and `cauchy_schwarz`), checked with zero `sorry` and recorded in verified trajectories. Second, two remaining open child tasks (`three_sq` and `reciprocal_sum`), each backed by a checked-in `[Prove-Sorry]` fixture and each compiling with one tracked `sorry`. Third, the accounting artifacts that make the state auditable: the Proof DAG artifacts, the SBOMs, the trajectory index, the contributor ledger and this report.
+The slice has three parts. First, four verified pairs (`amgm_two`, `cauchy_schwarz`, `three_sq` and `reciprocal_sum`), checked with zero `sorry` and recorded in verified trajectories. Second, the three child `[Prove-Sorry]` fixtures (002, 003 and 004), all closed in Issues `#2`, `#4` and `#6` with paired Markdown frontier records retained as history. Third, the accounting artifacts that make the state auditable: the Proof DAG artifacts, the SBOMs, the trajectory index, the contributor ledger and this report.
 
 This paper is rendered from repository inputs, not authored as an independent claim. It makes no new mathematical claim, states no conjecture as a result, and its tables reflect source frontmatter. A reader who wants to check the report should reproduce the Lean verification (§5) and compare the recorded hashes; a reader who wants to change the report should change the upstream artifacts described in [papers/README.md](README.md).
 
 ## 2 Formalized Results
 
-Two pairs in this report are formalized, verified results. The other two rows are pending tasks, listed for context in the slice, and are not results in any sense.
+All four pairs in this report are formalized, verified results.
 
 | Pair id | Theorem | Lean file | Markdown pair | Status | `sorry` |
 |------|---------|-----------|---------------|--------|:---:|
 | `openpolymath.seed_inequalities.amgm_two` | `two_mul_mul_le_sq_add_sq` (with `sq_add_sq_sub_two_mul`, `sq_add_sq_ge_two_mul_mul`) | [amgm_two.lean](../theorems/seed_inequalities/amgm_two.lean) | [amgm_two.md](../theorems/seed_inequalities/amgm_two.md) | **verified** | 0 |
 | `openpolymath.seed_inequalities.cauchy_schwarz` | `cauchy_schwarz_two` | [cauchy_schwarz.lean](../theorems/seed_inequalities/cauchy_schwarz.lean) | [cauchy_schwarz.md](../theorems/seed_inequalities/cauchy_schwarz.md) | **verified** (Issue `#2`) | 0 |
-| `openpolymath.seed_inequalities.three_sq` | `three_sq_inequality` | [three_sq.lean](../theorems/seed_inequalities/three_sq.lean) | [three_sq.md](../theorems/seed_inequalities/three_sq.md) | `open_sorry`, pending | 1 |
-| `openpolymath.seed_inequalities.reciprocal_sum` | `reciprocal_sum_three` | [reciprocal_sum.lean](../theorems/seed_inequalities/reciprocal_sum.lean) | [reciprocal_sum.md](../theorems/seed_inequalities/reciprocal_sum.md) | `open_sorry`, pending | 1 |
+| `openpolymath.seed_inequalities.three_sq` | `three_sq_inequality` | [three_sq.lean](../theorems/seed_inequalities/three_sq.lean) | [three_sq.md](../theorems/seed_inequalities/three_sq.md) | **verified** (Issue `#4`) | 0 |
+| `openpolymath.seed_inequalities.reciprocal_sum` | `reciprocal_sum_three` | [reciprocal_sum.lean](../theorems/seed_inequalities/reciprocal_sum.lean) | [reciprocal_sum.md](../theorems/seed_inequalities/reciprocal_sum.md) | **verified** (Issue `#6`) | 0 |
 
-The two verified results state that for all reals `x, y, a, b, c, d`,
+The four verified results state that for all reals `x, y, a, b, c, d`,
 
 $$2xy \le x^{2} + y^{2}, \qquad (ac + bd)^{2} \le (a^{2} + b^{2})(c^{2} + d^{2}),$$
+$$(a+b+c)^{2} \le 3(a^{2} + b^{2} + c^{2}), \qquad (a+b+c)\left(\tfrac{1}{a}+\tfrac{1}{b}+\tfrac{1}{c}\right) \ge 9,$$
 
-with the completing-the-square identity `x^2 + y^2 - 2xy = (x-y)^2` (`sq_add_sq_sub_two_mul`), the symmetric inequality `x^2 + y^2 \ge 2xy`, and the Cauchy–Schwarz residual identity `(a^2+b^2)(c^2+d^2) - (ac+bd)^2 = (ad-bc)^2` closing `cauchy_schwarz_two` in Issue `#2`. The two pending rows are the quadratic-mean inequality `(a+b+c)^2 \le 3(a^2+b^2+c^2)` and the reciprocal-sum inequality `(a+b+c)(1/a+1/b+1/c) \ge 9` for positive arguments. The domain carries two tracked `sorry` clauses, confined to the two `open_sorry` pairs; the verified pairs carry none. No declaration in the slice introduces an axiom outside Lean's kernel (`propext`, `Classical.choice`, `Quot.sound`) and Mathlib, and no `unsafe` declaration exists in the paired sources.
+with the completing-the-square identity `x^2 + y^2 - 2xy = (x-y)^2` (`sq_add_sq_sub_two_mul`), the symmetric inequality `x^2 + y^2 \ge 2xy`, and the Cauchy–Schwarz residual identity `(a^2+b^2)(c^2+d^2) - (ac+bd)^2 = (ad-bc)^2` closing `cauchy_schwarz_two` in Issue `#2`. The quadratic-mean inequality closed in Issue `#4` by summing three pairwise instances of the root inequality, and the reciprocal-sum inequality closed in Issue `#6` via the cyclic identity `(a+b+c)(ab+bc+ca) - 9abc = a(b-c)^2 + b(c-a)^2 + c(a-b)^2` for positive arguments. The domain carries zero tracked `sorry` clauses. No declaration in the slice introduces an axiom outside Lean's kernel (`propext`, `Classical.choice`, `Quot.sound`) and Mathlib, no `unsafe` declaration exists in the paired sources, and the `#print axioms` audit on all six public declarations (the helper lemma and the five theorems) returns exactly `[propext, Classical.choice, Quot.sound]`.
 
 ## 3 Proof DAG
 
-Initially the seed domain formed a single root with three open children; after Issue `#2` closed `cauchy_schwarz_two` directly via `(ad-bc)^2`, `cauchy_schwarz` is a verified standalone node over Mathlib infrastructure while `three_sq` and `reciprocal_sum` remain open children of `amgm_two`.
+Initially the seed domain formed a single root with three open children. All four nodes are now verified: `cauchy_schwarz` closed directly via `(ad-bc)^2` in Issue `#2` and is a standalone node over Mathlib infrastructure, while `three_sq` and `reciprocal_sum` closed as children of `amgm_two` in Issues `#4` and `#6`.
 
 | Edge / Node | Parent pair | Child pair | Consumption |
 |------|--------|-------|-------------|
 | 1 (closed) | `Mathlib` (infrastructure) | `openpolymath.seed_inequalities.cauchy_schwarz` | Closed directly in PR `#3` via `(a^2+b^2)(c^2+d^2) - (ac+bd)^2 = (ad-bc)^2`, mirroring the completing-the-square family. |
-| 2 | `openpolymath.seed_inequalities.amgm_two` | `openpolymath.seed_inequalities.three_sq` | The quadratic-mean task sums three instances of the root's pairwise inequality. |
-| 3 | `openpolymath.seed_inequalities.amgm_two` | `openpolymath.seed_inequalities.reciprocal_sum` | The reciprocal-sum task uses the cyclic completing-the-square identity in the same algebraic style as the root. |
+| 2 (closed) | `openpolymath.seed_inequalities.amgm_two` | `openpolymath.seed_inequalities.three_sq` | Closed in PR `#5`; the quadratic-mean proof sums three instances of the root's pairwise inequality. |
+| 3 (closed) | `openpolymath.seed_inequalities.amgm_two` | `openpolymath.seed_inequalities.reciprocal_sum` | Closed in PR `#7`; the reciprocal-sum proof uses the cyclic completing-the-square identity in the same algebraic style as the root. |
 
 ~~~text
 openpolymath.seed_inequalities.amgm_two            verified, 0 sorry
-├── openpolymath.seed_inequalities.three_sq        open_sorry, 1 sorry
-└── openpolymath.seed_inequalities.reciprocal_sum  open_sorry, 1 sorry
+├── openpolymath.seed_inequalities.three_sq        verified, 0 sorry (Issue #4 / PR #5)
+└── openpolymath.seed_inequalities.reciprocal_sum  verified, 0 sorry (Issue #6 / PR #7)
 
-openpolymath.seed_inequalities.cauchy_schwarz      verified, 0 sorry (Issue #2)
+openpolymath.seed_inequalities.cauchy_schwarz      verified, 0 sorry (Issue #2 / PR #3)
 ~~~
 
 The edge set reflects the `dependencies` recorded in each paired Markdown frontmatter; locally `rosettalean-cli run` emits `dag/<domain>/<name>.json` (`spec/schemas/dag.schema.json`), while CI `verify` and `attribution-sync` extract the Proof DAG into `.rosettalean/reports/dag.json` using `Lean.Environment` inside `DockerSandbox`.
 
-`amgm_two` is the root for the remaining open tasks because it has no project dependency, is verified, and both open children name `two_mul_mul_le_sq_add_sq` in their `dependencies` project layer. Closing either open child adds a verified node but does not yet create a cross-region bridge, which is why the `[Conjecture-RSI]` proposal in §6 targets the reciprocal node rather than a generic sorry.
+`amgm_two` is the root of the connected seed graph because it has no project dependency, is verified, and both former children name `two_mul_mul_le_sq_add_sq` in their `dependencies` project layer. All three closures add verified nodes but do not create a cross-region bridge, which is why the `[Conjecture-RSI]` proposal in §6 targets the reciprocal node rather than a generic sorry.
 
 ## 4 Literature references
 
@@ -117,11 +112,11 @@ lake build
 |------|----------------------|------------------------------|
 | `amgm_two.lean` | exit 0, no `sorry` warning | zero `sorry`; `verified` gate satisfied |
 | `cauchy_schwarz.lean` | exit 0, no `sorry` warning | zero `sorry`; `verified` gate satisfied (Issue `#2`) |
-| `three_sq.lean` | exit 0 with one `sorry` warning | one `sorry`; accepted for `open_sorry` |
-| `reciprocal_sum.lean` | exit 0 with one `sorry` warning | one `sorry`; accepted for `open_sorry` |
+| `three_sq.lean` | exit 0, no `sorry` warning | zero `sorry`; `verified` gate satisfied (Issue `#4`) |
+| `reciprocal_sum.lean` | exit 0, no `sorry` warning | zero `sorry`; `verified` gate satisfied (Issue `#6`) |
 | `lake build` | builds `OpenPolymath` and `theorems` | `rosettalean-verify pairs` + `DockerSandbox` enforce admission |
 
-Two policies matter for reproducibility. First, local reproduction and verification are separated: `lake exe cache get` needs network access to restore the pinned Mathlib cache, while the verification action runs with a network-denied sandbox and consumes the restored cache. Second, the authoritative result is the admission report, not the compiler exit code: a `sorry` file compiles successfully, so the zero-`sorry` requirement for verified pairs is enforced by the static and kernel stages of the action and recorded in the report. The repository forbids committing binary artifacts such as `.olean` files or build logs.
+Two policies matter for reproducibility. First, local reproduction and verification are separated: `lake exe cache get` needs network access to restore the pinned Mathlib cache, while the verification action runs with a network-denied sandbox and consumes the restored cache. Second, the authoritative result is the admission report, not the compiler exit code: a `sorry` file compiles successfully, so the zero-`sorry` requirement for verified pairs is enforced by the static and kernel stages of the action and recorded in the report. The repository forbids committing binary artifacts such as `.olean` files or build logs. On the 2026-12-20 working tree at HEAD `badccaa`, an isolated local toolchain run compiled all four files with zero diagnostics and `lake build` completed all 18,263 jobs; the recorded outputs and the six-declaration `#print axioms` audit are in [VERIFICATION.md](../docs/VERIFICATION.md).
 
 ## 6 Recursive Self-Improvement
 
@@ -138,13 +133,13 @@ The gates are configured in `rosettalean.toml` and apply to `[Conjecture-RSI]` a
 | Claim hygiene | `ttl_hours = 2`, `max_active_claims_per_user = 3` | Claims are exclusive but temporary; expired claims no longer block a new claim. |
 | Attribution weights | `direct_reference = 0.25`, `compression = 0.30`, `depth = 0.20`, `reuse = 0.25` | Verified work and reviewed compression/bridge contributions earn descending-score credit. |
 
-The next claims of the slice are listed below. They are proposals and pending tasks, not accomplishments; this report does not claim that any of them has happened.
+All four `[Prove-Sorry]` tasks are closed; the two RSI proposals are listed below. They are proposals, not accomplishments, and this report does not claim that either has happened.
 
 | Fixture | Template | Target | Status / Expected effect |
 |-------|----------|--------|-----------------|
 | 002 | `[Prove-Sorry]` | `theorems/seed_inequalities/cauchy_schwarz.lean` | **Closed** in Issue `#2` / PR `#3` (`69202e8`); zero `sorry`, verified in `DockerSandbox`. |
-| 003 | `[Prove-Sorry]` | `theorems/seed_inequalities/three_sq.lean` | Open; removes one `sorry` and supplies the reusable pairwise-sum pattern. |
-| 004 | `[Prove-Sorry]` | `theorems/seed_inequalities/reciprocal_sum.lean` | Open; removes one `sorry` and completes the child frontier. |
+| 003 | `[Prove-Sorry]` | `theorems/seed_inequalities/three_sq.lean` | **Closed** in Issue `#4` / PR `#5` (`7ca55d5`); zero `sorry`, three pairwise applications of the root inequality. |
+| 004 | `[Prove-Sorry]` | `theorems/seed_inequalities/reciprocal_sum.lean` | **Closed** in Issue `#6` / PR `#7` (`b32b841`); zero `sorry`, cyclic completing-the-square identity. |
 | 005 | `[Conjecture-RSI]` | Bridge proposal for `openpolymath.seed_inequalities.reciprocal_sum` | Targets a bridge between the mean-inequality literature chain and the seed domain, with recorded compression evidence and anchor distance. |
 | 006 | `[Refactor-Compress]` | `theorems/seed_inequalities/amgm_two.lean` and the child closures | Lifts the completing-the-square witness into a named helper and is projected to compress the four proof scripts above the 0.15 gate. |
 
@@ -152,17 +147,15 @@ Closing a pair is not the end of the loop: the closure flips attribution from th
 
 ## 7 Attribution & Provenance
 
-The verified pairs in this slice (`amgm_two` and `cauchy_schwarz`) carry computed contributor blocks from RosettaLean's Proof DAG weights and merged contribution history (normalized below across the two verified pairs):
+All four verified pairs carry per-pair contributor frontmatter computed from RosettaLean's Proof DAG weights and merged contribution history; the cumulative ledger is [AUTHORS.md](../AUTHORS.md). The table below mirrors this report's paper-level `contributors` frontmatter and is distinct from both the per-pair blocks and the cumulative ledger:
 
 | Order | Contributor | GitHub | Normalized Score |
 |:-----:|--------|--------|:------:|
-| 1 | Day-1 Vertical Slice Contributors | `OpenPolymath` | 30.0 |
-| 2 | s772Au | [`s772Au`](https://github.com/s772Au) | 30.0 |
-| 3 | OpenPolymath Bootstrap | `bot` | 20.0 |
-| 4 | RosettaLean Verification Maintainers | `RosettaLean` | 20.0 |
+| 1 | OpenPolymath Bootstrap | `bot` | 56.14 |
+| 2 | s772Au | [`s772Au`](https://github.com/s772Au) | 43.86 |
 | — | The OpenPolymath Collaboration | `openpolymath` | joint attribution (always last, never numbered) |
 
-Individual scores are descending (ties broken by ascending casefolded name); the joint attribution is always last. Contributorship of the paper tracks contributorship of the verified formalizations and confers no independent claim.
+Each pair contributes 100 points. Dividing the ledger totals of 224.56 and 175.44 by four gives the percentages above. The joint attribution is always last. Contributorship of the paper tracks contributorship of the verified formalizations and confers no independent claim.
 
 Provenance runs from the literature references through the paired theorem files to the recorded verification reports, then to the trajectory index and this report. Mathlib appears in the provenance only as a pinned software dependency: its authors are cited in the SBOM and are not contributors of this paper, of the theorem artifacts or of the repository's knowledge artifacts. The provenance chain for the slice is:
 
@@ -170,7 +163,7 @@ Provenance runs from the literature references through the paired theorem files 
 literature references (§4)
   → paired theorem files (theorems/seed_inequalities/*.lean + *.md)
   → offline DockerSandbox verification reports
-  → verified trajectories (trajectories/seed_inequalities/{amgm_two,cauchy_schwarz}.jsonl)
+  → verified trajectories (trajectories/seed_inequalities/{amgm_two,cauchy_schwarz,three_sq,reciprocal_sum}.jsonl)
   → slice report (this file) + SBOMs (Appendix A)
 ~~~
 
@@ -187,19 +180,19 @@ Generated per-pair SBOMs are produced by `attribution-sync`; editing them by han
 
 ## Appendix B. Trajectory reference
 
-The verified pairs are recorded in [trajectories/index.toml](../trajectories/index.toml). Only verified, zero-`sorry` pairs enter the trajectory index; the two remaining open pairs (`three_sq` and `reciprocal_sum`) are tracked as issues and are explicitly not trajectories.
+All four verified pairs are recorded in [trajectories/index.toml](../trajectories/index.toml). Only verified, zero-`sorry` pairs enter the trajectory index, and at HEAD every seed pair qualifies:
 
-| Field | `amgm_two` | `cauchy_schwarz` (Issue `#2`) |
-|-------|-------|-------|
-| Trajectory id (pair id) | `openpolymath.seed_inequalities.amgm_two` | `openpolymath.seed_inequalities.cauchy_schwarz` |
-| Lean file | `theorems/seed_inequalities/amgm_two.lean` | `theorems/seed_inequalities/cauchy_schwarz.lean` |
-| Trajectory file | `trajectories/seed_inequalities/amgm_two.jsonl` | `trajectories/seed_inequalities/cauchy_schwarz.jsonl` |
-| Trajectory hash | `sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85` | `sha256:b0be89911dbc31785b33a476b6aa69a02746b658fe53a69a4502f8d0cbe90109` |
-| Status | `verified` | `verified` |
-| Verified at | `2026-12-02T06:30:00Z` | `2026-12-04T03:51:11Z` |
-| Toolchain / Mathlib | `leanprover/lean4:v4.36.0` / `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `leanprover/lean4:v4.36.0` / `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
-| Contributors | Day-1 Vertical Slice Contributors (60.0); RosettaLean Verification Maintainers (40.0); joint attribution last | s772Au (60.0); OpenPolymath Bootstrap (40.0); joint attribution last |
-| Summary | Two-variable AM-GM seed: completing the square closes the root with zero sorry. | Two-dimensional Cauchy–Schwarz: `(a^2+b^2)(c^2+d^2) - (ac+bd)^2 = (ad-bc)^2` closes with zero sorry. |
+| Field | `amgm_two` | `cauchy_schwarz` (Issue `#2`) | `three_sq` (Issue `#4`) | `reciprocal_sum` (Issue `#6`) |
+|-------|-------|-------|-------|-------|
+| Trajectory id (pair id) | `openpolymath.seed_inequalities.amgm_two` | `openpolymath.seed_inequalities.cauchy_schwarz` | `openpolymath.seed_inequalities.three_sq` | `openpolymath.seed_inequalities.reciprocal_sum` |
+| Lean file | `theorems/seed_inequalities/amgm_two.lean` | `theorems/seed_inequalities/cauchy_schwarz.lean` | `theorems/seed_inequalities/three_sq.lean` | `theorems/seed_inequalities/reciprocal_sum.lean` |
+| Trajectory file | `trajectories/seed_inequalities/amgm_two.jsonl` | `trajectories/seed_inequalities/cauchy_schwarz.jsonl` | `trajectories/seed_inequalities/three_sq.jsonl` | `trajectories/seed_inequalities/reciprocal_sum.jsonl` |
+| Trajectory hash | `sha256:bca0991ced6c7fc8e2cc5121bc53c874f9844f9033c06147dc7e0bbb9f939f85` | `sha256:b0be89911dbc31785b33a476b6aa69a02746b658fe53a69a4502f8d0cbe90109` | `sha256:1db9ffcca0d226e239ef5b40c2f2646f05562c58bc209407ddcb6a392b2fc4f8` | `sha256:0a7ba3a70b325a96dd9fbdef0817d51e49e7a19d41979852061a7ddea41ccf77` |
+| Status | `verified` | `verified` | `verified` | `verified` |
+| Verified at | `2026-12-02T06:30:00Z` | `2026-12-04T03:51:11Z` | `2026-12-05T12:44:59Z` | `2026-12-05T13:28:37Z` |
+| Toolchain / Mathlib | `leanprover/lean4:v4.36.0` / `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `leanprover/lean4:v4.36.0` / `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `leanprover/lean4:v4.36.0` / `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `leanprover/lean4:v4.36.0` / `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
+| Contributors | OpenPolymath Bootstrap (100.0); joint attribution last | s772Au (60.0); OpenPolymath Bootstrap (40.0); joint attribution last | s772Au (55.56); OpenPolymath Bootstrap (44.44); joint attribution last | s772Au (59.88); OpenPolymath Bootstrap (40.12); joint attribution last |
+| Summary | Two-variable AM-GM seed: completing the square closes the root with zero sorry. | Two-dimensional Cauchy–Schwarz: `(a^2+b^2)(c^2+d^2) - (ac+bd)^2 = (ad-bc)^2` closes with zero sorry. | Three-variable quadratic mean: three pairwise applications of the root inequality close with zero sorry. | Reciprocal sum: the cyclic identity `(a+b+c)(ab+bc+ca) - 9abc = a(b-c)^2 + b(c-a)^2 + c(a-b)^2` closes with zero sorry. |
 
 The trajectory index is a lightweight metadata index: it stores identifiers, repository-relative paths, status and sha256 hashes, never tactic traces, build logs, `olean` files or other large artifacts. The verifiable evidence for each trajectory is the Lean source plus the recorded hash.
 

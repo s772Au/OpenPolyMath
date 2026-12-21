@@ -1,5 +1,5 @@
 # OpenPolyMath attribution synchronization.
-# Runs only on the trusted main branch after a merge. RosettaLean Contract v1.2
+# Runs only on the trusted main branch after a merge. RosettaLean Contract v1.1
 # mode "attribution-sync" runs Lean-backed Proof DAG extraction inside Docker,
 # rewrites verified pair frontmatter, anchor-scoped AUTHORS.md, the trajectory
 # index and per-pair Mathlib SBOMs, and reconciles closed task issue labels;
@@ -40,8 +40,8 @@ jobs:
 
       - name: Recompute attribution through RosettaLean
         id: rosetta
-        # Pinned to immutable RosettaLean Commit SHA (Contract v1.2).
-        uses: s772Au/RosettaLean/action@306f94b1f67351c7cbcaf09e442f9d50012c24a1
+        # Pinned to immutable RosettaLean Commit SHA (Contract v1.1).
+        uses: s772Au/RosettaLean/action@08baadf18332dd8165afcc5db08ce143f84233db
         with:
           mode: "attribution-sync"
           config: rosettalean.toml
