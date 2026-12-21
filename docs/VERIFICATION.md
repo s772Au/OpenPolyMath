@@ -4,7 +4,7 @@
 
 All four verified pairs and all six declarations are available through
 `import OpenPolymath`. The proof bodies and statements are unchanged.
-The workflows pin [RosettaLean 52ef07ef](https://github.com/s772Au/RosettaLean/commit/52ef07ef10a336a466d809f202c5cf3dd0a5738b)
+The workflows pin [RosettaLean 08baadf1](https://github.com/s772Au/RosettaLean/commit/08baadf18332dd8165afcc5db08ce143f84233db)
 and use its v1.1 contract. The manifest identifies the repository owner
 `s772Au` as maintainer. The Action refreshes the optional attribution table
 from the same contributor data as the frontmatter. The AM–GM table now
@@ -15,6 +15,11 @@ A clean build with the pinned Mathlib cache completed all 18,263 Lake jobs.
 A scratch file importing only `OpenPolymath` resolved all six declarations.
 Each `#print axioms` result contained exactly `propext`, `Classical.choice`
 and `Quot.sound`. None depended on `sorryAx`.
+
+With an empty project build cache and the package dependencies mounted
+read-only, the network-disabled Docker verifier compiled both changed modules.
+The type audit passed and all three declarations in the edited pair passed
+the axiom audit. The proof DAG preview passed the RSI checks.
 
 The following historical runs preserve their original tool versions, hashes
 and working-tree context. The reproduction commands at the end apply to this revision.
